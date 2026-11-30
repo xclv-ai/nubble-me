@@ -430,7 +430,7 @@ export default function Dashboard({ site }: { site: string }) {
           ".nb-scrub::-moz-range-thumb{width:22px;height:30px;border-radius:7px;background:linear-gradient(180deg,#F2F3F3,#9EA4A8);border:0;cursor:grab}"}
       </style>
       <header className="sticky top-0 z-20 border-b bg-[#050607]/95 backdrop-blur" style={{ borderColor: LINE }}>
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-5 md:px-10">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-5 md:px-10">
           <a href="/" className="text-[18px] font-semibold tracking-[-0.03em] text-white">nubble</a>
           <span className="font-mono text-[12px]" style={{ color: MUTE }}>
             war room · {site} · last read {data ? when(data.last_run) : "…"} Warsaw · next 07:00
@@ -450,7 +450,7 @@ export default function Dashboard({ site }: { site: string }) {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-[1320px] px-5 pb-40 pt-10 md:px-16 md:pt-16">
+      <main className="mx-auto max-w-[1600px] px-5 pb-40 pt-10 md:px-16 md:pt-16">
         {err && <p className="text-[15px]" style={{ color: RED }}>{err}</p>}
         {!err && !data && <p className="font-mono text-[13px]" style={{ color: MUTE }}>Reading the war room…</p>}
         {data && (
@@ -460,7 +460,6 @@ export default function Dashboard({ site }: { site: string }) {
                 <LuceCtx.Provider value>
                   <LuceBoldCtx.Provider value>
                     <MovesCtx.Provider value={moves}>
-                      <Luce3DLayerV17>
                         <div className="flex flex-col gap-6">
                           {note && <p className="font-mono text-[13px] text-white">{note}</p>}
                           <ThreatBar moves={upto} end={end} week={thisWeek.length} scrubbed={scrubbed} />
@@ -469,6 +468,7 @@ export default function Dashboard({ site }: { site: string }) {
 
                         <div ref={newsRef} className="scroll-mt-20">
                           <Section title={scrubbed ? `News up to the week of ${weeks[wi].label}` : "News for you"} sub={data.main_claim ? `Each move read against your main claim: “${data.main_claim}”` : undefined}>
+                            <Luce3DLayerV17>
                             <div data-l="bezel" className="mx-auto mb-14 flex max-w-[960px] flex-wrap items-end gap-8 p-6 md:p-8">
                               <div className="flex items-end gap-3" role="radiogroup" aria-label="Depth of every card">
                                 {DEPTHS.map((d, i) => (
@@ -505,6 +505,7 @@ export default function Dashboard({ site }: { site: string }) {
                                 ))}
                               </div>
                             </div>
+                            </Luce3DLayerV17>
                             {list.length === 0 && <p className="text-[16px]" style={{ color: MUTE }}>Nothing from {focus ?? "your rivals"} up to this week.</p>}
                             <div className="mx-auto flex max-w-[960px] flex-col gap-8">
                               {list.map((m) => (
@@ -547,6 +548,7 @@ export default function Dashboard({ site }: { site: string }) {
                         </div>
 
                         <Section title="Pressure" sub={`How hard your rivals pushed, week by week, ${moves.period}. The replay above moves the needle.`}>
+                          <Luce3DLayerV17>
                           <div data-l="bezel" className="grid grid-cols-1 items-start gap-8 p-5 md:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
                             <Suspense fallback={<div className="mx-auto aspect-square w-full max-w-[380px] rounded-xl bg-[#050505]" />}>
                               <PressureGauge key={wi} />
@@ -555,6 +557,7 @@ export default function Dashboard({ site }: { site: string }) {
                               <Heatmap key={wi} />
                             </HeatFxCtx.Provider>
                           </div>
+                          </Luce3DLayerV17>
                         </Section>
 
                         <Section title="The brief" sub="Top secret, for you only: the moves that changed your position.">
@@ -596,7 +599,6 @@ export default function Dashboard({ site }: { site: string }) {
                           </div>
                           <Sendables />
                         </Section>
-                      </Luce3DLayerV17>
                     </MovesCtx.Provider>
                   </LuceBoldCtx.Provider>
                 </LuceCtx.Provider>
