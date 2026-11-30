@@ -12,7 +12,10 @@ Live page opened 30 Nov 2026 17:00 Warsaw: radar, rival switches and a move list
 - 17:27 "where is brief?"
 - 17:27 "where are all answers? you should follow ux ui protocol"
 - 17:29 "WHAT IS THGE PURPOSE of https://nubble.me/dashboard/pokpok.ai / who is TA? / what is value we delivering? / what are priorities in data? / what is UX mockup and brief for UI / What is design system? / have you checked with atkins art of explaination skill?"
+- 17:35 "yes. but i want you to create perfectly looking awward winning page. https://github.com/juliobsz/skills"
+- 17:36 "the main idea is WAR ROOM (ala nasa / palantir dashboard) some elements also you have. Overall style is modern, like ferrari luka ui interior dashboards"
 - 17:27 "create protocol which will make such failures impossible"
+- 17:38 "and who is more dangerous should be presented closer to us (to the center)" (radar rule: distance from YOU = danger; done 30 Nov, PR 63)
 
 ## Step 0: the goal (sent to the owner 30 Nov 17:3x, waiting for his confirmation)
 
@@ -110,3 +113,9 @@ Open question for the owner: the brief, investor answers and sendables on the la
 4. **Fourth:** the full archive of moves, each card swiping Original / Executive summary / So what.
 
 Owner accepted the brief: _(waiting)_
+
+## References (for step 7, to be accepted)
+
+- Idea: WAR ROOM, NASA mission control / Palantir dashboard ("god's eye view", github.com/bilawalsidhu/gods-eye-view).
+- Style: modern Ferrari Luce interior (refs in founders-page/luce-refs and luce-check): the accepted v14 to v17 Luce lever toggles, rotary key, pressure gauge, graphite bezels around black glass.
+- Craft bar: juliobsz/skills /awwwards (one point of view, every frame a poster, one signature moment, continuous motion, usability 30%).
