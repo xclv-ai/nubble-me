@@ -64,6 +64,7 @@ export function MoveList({ items, empty }: { items: RunItem[]; empty: string }) 
                   {l.t}
                 </span>
               )}
+              {m.soWhat && <span className="block text-[13px] leading-[1.45] text-[#A9B1B5]">So what: {m.soWhat}</span>}
             </span>
           </li>
         );

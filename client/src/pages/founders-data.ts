@@ -68,6 +68,9 @@ export interface RunItem {
   title: string;
   url: string;
   kept?: Label;
+  /** dashboard: the exact day (YYYY-MM-DD) and Nubble's So what, from the daily job */
+  iso?: string;
+  soWhat?: string;
 }
 
 /** The 12 rival posts read for the example run, oldest first. */

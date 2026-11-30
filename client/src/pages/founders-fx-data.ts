@@ -50,6 +50,7 @@ export const MOVES_BY_RIVAL = DEFAULT_MOVES.byRival;
 
 const MONTHS: Record<string, number> = { Sep: 8, Oct: 9, Nov: 10 };
 export function dateOf(item: RunItem) {
+  if (item.iso) return new Date(`${item.iso}T00:00:00Z`);
   const [d, m] = item.date.split(" ");
   return new Date(Date.UTC(2026, MONTHS[m], Number(d)));
 }
