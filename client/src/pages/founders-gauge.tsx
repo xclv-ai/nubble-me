@@ -23,6 +23,8 @@ const POINTS_V1 = { "code-red": 40, weakened: 20, "worth-knowing": 5 } as const;
 const POINTS_V2 = { "code-red": 80, weakened: 20, "worth-knowing": 5 } as const;
 export const REDLINE = 80;
 export const PressureV2Ctx = createContext(false);
+/** Cockpit (30 Nov): open on the current week, not the week with the most pressure. */
+export const PressureLastCtx = createContext(false);
 
 export function pressureByWeek(run: RunItem[], v2 = false, wk: Week[] = WEEKS) {
   const P = v2 ? POINTS_V2 : POINTS_V1;
@@ -422,7 +424,9 @@ export function PressureGauge() {
   const weeks = useMemo(() => pressureByWeek(run, v2, WK), [run, v2, WK]);
   const total = Math.min(100, weeks.reduce((a, b) => a + b, 0));
   const top = weeks.indexOf(Math.max(...weeks));
-  const [sel, setSel] = useState<number>(top);
+  const startLast = useContext(PressureLastCtx);
+  const compact = startLast;
+  const [sel, setSel] = useState<number>(startLast ? weeks.length - 1 : top);
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [gl, setGl] = useState(true);
@@ -482,7 +486,7 @@ export function PressureGauge() {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      {!compact && <div className="flex flex-col gap-1">
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-mono text-[13px] text-white">Pressure on pokpok.ai</p>
           <p className="font-mono text-[12px]" style={{ color: MUTE }}>
@@ -492,7 +496,7 @@ export function PressureGauge() {
         <p className="text-[14px] leading-[1.5]" style={{ color: "#C9CFD2" }}>
           How hard your rivals pushed on you. 0 is a quiet week. 100 means drop everything.
         </p>
-      </div>
+      </div>}
       {gl ? (
         <div
           ref={host}
@@ -510,7 +514,7 @@ export function PressureGauge() {
           </span>
         </div>
       )}
-      {phys ? (
+      {compact ? null : phys ? (
         <SyncSlider labels={WK.map((w) => w.label)} values={WK.map((_, i) => valueOf(i))} value={sel} onChange={(i) => i !== sel && pick(i)} colorOf={(v) => (v2 ? (v >= REDLINE ? RED : v >= 20 ? "#FF8B3E" : v > 0 ? AMBER : MUTE) : v >= 40 ? RED : v > 0 ? AMBER : MUTE)} />
       ) : (
       <div className="grid grid-cols-4 gap-1.5">
@@ -537,7 +541,7 @@ export function PressureGauge() {
         })}
       </div>
       )}
-      <div data-l="glasscard" className="rounded-lg border px-4 py-3" style={{ borderColor: "#1E2529", background: "#0B0E0F" }}>
+      {!compact && <div data-l="glasscard" className="rounded-lg border px-4 py-3" style={{ borderColor: "#1E2529", background: "#0B0E0F" }}>
         <p className="mb-2 font-mono text-[12px]" style={{ color: MUTE }}>
           How {sel < 0 ? "the total" : "this week"} adds up
         </p>
@@ -571,7 +575,7 @@ export function PressureGauge() {
             ? "Copied your main claim: 80. That alone puts you in the red. Weakened one of your claims: 20. Worth knowing: 5. Capped at 100."
             : "Copied you: 40. Weakened one of your claims: 20. Worth knowing: 5. Capped at 100."}
         </p>
-      </div>
+      </div>}
     </div>
   );
 }
