@@ -39,3 +39,25 @@ Generated from the curated source ledgers; version and access limits remain in t
 18. Herbert A. Simon. 1971. **Designing Organizations for an Information-Rich World**. Archival manuscript, Carnegie Mellon University; chapter associated with Computers, Communications, and the Public Interest. [Canonical record](https://iiif.library.cmu.edu/file/Simon_box00055_fld04178_bdl0002_doc0001/Simon_box00055_fld04178_bdl0002_doc0001.pdf).
 
 19. Eric J. Horvitz, Matthew Barry. 1995. **Display of Information for Time-Critical Decision Making**. Proceedings of the Eleventh Conference on Uncertainty in Artificial Intelligence. [Canonical record](https://arxiv.org/abs/1302.4959).
+
+20. Abel Yagubyan. 2026. **The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation**. arXiv preprint arXiv:2606.13685. [Canonical record](https://arxiv.org/abs/2606.13685).
+
+21. Rajarshi Haldar, Julia Hockenmaier. 2025. **Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks**. arXiv preprint arXiv:2510.27106. [Canonical record](https://arxiv.org/abs/2510.27106).
+
+22. Vineet Kumar, Darshita Rathore, Anindya Moitra. 2026. **All Verdicts are Not Equal: Rethinking LLM Judge Reliability**. Proceedings of AACL 2026 (DOI 10.18653/2026.aacl-long.207 as listed in index metadata); arXiv:2610.12083. [Canonical record](https://arxiv.org/abs/2610.12083).
+
+23. Vlad Vinogradov, Alisa Vinogradova, Dmitrii Radkevich, Ilya Yasny, Dmitry Kobyzev, Ivan Izmailov, Katsiaryna Yanchanka, Roman Doronin, Andrey Doronichev. 2025. **LLM-Based Agents for Competitive Landscape Mapping in Drug Asset Due Diligence**. arXiv preprint arXiv:2508.16571. [Canonical record](https://arxiv.org/abs/2508.16571).
+
+24. Amir Hadifar, Christopher Ochs, Arjan Van Ewijk. 2025. **Language Models Guidance with Multi-Aspect-Cueing: A Case Study for Competitor Analysis**. arXiv preprint arXiv:2504.02984. [Canonical record](https://arxiv.org/abs/2504.02984).
+
+25. Christopher Gerling. 2023. **Company2Vec - German Company Embeddings based on Corporate Websites**. arXiv preprint arXiv:2307.09332. [Canonical record](https://arxiv.org/abs/2307.09332).
+
+26. Dimitrios Vamvourellis, Máté Tóth, Snigdha Bhagat, Dhruv Desai, Dhagash Mehta, Stefano Pasquali. 2023. **Company Similarity using Large Language Models**. arXiv preprint arXiv:2308.08031. [Canonical record](https://arxiv.org/abs/2308.08031).
+
+27. Delip Rao, Eric Wong, Chris Callison-Burch. 2026. **Detecting and Correcting Reference Hallucinations in Commercial LLMs and Deep Research Agents**. arXiv preprint arXiv:2604.03173. [Canonical record](https://arxiv.org/abs/2604.03173).
+
+28. Ruixuan Sun, Matthew Zent, Minzhu Zhao, Thanmayee Boyapati, Xinyi Li, Joseph A. Konstan. 2026. **Balancing Domestic and Global Perspectives: Evaluating Dual-Calibration and LLM-Generated Nudges for Diverse News Recommendation**. arXiv preprint arXiv:2603.05780. [Canonical record](https://arxiv.org/abs/2603.05780).
+
+29. Joshua Harris. 2026. **Frontier Financial Judgement: Can agents tell what might move a stock?**. arXiv preprint arXiv:2607.20645. [Canonical record](https://arxiv.org/abs/2607.20645).
+
+30. Ming Ze Tang, David Cutting, Boyd Carson, Vasiliki Carson. 2026. **DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital Deal Triage**. arXiv preprint arXiv:2610.32380. [Canonical record](https://arxiv.org/abs/2610.32380).

@@ -1,4 +1,4 @@
-\begin{thebibliography}{19}
+\begin{thebibliography}{30}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -49,6 +49,13 @@ Yonatan Geifman and Ran El-Yaniv.
   Learning, PMLR 97}, pages 2151--2159, 2019.
 \newblock URL \url{https://proceedings.mlr.press/v97/geifman19a.html}.
 
+\bibitem[Gerling(2023)]{gerling2023company2vec}
+Christopher Gerling.
+\newblock {Company2Vec - German Company Embeddings based on Corporate
+  Websites}.
+\newblock In \emph{arXiv preprint arXiv:2307.09332}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2307.09332}.
+
 \bibitem[Ghodratnama and
   Zakershahrak(2024)]{ghodratnama_zakershahrak_2024_sumrecom}
 Samira Ghodratnama and Mehrdad Zakershahrak.
@@ -56,6 +63,26 @@ Samira Ghodratnama and Mehrdad Zakershahrak.
   Users' Feedback}.
 \newblock arXiv preprint arXiv:2408.07294, 2024.
 \newblock URL \url{https://arxiv.org/abs/2408.07294}.
+
+\bibitem[Hadifar et~al.(2025)Hadifar, Ochs, and Ewijk]{hadifar2025mac}
+Amir Hadifar, Christopher Ochs, and Arjan~Van Ewijk.
+\newblock {Language Models Guidance with Multi-Aspect-Cueing: A Case Study for
+  Competitor Analysis}.
+\newblock In \emph{arXiv preprint arXiv:2504.02984}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.02984}.
+
+\bibitem[Haldar and Hockenmaier(2025)]{haldar2025roulette}
+Rajarshi Haldar and Julia Hockenmaier.
+\newblock {Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks}.
+\newblock In \emph{arXiv preprint arXiv:2510.27106}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.27106}.
+
+\bibitem[Harris(2026)]{harris2026ffj}
+Joshua Harris.
+\newblock {Frontier Financial Judgement: Can agents tell what might move a
+  stock?}
+\newblock In \emph{arXiv preprint arXiv:2607.20645}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.20645}.
 
 \bibitem[Horvitz and Barry(1995)]{horvitz1995display}
 Eric~J. Horvitz and Matthew Barry.
@@ -80,6 +107,13 @@ Frederic Kirstein, Sonu Kumar, Terry Ruas, and Bela Gipp.
   EMNLP 2025}, pages 20087--20137, 2025.
 \newblock \doi{10.18653/v1/2025.findings-emnlp.1094}.
 \newblock URL \url{https://aclanthology.org/2025.findings-emnlp.1094/}.
+
+\bibitem[Kumar et~al.(2026)Kumar, Rathore, and Moitra]{kumar2026verdicts}
+Vineet Kumar, Darshita Rathore, and Anindya Moitra.
+\newblock {All Verdicts are Not Equal: Rethinking LLM Judge Reliability}.
+\newblock In \emph{Proceedings of AACL 2026 (DOI 10.18653/2026.aacl-long.207 as
+  listed in index metadata); arXiv:2610.12083}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.12083}.
 
 \bibitem[Li and Chaturvedi(2025)]{li_chaturvedi_2025_compsum}
 Haoyuan Li and Snigdha Chaturvedi.
@@ -117,6 +151,13 @@ Xiao Pu, Mingqi Gao, and Xiaojun Wan.
 \newblock In \emph{LREC-COLING 2024}, pages 9389--9404, 2024.
 \newblock URL \url{https://aclanthology.org/2024.lrec-main.821/}.
 
+\bibitem[Rao et~al.(2026)Rao, Wong, and Callison-Burch]{rao2026urls}
+Delip Rao, Eric Wong, and Chris Callison-Burch.
+\newblock {Detecting and Correcting Reference Hallucinations in Commercial LLMs
+  and Deep Research Agents}.
+\newblock In \emph{arXiv preprint arXiv:2604.03173}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2604.03173}.
+
 \bibitem[Simon(1971)]{simon1971attention}
 Herbert~A. Simon.
 \newblock {Designing Organizations for an Information-Rich World}.
@@ -131,6 +172,30 @@ Cesare Spinoso-Di~Piano and Jackie Chi~Kit Cheung.
 \newblock arXiv preprint arXiv:2411.06524, 2024.
 \newblock URL \url{https://arxiv.org/abs/2411.06524}.
 
+\bibitem[Sun et~al.(2026)Sun, Zent, Zhao, Boyapati, Li, and
+  Konstan]{sun2026poprox}
+Ruixuan Sun, Matthew Zent, Minzhu Zhao, Thanmayee Boyapati, Xinyi Li, and
+  Joseph~A. Konstan.
+\newblock {Balancing Domestic and Global Perspectives: Evaluating
+  Dual-Calibration and LLM-Generated Nudges for Diverse News Recommendation}.
+\newblock In \emph{arXiv preprint arXiv:2603.05780}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2603.05780}.
+
+\bibitem[Tang et~al.(2026)Tang, Cutting, Carson, and Carson]{tang2026dealsflow}
+Ming~Ze Tang, David Cutting, Boyd Carson, and Vasiliki Carson.
+\newblock {DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital
+  Deal Triage}.
+\newblock In \emph{arXiv preprint arXiv:2610.32380}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.32380}.
+
+\bibitem[Vamvourellis et~al.(2023)Vamvourellis, T{\'{o}}th, Bhagat, Desai,
+  Mehta, and Pasquali]{vamvourellis2023similarity}
+Dimitrios Vamvourellis, M{\'{a}}t{\'{e}} T{\'{o}}th, Snigdha Bhagat, Dhruv
+  Desai, Dhagash Mehta, and Stefano Pasquali.
+\newblock {Company Similarity using Large Language Models}.
+\newblock In \emph{arXiv preprint arXiv:2308.08031}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2308.08031}.
+
 \bibitem[Vasconcelos et~al.(2023)Vasconcelos, J{\"{o}}rke, Grunde-McLaughlin,
   Gerstenberg, Bernstein, and Krishna]{vasconcelos2023}
 Helena Vasconcelos, Matthew J{\"{o}}rke, Madeleine Grunde-McLaughlin, Tobias
@@ -140,6 +205,24 @@ Helena Vasconcelos, Matthew J{\"{o}}rke, Madeleine Grunde-McLaughlin, Tobias
 \newblock \emph{Proceedings of the ACM on Human-Computer Interaction},
   7\penalty0 (CSCW1):\penalty0 129, 2023.
 \newblock \doi{10.1145/3579605}.
+
+\bibitem[Vinogradov et~al.(2025)Vinogradov, Vinogradova, Radkevich, Yasny,
+  Kobyzev, Izmailov, Yanchanka, Doronin, and
+  Doronichev]{vinogradov2025competitors}
+Vlad Vinogradov, Alisa Vinogradova, Dmitrii Radkevich, Ilya Yasny, Dmitry
+  Kobyzev, Ivan Izmailov, Katsiaryna Yanchanka, Roman Doronin, and Andrey
+  Doronichev.
+\newblock {LLM-Based Agents for Competitive Landscape Mapping in Drug Asset Due
+  Diligence}.
+\newblock In \emph{arXiv preprint arXiv:2508.16571}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2508.16571}.
+
+\bibitem[Yagubyan(2026)]{yagubyan2026coinflip}
+Abel Yagubyan.
+\newblock {The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge
+  Evaluation}.
+\newblock In \emph{arXiv preprint arXiv:2606.13685}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.13685}.
 
 \bibitem[Zhang et~al.(2024)Zhang, Liu, Henriksboe, Lauvrak, Gulla, and
   Ramampiaro]{zhang_etal_2024_personalsum}

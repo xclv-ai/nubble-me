@@ -1,0 +1,166 @@
+{
+ "research_date": "2026-11-30",
+ "scope": "Sources added for version 0.4. Each was found with the Firecrawl research paper index and opened: abstract plus at least one full-text passage read through the read_paper tool on 2026-11-30. Partial reads; no number is quoted that was not seen in a read passage or abstract.",
+ "sources": [
+  {
+   "id": "yagubyan2026coinflip",
+   "title": "The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation",
+   "authors": [
+    "Abel Yagubyan"
+   ],
+   "year": 2026,
+   "venue": "arXiv preprint arXiv:2606.13685",
+   "canonical_url": "https://arxiv.org/abs/2606.13685",
+   "version_read": "Abstract; sections 5.9, 5.10, 6.3-6.5 read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "haldar2025roulette",
+   "title": "Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks",
+   "authors": [
+    "Rajarshi Haldar",
+    "Julia Hockenmaier"
+   ],
+   "year": 2025,
+   "venue": "arXiv preprint arXiv:2510.27106",
+   "canonical_url": "https://arxiv.org/abs/2510.27106",
+   "version_read": "v1 abstract, introduction, recommendations and conclusion read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "kumar2026verdicts",
+   "title": "All Verdicts are Not Equal: Rethinking LLM Judge Reliability",
+   "authors": [
+    "Vineet Kumar",
+    "Darshita Rathore",
+    "Anindya Moitra"
+   ],
+   "year": 2026,
+   "venue": "Proceedings of AACL 2026 (DOI 10.18653/2026.aacl-long.207 as listed in index metadata); arXiv:2610.12083",
+   "canonical_url": "https://arxiv.org/abs/2610.12083",
+   "version_read": "v1 abstract, introduction, conclusion and limitations read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read; venue taken from index metadata, not checked on the publisher page."
+  },
+  {
+   "id": "vinogradov2025competitors",
+   "title": "LLM-Based Agents for Competitive Landscape Mapping in Drug Asset Due Diligence",
+   "authors": [
+    "Vlad Vinogradov",
+    "Alisa Vinogradova",
+    "Dmitrii Radkevich",
+    "Ilya Yasny",
+    "Dmitry Kobyzev",
+    "Ivan Izmailov",
+    "Katsiaryna Yanchanka",
+    "Roman Doronin",
+    "Andrey Doronichev"
+   ],
+   "year": 2025,
+   "venue": "arXiv preprint arXiv:2508.16571",
+   "canonical_url": "https://arxiv.org/abs/2508.16571",
+   "version_read": "Abstract, introduction, method (verification gate), evaluation and appendix A read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "hadifar2025mac",
+   "title": "Language Models Guidance with Multi-Aspect-Cueing: A Case Study for Competitor Analysis",
+   "authors": [
+    "Amir Hadifar",
+    "Christopher Ochs",
+    "Arjan Van Ewijk"
+   ],
+   "year": 2025,
+   "venue": "arXiv preprint arXiv:2504.02984",
+   "canonical_url": "https://arxiv.org/abs/2504.02984",
+   "version_read": "v1 abstract, introduction, results summary, conclusion and limitations read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "gerling2023company2vec",
+   "title": "Company2Vec - German Company Embeddings based on Corporate Websites",
+   "authors": [
+    "Christopher Gerling"
+   ],
+   "year": 2023,
+   "venue": "arXiv preprint arXiv:2307.09332",
+   "canonical_url": "https://arxiv.org/abs/2307.09332",
+   "version_read": "Abstract, peer-firm algorithm and discussion read 2026-11-30. The 8 percent figure is in the discussion passage on data collection (about 92 percent of the original URL list could be scraped; the remaining 8 percent are blocked by anti-scraping tools).",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "vamvourellis2023similarity",
+   "title": "Company Similarity using Large Language Models",
+   "authors": [
+    "Dimitrios Vamvourellis",
+    "Máté Tóth",
+    "Snigdha Bhagat",
+    "Dhruv Desai",
+    "Dhagash Mehta",
+    "Stefano Pasquali"
+   ],
+   "year": 2023,
+   "venue": "arXiv preprint arXiv:2308.08031",
+   "canonical_url": "https://arxiv.org/abs/2308.08031",
+   "version_read": "v1 abstract, introduction and related work read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "rao2026urls",
+   "title": "Detecting and Correcting Reference Hallucinations in Commercial LLMs and Deep Research Agents",
+   "authors": [
+    "Delip Rao",
+    "Eric Wong",
+    "Chris Callison-Burch"
+   ],
+   "year": 2026,
+   "venue": "arXiv preprint arXiv:2604.03173",
+   "canonical_url": "https://arxiv.org/abs/2604.03173",
+   "version_read": "v1 abstract, method (status classes, 403 handling), sections 4.1-4.4 read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "sun2026poprox",
+   "title": "Balancing Domestic and Global Perspectives: Evaluating Dual-Calibration and LLM-Generated Nudges for Diverse News Recommendation",
+   "authors": [
+    "Ruixuan Sun",
+    "Matthew Zent",
+    "Minzhu Zhao",
+    "Thanmayee Boyapati",
+    "Xinyi Li",
+    "Joseph A. Konstan"
+   ],
+   "year": 2026,
+   "venue": "arXiv preprint arXiv:2603.05780",
+   "canonical_url": "https://arxiv.org/abs/2603.05780",
+   "version_read": "v1 abstract, introduction, section 6.4.2 and discussion 7.1 read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "harris2026ffj",
+   "title": "Frontier Financial Judgement: Can agents tell what might move a stock?",
+   "authors": [
+    "Joshua Harris"
+   ],
+   "year": 2026,
+   "venue": "arXiv preprint arXiv:2607.20645",
+   "canonical_url": "https://arxiv.org/abs/2607.20645",
+   "version_read": "v1 abstract, introduction, sections 3.4-3.5, 4 and table 5 read 2026-11-30.",
+   "access_level": "Preprint, partial full-text read."
+  },
+  {
+   "id": "tang2026dealsflow",
+   "title": "DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital Deal Triage",
+   "authors": [
+    "Ming Ze Tang",
+    "David Cutting",
+    "Boyd Carson",
+    "Vasiliki Carson"
+   ],
+   "year": 2026,
+   "venue": "arXiv preprint arXiv:2610.32380",
+   "canonical_url": "https://arxiv.org/abs/2610.32380",
+   "version_read": "Abstract, sections 3.2-3.4, 6.2, 7 (limitations) and 8 read 2026-11-30. 'Deployed at a UK early-stage fund' is from the abstract.",
+   "access_level": "Preprint, partial full-text read."
+  }
+ ]
+}

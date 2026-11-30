@@ -1,118 +1,147 @@
-# Beyond the Summary: Nubble and the So-What Layer
+# Reading the Market for One Company: Nubble
 
-## Evidence-linked, context-dependent decision support under limited attention
+## Type your website. Get your market's news, told for your company.
 
-**Methods manuscript - Version 0.3 - October 25, 2026**
+**Methods manuscript with pilot measurements - November 30, 2026**
 
 ## Abstract
 
-Readers of news and market updates must decide not only what happened, but whether a development should change a current plan. We introduce Nubble, an inspectable representation contract linking the available original, a context-conditioned summary, and a separately labeled layer of conditional implications and proposed decisions. The contract distinguishes source assertions, reader context, assumptions, implications, and feasible options, including verification, monitoring, maintaining a plan, and abstention. We characterize when a compressed representation can preserve optimal decisions and show why an additional interpretation cannot improve an ideal decision-maker with identical evidence and zero interpretation cost. A reproducible binary decision model then makes the roles of verification cost and an attention constraint explicit. A descriptive audit of 50 archived prototype records finds complete four-depth text in every record but no usable source URL, illustrating a traceability failure that text-depth controls alone do not resolve. These are analytical results and a metadata audit, not evidence of improved human or language-model performance. We provide a reference schema, examples, tests, and an evaluation design that separates source support, inferential validity, and final decision quality.
+Founders of small technology companies get plenty of market news but little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. The system drafts a profile of the company and a list of rivals, each backed by a source link, and the reader corrects both. It is then designed to read rival blogs, posts and industry news, drop items that do not touch the company, and show each kept item at three depths: the Original, an Executive summary, and a So-what reading for this one company, labeled from Code red to Worth knowing. We describe each step and prove two simple facts about what a summary, and an interpretation, can and cannot add. Our main contributions are two small measurement methods, with first results. A link-and-date audit of a hand-assembled example run for one company found that all 24 linked items and all 3 rival source pages (covering 6 rivals) still returned a page a month later, and all 20 readable publication dates matched the recorded ones. JUDGE_ABSTRACT Two further checks: 50 archived records of an earlier prototype had every text depth but no usable source link, and Apple's on-device model on a Mac wrote the So-what sections for a story in under 7 seconds but failed two of five website-reading requests and named partners as rivals. All results come from one company, the author's own. They are not evidence that Nubble improves decisions; we give the study design that would test that.
 
-**Keywords:** personalized summarization; decision support; evidence attribution; limited attention; human-AI interaction; selective recommendation.
+**Keywords:** personalized news; competitor monitoring; decision-focused summarization; source traceability; reliability of language-model judges; human-AI decision support.
 
 ## 1. Introduction
 
-A development can be easy to summarize and difficult to act on. A competitor's announcement might justify checking an overlapping capability, revising comparison copy, monitoring availability, or keeping a product plan unchanged. Its importance depends on a reader's objective, present commitments, authority, resources, and time horizon. Selecting text that resembles a reader's interests does not, by itself, explain which of these responses is justified.
+A founder of a small AI company reads the same market news as everyone else: lab releases, rival launches, funding rounds, posts by other founders. The news says what happened. It does not say whether the founder's own plan just changed. That second step is left to the reader, every day, for every item.
 
-Attention scarcity and decision-sensitive information display are established problems. Simon describes the attention demands of information-rich organizations, while Horvitz and Barry connect displayed information to decision value and review cost [@simon1971attention; @horvitz1995display]. Nubble adopts that tradition: attention is a constrained resource rather than an unlimited input or a universal monetary quantity. The objective is to support a feasible, evidence-sensitive decision within the time the interaction actually consumes.
+Here is a real case from the example run used in this paper. On 16 September 2026 Peec AI published a post titled "Introducing brand perception". For most readers it is one more product launch. For PokPok.ai, the author's own company, whose homepage says "Every brand is now read twice. By people and by AI", the author judged it a rival moving onto that main claim. The useful output is not a shorter version of the post. It is a sentence like: a rival now claims your main idea, here is the source, here is what to say. The same post may need no action at all for a company in another market.
 
-We define a nubble as a linked bundle with three functional representations: **Full**, the available original and its retrieval scope; **Short**, source-supported information selected for an explicit reader context; and **So what?**, conditional implications and proposed next steps. These roles are independent of length controls. A longer generated account is not an original, a shorter account is not necessarily personalized, and an explanation of relevance is not automatically a defensible recommendation.
+Simon described attention as the scarce resource in a world rich in information, and Horvitz and Barry tied the value of showing a piece of information to the decision it supports and the time it costs to review [@simon1971attention; @horvitz1995display]. Nubble starts from that view. The goal is not more reading. The goal is a decision the reader can defend, inside the time the reading takes, with the source one tap away. Nubble tries to close that gap.
 
-Decision-focused summarization and personalized implication/recommendation pipelines already exist [@hsu_tan_2021_decsum; @zhang_chen_2025_financial_cot]. Our contribution is a specific, executable contract for making their transitions inspectable, together with analytical limits and an evaluation design. We do not claim to originate personalized summaries or to have established an improvement in real decisions.
+**What Nubble does.** The reader types the company's website address. The system reads the site and drafts a profile: what the company sells, to whom, and its main claim. It searches the live web for rivals and attaches a source link to each one. The reader corrects the profile and the rival list; they never fill in a form. From then on the system reads what rivals and the wider market publish, drops items that do not touch the company, and shows each kept item at three depths. **Original** is the item as published, with its link. **Executive summary** is meant to be a short, faithful account of it. **So what** is the reading for this one company: what changed for it, and whether a move is needed. Each kept item also carries a pressure label: **Code red** when a rival copies the company's main claim or ships what it sells, **Weakened** when one of the company's claims becomes less true, and **Worth knowing** when nothing needs to change. Items that are not relevant are not shown at all.
 
-The paper contributes: (1) a typed evidence-to-decision contract with explicit feasibility, uncertainty, and restraint; (2) a decision-sufficiency criterion and an ideal-observer bound explaining what an additional representation can and cannot provide; (3) a reproducible verification-cost illustration and a descriptive audit of a pinned prototype snapshot; and (4) a study design that tests decision quality separately from persuasive prose, source support, and perceived usefulness.
+**What this paper contributes.** Two measurement methods that other builders of such systems can reuse, each with a first result. (1) A repeat test of the language model that assigns the pressure label: the same request, sent several times, and how often the label changes (Section 6.3). (2) A link-and-date audit: does every item still lead to its source a month later, and does the date match (Section 6.2). Around them we give a stage-by-stage description of the flow with the reader's corrections made explicit (Section 3), the rule that keeps source statements apart from guesses (Section 4), two simple facts about what a summary and an interpretation can add (Section 5), two smaller checks (Sections 6.1 and 6.4), and a study design for the claims we cannot yet make (Section 7).
 
-![Nubble representation framework](../figures/nubble-framework.png)
+We do not claim that personalized summaries or competitor monitoring are new; both have substantial prior work and commercial products (Section 2). We do not report that Nubble improves any decision. The example company is the author's own, the example run was assembled by hand, and the hand labels are the author's. These limits are stated where each result appears.
 
-**Figure 1.** Three functional representations. Original evidence and explicit context support both generated views. Full denotes what was actually available; it is never reconstructed from generated prose. The diagram specifies the method and reports no effectiveness result.
+![Nubble product flow](../figures/nubble-product-flow.png)
+
+**Figure 1.** The Nubble flow. One typed input, two drafts the reader corrects, then a daily loop that filters, writes three depths and labels pressure. The diagram describes the design; Section 6 states which stages were measured and how.
 
 ## 2. Related work
 
-### 2.1 Decision-focused and personalized summarization
+### 2.1 Summaries judged by the decision they support
 
-Hsu and Tan formulate decision-focused summarization, selecting sentences that preserve a downstream predictor's output while balancing representativeness and redundancy [@hsu_tan_2021_decsum]. Their decision-faithfulness objective is direct precedent for judging a summary by its downstream use. Faithfulness to a predictor, however, is different from the truth of a source claim or the appropriateness of a professional action.
+Hsu and Tan define decision-focused summarization: choose the sentences that leave a model's downstream decision unchanged [@hsu_tan_2021_decsum]. It is the closest precedent for judging a summary by what it lets a reader decide. But keeping a model's prediction is not the same as keeping a claim true or a business move sound, so Study C (Section 7) measures these separately.
 
-PersonalSum associates personalized news summaries with reader profiles and source sentences [@zhang_etal_2024_personalsum]. SumRecom learns preferences through feedback, comparative personalization derives user representations from authored documents, and reader-aware query-focused summarization uses reconstructed answers to guide selection [@ghodratnama_zakershahrak_2024_sumrecom; @li_chaturvedi_2025_compsum; @spinoso_cheung_2024_rsa]. These approaches motivate context-sensitive selection; they do not make preference fit equivalent to decision benefit.
+Several systems tailor a summary to one reader. PersonalSum links personalized news summaries to reader profiles and to the source sentences behind them [@zhang_etal_2024_personalsum]. SumRecom learns what a reader wants from their feedback [@ghodratnama_zakershahrak_2024_sumrecom]. Li and Chaturvedi learn a reader from documents that reader wrote [@li_chaturvedi_2025_compsum]. Spinoso-Di Piano and Cheung model what a reader will take away from a summary [@spinoso_cheung_2024_rsa]. FRAME and SCOPE ask the reader about their knowledge, goals and urgency, and Information Satisfaction scores a summary against the reader's own needs [@kirstein_etal_2025_frame_scope; @cachola_etal_2026_information_satisfaction]. Nubble's profile plays the part of these reader models, with two differences: it describes a company, not a person, and it is drafted from a public website and then corrected by the reader.
 
-FRAME/SCOPE uses intermediate facts and reader-oriented questions about knowledge, goals, urgency, and relevance [@kirstein_etal_2025_frame_scope]. Information Satisfaction evaluates reader-specific informational needs and documents limitations of automatic metrics, including persona-conditioned judges [@cachola_etal_2026_information_satisfaction]. Nubble therefore uses correctable reader context and treats automatic relevance judgments as fallible proxies.
+The nearest system aimed at action is Zhang and Chen's staged pipeline for financial news, which goes from news to personalized summaries, then to implications, then to investment advice [@zhang_chen_2025_financial_cot]. Nubble has the same shape for a different reader. It differs in two ways. It marks which statements come from the source and which are guesses. And it may answer "no change needed" or "not enough evidence", answers a system built to recommend tends to skip.
 
-The closest action-oriented precedent is Zhang and Chen's staged financial-news framework, which connects extracted news, personalized summaries, implications, and investment recommendations [@zhang_chen_2025_financial_cot]. We cite the inspected preprint as a system precedent, not as evidence of improved investment outcomes. Nubble differs in its explicit premise types, feasible-option contract, and distinction between supported inaction and insufficient evidence. Whether these requirements improve outcomes remains empirical.
+### 2.2 Language models in news recommendation
 
-### 2.2 Evidence, human decisions, and restraint
+Sun and colleagues ran a five-week study with 120 real news readers on the POPROX platform. Article previews written by a large language model (LLM) that tied an article to a specific event the reader had read about raised click odds by about 43 percent, an effect the authors call marginally significant; rewrites aimed at the reader's general topics mostly reinforced interests the reader already had [@sun2026poprox]. This shows that small real-reader studies of LLM personalization can be run. It hints, but does not show, that a specific "why this matters to you" framing behaves differently from generic topic matching. And clicks are not decisions; Nubble's So-what layer must be judged on decisions.
 
-ALCE and generative-search verifiability evaluation separate citation support from other properties of generated answers [@gao2023alce; @liu2023verifiability]. A supported statement can omit critical counterevidence or lead to an unjustified implication. Nubble consequently evaluates factual premises, conditional reasoning, and proposed decisions as distinct objects.
+### 2.3 Company profiles, peers and competitors
 
-Human-AI decision studies show why explanation acceptance is an inadequate endpoint. Bansal and colleagues distinguish explanation effects from complementary performance; Buçinca and colleagues examine cognitive-forcing interventions and their usability tradeoffs; Vasconcelos and colleagues study verification effort and incentives [@bansal2021; @bucinca2021; @vasconcelos2023]. These findings concern their studied tasks and motivate tests here rather than guaranteeing the same effects.
+Finding similar companies from text is an established task. Company2Vec builds company representations from the text of corporate websites and uses them to find peer firms; its author reports that about 8 percent of target websites could not be collected because they block automated readers [@gerling2023company2vec]. Vamvourellis and colleagues learn company representations from business descriptions in regulatory filings and recover industry classes from them [@vamvourellis2023similarity]. Similar, though, is not the same as rival. Two companies can read alike and not compete, and a rival can describe itself in other words.
 
-Extrinsic summary evaluation measures downstream task performance and time directly [@pu_etal_2024_extrinsic]. Information-foraging models motivate tracing how readers reach useful evidence [@pirollifu2003snifact]. Selective prediction and learning-to-defer frameworks motivate reporting coverage, missed opportunities, and the costs of escalation [@geifman2019selectivenet; @mozannar2020defer]. We adapt those distinctions to natural-language decision support without treating the resulting measures as already validated.
+Closer to Nubble, Vinogradov and colleagues built and tested an agent that finds competitors for drug-asset due diligence. It found 83 percent of the competitors on expert lists drawn from five years of a fund's diligence memos, more than two general deep-research products, and a second model rejects false competitors. Their system checks that each cited address loads and that the cited passage can be found on it [@vinogradov2025competitors]. Hadifar and colleagues show that naming business aspects explicitly in the prompt improves an LLM's competitor analysis [@hadifar2025mac]. Nubble's profile is such a set of aspects, drafted from the website. We found no public test set for finding the rivals of early-stage AI companies; Study A (Section 7) proposes one.
 
-## 3. Problem formulation
+Commercial products already watch competitors for companies. Crayon describes itself as a platform that monitors competitors and supplies sales teams with intelligence ([crayon.co](https://www.crayon.co/), read 30 November 2026). Klue offers an agent that tracks competitors and builds sales battlecards ([klue.com](https://klue.com/), read 30 November 2026). These products are built for sales and marketing teams in larger companies and center on battlecards. Nubble's reader is a founder, and its unit is a single item read for one company, with a source link and a label. We have not compared Nubble with these products; any claim of advantage would need that comparison.
 
-Let $D$ be the available source bundle, $c$ the reader context, and $A(c)$ a finite set of feasible decisions or conditional plans. The context includes a focus, objective, pending decision, current plan, knowledge, resources, authority, and horizon. A topic label or public project URL can help initialize $c$, but cannot establish private intentions or constraints that the reader has not supplied. Such fields retain an explicit unknown or unverified status.
+### 2.4 Filtering news for one company
 
-Let $w$ be a task-relevant state and $U_c(a,w)$ the utility of option $a$, with action costs already incorporated and finite expected utilities. The reader's evidence-conditioned decision model defines $Q_c(a,D)$ as expected utility under the information available at decision time. This notation does not assume that a language model knows the correct probabilities or utilities. In real tasks, those quantities may be unavailable, contested, or only partially specified.
+Harris built a test with professional equity analysts in which agents must decide whether a news item is new, how important it is, and in which direction it moves a company. The strongest of 14 agents matched all three expert labels in 52.4 percent of cases. On ordinary live articles, false alarms ranged from about 1 to 32 percent across agents, and accuracy on the target events did not predict the false-alarm rate [@harris2026ffj]. Nubble's relevance filter and pressure label are a similar task for a different reader: one startup instead of one listed stock. The lesson carries over: the filter's misses and its false alarms must be measured separately.
 
-A representation policy produces a bundle $R(D,c)$. A human process $h$ may inspect it and return to $D$ before selecting an option. The design objective is:
+DealsFlow, deployed at an early-stage venture fund to screen startup decks, keeps the language model away from the final score. The model cites evidence and rates categories, while ordinary code caps any score that lacks outside evidence, and a second "sceptic" call may only lower scores. Its authors state that they did not measure how much scores vary across repeated runs [@tang2026dealsflow]. Section 6.3 measures exactly that for Nubble's label.
 
-```math
-\begin{aligned}
-\max_R\quad &\mathbb{E}\bigl[U_c(h(R(D,c),D,c),w)\bigr]\\
-\text{subject to}\quad &h(\cdot)\in A(c),\\
-&T_{\mathrm{read}}+T_{\mathrm{source}}+T_{\mathrm{verify}}+T_{\mathrm{decide}}\leq B.
-\end{aligned}
-```
+### 2.5 Can a reader get back to the source?
 
-$B$ is a declared review-time budget. Evidence inspection and verification are counted once, rather than treated as free work outside the measurement window. Context entry, delayed follow-up, generation latency, and provider costs are additionally recorded when evaluating the whole product. No exchange rate between seconds and utility is imposed without justification.
+ALCE and a study of generative search engines separate two questions: does a cited source support a statement, and is the statement useful [@gao2023alce; @liu2023verifiability]. Rao and colleagues checked the links cited by ten models and research agents: 3 to 13 percent were invented and 5 to 18 percent did not load. They count a 403 reply ("forbidden", which many sites send to automated readers) as a likely block of the reader, not a dead page [@rao2026urls]. We follow that rule in Section 6.2.
 
-For controlled tasks with a declared decision model, regret compares the chosen option with the best option under the same permitted information. An outcome-aware oracle is a different reference and must be labeled separately. Where professional consequences cannot be identified, independently assessed reasoning/feasibility scores are appropriate, but are not observed business utility.
+### 2.6 Can a language model judge reliably?
 
-## 4. The Nubble representation contract
+Nubble's pressure label is a language model's judgment, so research on language models used as judges applies directly. Haldar and Hockenmaier find that a judge often disagrees with itself across identical runs. They recommend measuring agreement after removing the agreement you would get by luck, and find that a majority vote over several runs helps [@haldar2025roulette]. Yagubyan asked the same judging question 50 times. When asked which of two answers is better, the judge changed its mind 13.6 percent of the time on average; one run matched the 50-run majority 86.6 percent of the time, three runs about 90 percent, and eleven runs 95 percent [@yagubyan2026coinflip]. Kumar and colleagues found 7 to 17 percent of verdicts changing across identical repeats, even with the randomness setting at zero, and found that stability depends more on the item than on the model [@kumar2026verdicts]. These studies use general test sets. Section 6.3 asks the same question for one product decision: does a Code red stay a Code red?
 
-### 4.1 Full: preserve the available original
+### 2.7 How people lean on AI advice
 
-Full records stable source identity, publisher, relevant dates, retrieval method and scope, available content, version/hash, and referenceable spans. Complete text, extraction, excerpt, RSS snippet, unavailable content, and conflicting versions are distinct states. A generated expansion must never populate an original field. Preservation also does not grant redistribution rights; public examples can instead use self-authored sources or lawful retrieval manifests.
+Explanations can make people accept AI advice more often without making their joint decisions better [@bansal2021]. Making people stop and think before they see the advice cuts blind trust, but people find it annoying, and they check an explanation only when checking is cheap [@bucinca2021; @vasconcelos2023]. A summary should be judged by whether it helps with a real task [@pu_etal_2024_extrinsic], and readers choose where to look next by following the cues that promise the most for the least effort [@pirollifu2003snifact]. AI systems may also say "I don't know" or hand a case to a person, and that has a cost too [@geifman2019selectivenet; @mozannar2020defer]. Nubble's "no change needed" and "not enough evidence" answers come from this idea.
 
-A supporting span establishes what the source states, not whether the source is true. Source credibility, factual accuracy, and publisher-to-claim support remain separate assessment questions. A URL alone does not establish any of them.
+## 3. The Nubble flow
 
-### 4.2 Short: select for a decision context
+This section describes each stage: what goes in, what comes out, and what the reader does. Section 6 says which stages were measured.
 
-Short selects and compresses supported assertions for $c$, preserving qualifications that could change the pending decision. It may explain why an assertion was selected while keeping that contextual mapping distinct from a source observation. In the controlled comparison, forecasts about downstream effects and recommended plan changes belong to So what? Output compliance with this boundary must be checked; prompt labels alone do not enforce it.
+### 3.1 Website address in
 
-Personalization must preserve relevant counterevidence. A watchlist match is a retrieval signal, not proof of impact. Missing source scope and low relevance must remain expressible outcomes.
+The reader types one address. Nothing else is required. A public website states what a company says about itself; it cannot reveal private plans, money in the bank or decisions under way. Those fields stay marked unknown unless the reader adds them.
 
-### 4.3 So what?: conditional implications and feasible options
+### 3.2 Company profile
 
-So what? links descriptive premises to possible changes in the reader's plan. Its minimum contract contains the following objects.
+The system reads the site and drafts four fields: what the company sells (with prices where stated), who buys, the market it says it is in, and its main claim in its own words. Each field quotes or points to the page text it came from. The reader corrects the draft. The main claim matters most, because the Code red rule is defined against it.
 
-| Object | Required interpretation |
+### 3.3 Rivals, each with a source
+
+The system searches the live web for direct rivals and major players and attaches a source link to each name: the page where the rival was found. A rival without a link is not shown. The reader adds rivals the search missed and deletes ones that do not matter.
+
+The link guards against one failure: a rival named from a language model's memory, which can be out of date or invented. It does not guard against another, which Section 6.4 shows. There, the model read the company's own page and listed the partners and tools named on it as rivals. A link would not catch that, because the names really are on the linked page. Only the reader's correction step catches it, which is why that step is part of the flow and not an option.
+
+### 3.4 Daily reading and the relevance filter
+
+The system reads what the rivals publish (blogs, changelogs, press releases, posts on X, founders' public posts) and wider market news. A relevance step drops every item that does not touch the company's products, buyers or claims. Dropped items are never shown, and "nothing relevant today" is not shown either. A kept item need not require action.
+
+### 3.5 Three depths
+
+Each kept item exists at three depths. **Original** is the item as published, with its link, its date, and how much of it we actually fetched; generated text never fills this field. **Executive summary** is meant to be a short, faithful account of what the source says. **So what** is the reading for this company in three parts: which product, claim or buyer is touched; what changed for the company; and what, if anything, to do. The reader moves between depths with a swipe. The depth is a reading choice, not a filter.
+
+### 3.6 Pressure label
+
+Each kept item receives a score from 0 to 100 and a label. The rule used in this paper is:
+
+| Score | Label | Rule |
+|---|---|---|
+| 80-100 | Code red | A rival now claims the company's main claim, or ships a product that does what the company sells. |
+| 20-79 | Weakened | One specific claim on the company's homepage is now less true; the claim is named. |
+| 1-19 | Worth knowing | Relevant to the company's market; nothing to change. |
+| 0 | Not relevant | Dropped before the reader sees it. |
+
+The label is meant to be a gauge the reader can trust: the same item and the same company should give the same label. Section 6.3 tests exactly that.
+
+### 3.7 Texts the reader can send
+
+A So-what text is written so that the reader can reuse it: a paragraph for an investor update, a line on a slide, a post. This paper does not evaluate those texts.
+
+## 4. Keeping sources apart from guesses
+
+Version 0.3 of this work set a rule for the So-what layer, with a schema, examples and a checker in the public toolkit. We keep the rule and shorten it here.
+
+A So-what text has five kinds of parts, kept apart.
+
+| Part | Meaning |
 |---|---|
-| Source assertion | A claim attributed to identified source spans; support does not imply truth. |
-| Reader-context assertion | A versioned reader statement or an explicitly unverified inference about the project. |
-| Assumption | A premise needed by the interpretation but not established by the available inputs. |
-| Conditional implication | A possible consequence, its mechanism, dependencies, uncertainty, and reversal condition. |
-| Proposed option | An action or plan with prerequisites, resource/authority requirements, and review conditions. |
+| What the source says | A statement from an identified source, with the exact passage. That the source says it does not make it true. |
+| What we know about your company | A fact from the corrected profile, or a guess from the website marked as unchecked. |
+| What we are assuming | A premise the reading needs that the inputs do not establish. |
+| What might follow, and what would change it | A possible consequence, why it follows, and what would reverse it. |
+| What we suggest | Act, Check first, Watch, No change needed, or Not enough evidence. |
 
-The typed graph makes the transition inspectable; it does not prove the transition valid. A factual premise can support an invalid causal inference, and a plausible inference can support an infeasible action. External factual premises introduced by a model must be separately sourced or labeled as unverified, rather than attributed to the original article.
+"No change needed" and "Not enough evidence" are different answers. The first says the evidence supports keeping the plan. The second says the evidence or the company context is too thin to recommend anything. Either can be wrong, and both are allowed. Checking and watching are moves with costs, not free defaults. Nothing becomes a commitment until the reader accepts it. A fact the model brings from outside the source must be sourced separately or marked unchecked, never credited to the original item.
 
 ![Typed evidence and decision graph](../figures/nubble-evidence-graph.png)
 
-**Figure 2.** Source assertions, reader context, assumptions, implications, and proposed options have different roles. The graph documents dependencies; citation presence and graph structure are not correctness guarantees.
+**Figure 2.** The parts behind one So-what text. Laying them out makes each step checkable; it does not make a step correct.
 
-The contract distinguishes five outcomes. **Act** proposes a feasible change. **Verify** proposes a bounded information-gathering task. **Monitor** specifies a future trigger and a review plan. **Maintain** recommends retaining the current plan on the available evidence. **Abstain** declines to justify a recommendation because evidence or context is insufficient. Maintain can be wrong; abstention can incur missed opportunities. Verification and monitoring have costs and are not free alternatives. No proposal becomes a commitment until accepted by the reader.
+## 5. What a summary and an interpretation can and cannot add
 
-### 4.4 Reference artifacts
+The two facts below are simple. We state them because they set the limits of what the three depths can promise.
 
-The implementation artifacts provide a JSON schema, a self-authored source, three reader contexts, declared assumptions, and verify/maintain/abstain examples. The offline validator checks structure, references, and declared numeric/authority limits. It does not judge source truth, causal validity, or real decision benefit. Reference prompts request concise decision factors and supporting premises, not private chain-of-thought.
+**When a summary is safe, in plain words.** A summary is safe when every version of the story it could stand for calls for the same move. Here is a way to break it. "Available to all customers" and "pilot for a few existing customers" can both become the same short sentence, "Rival launches X". That sentence reads well, but the right move differs between the two stories. This is why the Original stays one swipe away and why the time spent opening it counts in the reading budget.
 
-## 5. Analytical properties and limits
+Formally, let $D$ be the sources available for an item, $c$ the company context, and $A(c)$ a finite set of possible moves. Let $Q_c(a,D)$ be the expected value of move $a$ given $D$, and $O(D,c)$ the set of best moves. A summary $S(D,c)$ maps many possible source sets to the same text. For a summary text $s$, let $F(s,c)$ be all the source sets that produce it.
 
-### 5.1 When is a compressed representation decision-sufficient?
+::: proposition When a summary is safe
 
-Fix $c$ and a finite feasible set $A(c)$. Let $S(D,c)$ be a compressed representation and let $O(D,c)$ be the set of maximizers of $Q_c(a,D)$. Define the fiber $F(s,c)$ as the set of source bundles yielding the same representation $s$. A decoder restricted to $(s,c)$ cannot distinguish members of that fiber.
-
-::: proposition Decision-sufficient compression
-
-A deterministic decoder using only $S$ and $c$ can select an optimal option for every $D$ in a fiber if and only if the optimal-option sets in that fiber have a nonempty intersection:
+Anyone who reads only the summary $s$ and knows $c$ can pick a best move for every source set behind $s$ if and only if those source sets share at least one best move:
 
 ```math
 \bigcap_{D\in F(s,c)} O(D,c)\neq\varnothing.
@@ -122,128 +151,139 @@ A deterministic decoder using only $S$ and $c$ can select an optimal option for 
 
 ::: proof
 
-If such a decoder exists, it returns the same option for every $D$ in the fiber. That option must belong to every $O(D,c)$, so the intersection is nonempty. Conversely, selecting any element of a nonempty intersection is optimal for every member of the fiber. For a randomized decoder to achieve zero expected regret for every member, its support must likewise be contained in the intersection.
+If such a reader exists, they return one move for every source set behind $s$, and that move must be best for each of them, so the intersection is not empty. Conversely, any move in a non-empty intersection is best for each of them. A reader who picks at random and never loses value must also pick only moves in the intersection.
 
 :::
 
-This is an elementary specialization of decision sufficiency to representation design, not a new general decision-theory theorem. It gives a concrete failure test: an omission can preserve topic or textual similarity while destroying the common optimal decision. For example, two available originals may distinguish a broadly available release from an existing-customer pilot. If Short reduces both to the same launch announcement, a reader who lacks pilot eligibility may require different responses. The original distinction must be recoverable.
+**Interpretation adds no new facts, in plain words.** Give a reader every source and the company context, unlimited time and no cost for reading. A So-what text written from those same inputs cannot help that reader decide better, because they could have worked it out themselves, or simply ignored it.
 
-The proposition concerns a decoder restricted to Short. It does not imply inevitable loss when the interface permits timely return to Full. That interaction is precisely why source-access effort belongs in the budget.
+::: proposition Interpretation adds no new facts
 
-### 5.2 What can an additional interpretation contribute?
-
-::: proposition Ideal-observer bound
-
-Suppose an observer already has $D$ and $c$, the same decision model and feasible options, unlimited computation, and zero interpretation cost. Adding a deterministic implication representation $I=f(D,c)$ cannot increase its optimal expected utility.
+A reader who already has $D$ and $c$, the same way of valuing moves and the same possible moves, unlimited computation and no reading cost cannot do better with an added interpretation $I=f(D,c)$.
 
 :::
 
 ::: proof
 
-The observer can compute $f$ from its existing inputs and emulate any decision rule based on the augmented representation. The augmented input therefore supplies no decision capability unavailable under the assumptions. Conversely, the observer can ignore $I$. The attainable optimum is unchanged.
+Such a reader can compute $f$ from what they already have and copy any rule that uses $I$; they can also ignore $I$. The best value they can reach is unchanged.
 
 :::
 
-Nubble's practical hypothesis concerns finite human attention, computation, and verification effort; it does not create information by renaming a representation. If the implication step retrieves new evidence or supplies expertise unavailable to the reader, that change must be stated and controlled. An empirical comparison should not attribute an advantage from additional evidence, more words, or a stronger model to the So-What format alone.
+So the So-what layer cannot create information by relabeling it. Any benefit must come from saving a real reader's limited time and attention, or from new evidence the system finds, such as a rival's post the reader had not seen. A study must separate these two sources of benefit (Section 7).
 
-### 5.3 Operational restraint under partial knowledge
-
-An expected-utility recommendation requires a defensible decision model. If several models remain plausible, a robust recommendation can be defined as an option optimal across all of them. An empty intersection is a reason to seek information or abstain, not to declare that maintaining the plan is optimal. This parallels the representation criterion while distinguishing epistemic uncertainty from a substantive choice. Monitor and verify are conditional plans whose feasibility and costs also need specification.
-
-## 6. Reproducible computational illustration
-
-Consider a fictional integration decision. Eligibility is unknown; a feasible change yields gain 6 if eligible and loss 4 otherwise. Maintaining has utility zero. These are declared arbitrary task units, not money or measured effects. Let $p$ be a supplied probability of eligibility, and suppose a check perfectly reveals eligibility at cost $k$, after which the reader can choose whether to change. This idealized check bounds what useful verification could provide; real checks may be noisy or unable to resolve future consequences.
-
-The expected values are:
-
-```math
-V_{\mathrm{maintain}}=0,\qquad
-V_{\mathrm{act}}=6p-4(1-p)=10p-4,\qquad
-V_{\mathrm{verify}}=6p-k.
-```
-
-Without verification, act is preferable when $p$ exceeds 0.4. Verification improves on both alternatives exactly when it fits the remaining attention/resources and:
-
-```math
-k<\min\{6p,4(1-p)\}.
-```
-
-For $k=0.5$ this is the interval $1/12<p<7/8$. The maximum gross value of perfect information is 2.4 at $p=0.4$. At $p=0.3$, act has value -1, maintain 0, and verification 1.3. At $p=0.1$ and $k=0.8$, maintain is preferable; at $p=0.9$ and $k=0.8$, act is preferable. If the check cannot fit the review budget, its utility is not an available option.
+**When to check before acting.** Version 0.3 worked through a small made-up example. A move gains 6 units if a fact is true and loses 4 if it is false, keeping the plan is worth 0, and a perfect check costs $k$. If the fact is true with probability $p$, acting is worth $10p-4$ and checking first is worth $6p-k$. Checking beats both other choices exactly when $k<\min\{6p,4(1-p)\}$; for $k=0.5$ that is $1/12<p<7/8$. The units are arbitrary and the probabilities are assumed known. The example shows only that "Check first" is a real choice with a cost, not a hedge.
 
 ![Illustrative verification model](../figures/nubble-verification-model.png)
 
-**Figure 3.** Calculated values and preferred options under the explicitly hypothetical model. Panel A fixes $k$ at 0.5; panel B varies it. Verification is assumed feasible in time in panel B, and ties favor the less demanding alternative. These curves are not Nubble-versus-baseline measurements, estimates of reader behavior, or calibrated model confidence.
+**Figure 3.** Values and preferred moves in the made-up check-before-acting example from version 0.3. These are calculations, not measurements of readers or of Nubble.
 
-The script enumerates the declared probabilities/costs and exports the numerical inputs and outputs. Tests verify the boundary inequalities, nonnegative gross information value, feasibility exclusion, and the representation-collision example. A computational check supports these calculations only; it does not establish empirical effectiveness.
+## 6. Pilot measurements
 
-## 7. Descriptive audit of archived prototype metadata
+All four measurements are small and descriptive. Each uses real material and states its own limits. None measures whether readers decide better. No human participants took part; the only judgments of people in this paper are the author's own labels.
 
-A pinned public repository snapshot provides a small implementation case study. We inspected all five archived feed snapshots at revision [d1a3f84a91c1](https://github.com/xclv-ai/nubble-me/tree/d1a3f84a91c1616f0bdb9935f97b5c7ef7071f7a). The manifest records their full paths and revision. Each contains ten story records. A record counted as having four depths only if every section contained nonempty summary, condensed, standard, and expanded strings. A usable source URL required an HTTP(S) scheme and hostname; no network retrieval or factuality judgment was performed.
+### 6.1 Audit of an earlier prototype feed
 
-| Feed category | Snapshot date | Records | Four depths | Usable source URLs |
+Version 0.3 audited the five archived feed snapshots in the public repository at revision [d1a3f84a91c1](https://github.com/xclv-ai/nubble-me/tree/d1a3f84a91c1616f0bdb9935f97b5c7ef7071f7a), ten stories each. A record counted as having four depths if all four text fields were filled, and as having a usable source link if its source field held a full web address.
+
+| Feed | Snapshot date | Records | Four depths | Usable source link |
 |---|---|---|---|---|
 | a16z-portfolio | 2026-05-11 | 10 | 10 | 0 |
 | ai-branding | 2026-05-11 | 10 | 10 | 0 |
 | ai-ecommerce | 2026-05-11 | 10 | 10 | 0 |
 | ai-news | 2026-05-11 | 10 | 10 | 0 |
 | pokpok-personalized | 2026-04-08 | 10 | 10 | 0 |
-| Total | Archived snapshots | 50 | 50 | 0 |
+| Total | | 50 | 50 | 0 |
 
-All 50 records expose four textual depths, while all 50 have an unusable source URL field. This establishes a particular metadata traceability failure, not that their textual claims are false or that no source existed upstream. It illustrates why a depth interface is insufficient to establish Full in the proposed contract. Notebook identifiers and source counts do not recover claim-to-source links in these distributed records.
+Every record had all its text and none had a link back to its source. The texts may still be accurate; the point is that a reader could not check them. Depth alone does not give an Original.
 
-The inputs are convenience-selected archived product snapshots, not a representative sample of news systems. Their dates are historical, and records are not independent experimental units supporting an efficacy claim. The audit exports category counts, exact paths, and SHA-256 input hashes. No private dashboard content, source article copies, or unpublished customer information is included.
+### 6.2 Link and date audit of a hand-assembled example run
 
-The separate reader/Control Room prototypes motivate the interaction pattern, but are not measured here. Their presence does not establish the contract's full implementation or its effects.
+**What was audited.** The current product page shows a recorded example run for one company, PokPok.ai, covering 15 September to 31 October 2026. The run was assembled by hand with an AI assistant and checked by the author. It was not produced by an automated pipeline. It holds a profile, six rivals each with the page where it was found, and 24 linked items in two passes. The first pass has 12 items: 7 about Peec AI, 4 about Profound, and 1 third-party trade article about Semrush. The second pass has 12 items about Otterly.AI, Scrunch AI and Ahrefs Brand Radar. Not all are the rivals' own posts; some are press releases on a news wire and one is a trade article. Of the 24, the author kept four, with labels: Peec's "Introducing brand perception" as Code red, Peec Agent and Actions and Otterly's Brand Profiling as Weakened, and Profound's 180 million dollar funding round as Worth knowing. The run's data file is in the public repository at revision ef0ef6c.
 
-## 8. Evaluation of the human-facing hypothesis
+**How.** On 30 November 2026, about one month after the run, a script fetched every link with a plain web client. Seven links got a 403 reply. Following Rao and colleagues we treated these as likely blocks of automated readers and fetched them again with Firecrawl, a commercial scraping service, which returned each page [@rao2026urls]. For each item the script then read a publication date and recorded where it came from: the date in the fetched page's metadata (11 items), the metadata Firecrawl returned for the 403 pages (7 items), or, for the 2 posts on X, the date built into the post's number. For each rival the script checked that its name appears on its source page, written as a brand; for Profound, which is also an ordinary English word, it required the domain tryprofound.com or the name followed by "AI" or a similar brand context.
 
-The analytical and metadata results leave a practical question open: does the representation help people choose better within limited attention? A prospective comparison should distinguish original-only access (A), a generic supported summary (B), personalized Short (C), and personalized Short plus explicit implications/options (D). All arms receive the same task, reader-role brief, and original-source access. Generated arms share model/source access and total display budgets; the primary D-C contrast shares context, evidence navigation, neutral style, and uncertainty conventions.
+| Check | Result |
+|---|---|
+| Items whose link returned a page | 24 of 24 (7 only on the Firecrawl recheck) |
+| Items with a publication date we could read | 20 of 24 |
+| Of those, date equal to the recorded date | 20 of 20 |
+| Rival source pages that returned a page | 3 of 3 (covering the 6 rivals) |
+| Rival name found on its source page | 6 of 6 |
+
+**What a returned page does not prove.** Three Ahrefs items point to dated entries on one changelog page; the page loads, and the script found each entry's date on it, but a reply for the page is not a check of the entry's wording. The two X posts returned a page, but X often returns a page even for a removed post, so for those two a returned page proves little. We have not checked that the text of each item still says what the run says it does.
+
+**What the date check proves.** We do not know how the run's author first read each date. If it was read from the same page metadata, the 18 matches from metadata show the run is consistent with its sources, not that the dates are right on some independent measure. The 2 dates built into the X post numbers are independent of any page text, and both match.
+
+**What this shows.** The run is in the link format the design requires: every item leads back to a source a month later. It is not evidence that the automated flow produces that format; that has to be measured on the flow's own output. All six rivals were found on three third-party list articles ("best AI visibility tools"), which show that a rival exists in the category, not that it competes for the same buyers. The run is one company and was checked by its own author. The script (`audit_example_links.py`), the stored Firecrawl results and the per-link results, including page fingerprints, are in the toolkit.
+
+### 6.3 Does the pressure label stay the same?
+
+RESULTS_PLACEHOLDER
+
+### 6.4 Can it run on the reader's own computer?
+
+To test whether the So-what step can run without a paid cloud model, on 10 November 2026 we ran the iPhone app's own instructions on Apple's on-device model on a Mac with an M1 Max chip (macOS 27.0.1). This model can hold at most 4,096 tokens at once, roughly 3,000 words. We did not test on an iPhone; timings there are unknown. The company was PokPok.ai; the stories were the top three of the 11 May 2026 AI-branding feed.
+
+The app version tested split So-what into four sections: relevance, meaning for the company, impact, and what to do. In the terms of Section 3, relevance is the filter step (3.4), and the other three map to the three parts of So-what (3.5). Writing the four sections for one story took 6.6, 6.9 and 6.7 seconds for the three stories, about 1.2 to 1.9 seconds per request.
+
+Reading the company website was the hard part. The page text was 5,225 tokens, too long for the model, so the app split it into five parts and asked the model to take notes on each. Two of those five requests ran for 64 and 74 seconds and then failed, because the model kept writing until it ran out of room. With each answer capped at 400 tokens, both requests succeeded in one rerun (12.5 and 7.5 seconds). The app at that time stopped at the first such error, so its profile step would have failed on this site.
+
+The content showed two problems no timing can catch. The on-device profile listed Perplexity, n8n, ElevenLabs and Vercel as competitors; none sells what PokPok sells. They appear on PokPok's own page as tools or partners, so the model misread the page, the failure discussed in Section 3.3. And one So-what text said a story had "no impact on PokPok products" in one section and that its main product "may face pressure" in the next. A small model can be fast enough for the depths and still not be trusted with the profile or the label.
+
+## 7. Study design for the open claims
+
+The pilots leave the main question open: do founders make better calls with Nubble, inside the time it costs them? We propose three studies, each answerable on its own.
+
+**Study A: finding rivals and the profile.** Recruit founders of early-stage AI companies. Before they see any output, each writes their own list of direct rivals. Then run the first steps on their website. Measure how many of the founder's rivals the system found, how many of the system's rivals the founder accepts, how many rivals have a source page that loads and names them, and how many profile fields the founder changed. Report each company separately, since one company's market can dominate a pooled number.
+
+**Study B: filter and label.** For each company, collect every item its rivals published over a fixed window. The founder, without seeing the system's output, marks each item as drop, Worth knowing, Weakened or Code red. Count what the filter dropped that the founder kept (the costly error) and what it kept that the founder dropped. Measure label agreement after removing the agreement expected by luck. Run the judge several times per item (we choose five; Yagubyan reports about 90 percent agreement with the 50-run majority at three runs and 95 percent at eleven [@yagubyan2026coinflip; @haldar2025roulette]) and report how stable each item is next to how accurate it is. Count every shown item the founder marks as wrong as a trust failure.
+
+**Study C: decisions.** Use the four-arm design from version 0.3: the Original only, a generic summary, a company-specific Executive summary, and that summary plus So what. All arms get the same items, the same access to sources and the same time budget, and time spent checking sources counts inside it. The main comparison is between the last two arms. Where a case has a known right answer, score the founder's chosen move against it. Otherwise, raters who don't know which version a founder saw score the choice with a fixed checklist. Also count statements without support, missed evidence against the move, false comfort ("no change needed" when a change was needed), missed Code reds, and time. Also let the AI decide alone on the same cases, so we can tell whether founder plus AI beats each on its own [@bansal2021].
 
 ![Controlled evaluation design](../figures/nubble-study-design.png)
 
-**Figure 4.** A prospective human experiment. The diagram is a study design, not a completed result. Source verification remains inside elapsed review time; D's implications must fit the same total generated-word budget as C.
+**Figure 4.** The decision study design from version 0.3, used here as Study C. It is a plan, not a result.
 
-Use controlled cases with declared utilities/reference policies and realistic professional tasks with blinded ordinal rubrics as distinct tracks. Randomize and counterbalance case/condition assignment; a participant must not see the same case in multiple forms. Freeze prompts, model versions, artifacts, payoff rules, timeouts, exclusions, missing-data handling, and stopping rules. Pilot difficulty and variance, then determine sample size from a declared minimum useful effect and an analysis accounting for participant/case clustering.
+## 8. Limitations, ethics and conflicts
 
-The primary controlled-track estimand is the intention-to-treat D-C difference in final case-defined utility at common $B$, with uncertainty and sensitivity to justified payoff weights. Under a common case reference, the regret difference is the sign-reversed presentation of that contrast. Realistic rubric scores are analyzed separately. Personalized-summary and staged-prompt sensitivity baselines should test whether an artificially constrained C or extra prompting explains an advantage.
+**One company, the author's own.** The example run, its rivals and its hand labels come from PokPok.ai, a company the author leads. The labels are one person's judgment and may favor the author's view of their own market. The stability result in Section 6.3 does not depend on that judgment; its comparison with the hand labels does.
 
-Secondary outcomes include critical evidence comprehension, unsupported premises, omitted counterevidence, inferential validity, hard-constraint violations, inappropriate action, false reassurance, missed beneficial action, verification success and time, and workload. The atomic-claim rubric adapts citation-evaluation concepts; it is not identical to ALCE's or Liu and colleagues' metrics. Automatic judges require held-out human calibration.
+**Small numbers.** JUDGE_LIMITS, three on-device stories and 50 archived records cannot estimate error rates for other companies or models. Model behavior also changes between versions; results are tied to the model names and dates given.
 
-Report recommendation coverage and risk together, with act/verify/monitor/maintain declared separately from abstention. Count the costs of deferral and missed opportunities. Run an AI-only policy on the same case distribution before claiming human-AI complementarity. A separate stress stratum can test plausible erroneous advice; its imposed error prevalence is not a product error-rate estimate. None of these human or LLM experiments is reported as completed in this paper.
+**What links prove.** A link that loads shows that a page exists, not that its claims are true or that the system's summary of it is faithful. A list article shows that a rival exists in a category, not that it competes for the same buyers.
 
-## 9. Limitations, ethics, and transparency
+**Risks of the design.** A filter that hides items can hide the one that mattered, and readers cannot see what they were not shown. A confident So-what text may make readers trust it more than the evidence supports. A gauge that reads differently on two runs teaches readers to ignore it. Text inside fetched pages is data, never instructions to the system. If a founder shares private plans, they need to control who sees them, how long they are kept, and how to delete them.
 
-The contract makes claims inspectable without guaranteeing their truth. Public project pages may misdescribe current capabilities, reader context may be incomplete, sources may be unreliable or stale, and implications may depend on unverified causal mechanisms. A source association is not a causal effect of an action. Persuasive explanations may increase inappropriate reliance, and personalization may suppress unfamiliar but important developments.
+**Human participants.** No human participants were involved. The only human judgments reported are the author's own labels on the example run.
 
-The formal observations assume finite, specified feasible options and a declared decision model. The numerical illustration assumes known probabilities, arbitrary payoffs, and perfect verification. Those assumptions do not hold automatically in professional work. Elapsed review time is an imperfect proxy for attention: cognitive effort and switching costs may differ within the same time budget. The audit concerns five old snapshots from one prototype and cannot establish the prevalence of provenance failures elsewhere. The focused literature review is non-exhaustive and includes preprints and partial reads; its version/access ledger is public.
+**Competing interests.** The sole author is CEO of PokPok.ai and is developing Nubble as a product with an open-source core and a paid hosted version. This manuscript makes no claim about commercial performance.
 
-No human participants were recruited and no behavioral outcomes were collected for the reported calculations or metadata audit. Source assertions, private strategy, and customer documents need appropriate access, retention, and redistribution controls in a deployed system. Instructions embedded in source content are data, not authority. Recommended consequential actions remain proposals for human decision-making.
+**Use of generative AI.** Generative AI tools (OpenAI Codex for version 0.3; Anthropic Claude for version 0.4) were used substantially for drafting, literature search, code, figures and running the measurements, and a model from the company z.ai is the system under test in Section 6.3. Every cited paper was opened before it was cited, in full or in the parts listed; the public reading ledgers record what was read for each. AI is not an author; the author is responsible for the contents.
 
-**Competing interests.** The sole author is CEO of PokPok.ai. Nubble is under development as a product. This manuscript reports a representation contract, analytical observations, computational illustrations, and a descriptive audit; it makes no commercial-performance or independent-validation claim. Commercial packaging and promotional graphics are outside the scientific argument.
+**Data and code.** All data, scripts, prompts and figures are public in the repository [github.com/xclv-ai/nubble-me](https://github.com/xclv-ai/nubble-me), folder `GPT Nubble`. The commit that matches this manuscript is named in the arXiv comments field. Appendix A lists the files.
 
-**Use of generative AI.** OpenAI Codex was used substantially for drafting, literature organization, mathematical exposition, code, and figure preparation. The cited source records, assumptions, calculations, and scripts are made inspectable. Generative AI is not an author. The sole author remains responsible for the manuscript's contents and must complete the review before submission.
+## 9. Conclusion
 
-## 10. Conclusion
+Nubble turns one website address into a corrected picture of a company and its rivals, then reads the market for that company alone, at three depths, with a pressure label. Two simple facts set its limits. A summary is safe only when every story it could stand for calls for the same move. And an interpretation adds nothing for a reader who already has everything and unlimited time. So whatever value Nubble has lies in saved attention and in evidence found.
 
-Nubble separates source access, context-sensitive compression, and conditional implications as three linked functions. Its contract requires explicit premises, feasible options, and a distinction between maintaining a plan and declining to justify a recommendation. The analytical results explain how compression can lose decision-relevant distinctions and why an interpretation offers no automatic benefit to an ideal observer. The computational example and archived-metadata audit make those concerns concrete without supplying behavioral evidence. The remaining claim is empirical: any benefit must arise through a measured improvement in the reader's decision process, within the attention the system consumes.
+The pilots show what that takes in practice: a link back to every source, a rival list the reader corrects, and a label that reads the same on every run. The earlier prototype lacked the first. The on-device test showed why the second needs the reader, not only a link: the model listed the company's own partners as rivals. JUDGE_CONCLUSION Whether founders decide better with Nubble is the next study, not a result of this one.
 
-## Appendix A. A fictional source across reader contexts
+## Appendix A. Reproducibility
 
-The public fixture describes a fictional vendor piloting weekly AI brand-mention reports. Its announcement gives no standalone price and does not discuss human-versus-AI brand-perception comparison. The source is self-authored and marked fictional.
+The public research toolkit in the repository folder `GPT Nubble` holds:
 
-| Reader decision | Relevant missing or supported premise | Intended outcome |
-|---|---|---|
-| Whether to revise comparison copy | Actual feature overlap and buyer relevance need checking; research authority is limited to 30 minutes. | Verify a bounded fact; do not change the roadmap on this evidence. |
-| Which keyboard-navigation bugs to fix | The announcement identifies no relevant change to the stated accessibility sprint. | Maintain the current regression list. |
-| Whether buying improves conversion at an affordable price | Price, outcome evidence, and procurement authority are absent. | Abstain from a purchase-value recommendation. |
+- the manuscript, and version 0.3 unchanged in `paper/versions/v0.3`;
+- the schema, examples and checker for the rule in Section 4, and the version 0.3 analysis (`analyze_paper.py`);
+- `scripts/audit_example_links.py`: the link-and-date audit;
+- `paper/analysis/firecrawl_recheck.json`: the stored Firecrawl recheck;
+- `paper/analysis/example_run_links.json`: the audit results;
+- `scripts/analyze_judge_repeats.py`: the judge repeat analysis;
+- `paper/analysis/judge_repeats.json`: its results, with the raw model replies;
+- the figure scripts and the reading ledgers in `research/`.
 
-The same source assertions remain stable while reader premises differ. The examples do not establish real vendor capabilities or model performance. Silence about a feature does not establish its absence. The schema and tests reject dangling evidence, unknown contexts, declared authority/resource violations, and incompatible restraint fields; semantic evaluation remains a separate task.
+Software is AGPL-3.0-only; original text and figures are CC BY 4.0.
 
-## Appendix B. Reproducibility
-
-The [public research toolkit](https://github.com/xclv-ai/nubble-me/tree/main/GPT%20Nubble) supplies the analytical script, numerical outputs, snapshot manifest, typed fixture, schema, reference prompts, and study protocol in the version 0.3 research export. The analysis script reproduces the hypothetical model without API calls. The optional audit command reads the five public JSON files from the pinned Git revision and publishes only metadata/counts/hashes. Figure generation uses Matplotlib 3.10.9; the source package uses standard LaTeX packages and a fixed date. Software is licensed AGPL-3.0-only and original research text/figures are CC BY 4.0; cited works retain their respective terms.
-
-The submission source includes only manuscript inputs, bibliography, and referenced scientific figures. Promotional assets, private implementation notes, caches, credentials, and repository history are excluded. The author provided the publication name, affiliation, correspondence address, and CEO disclosure. No DOI, acceptance, or peer-review status is inferred.
+APPENDIX_PROMPT
 
 <!-- GENERATED-REFERENCES -->
 
@@ -286,3 +326,25 @@ The submission source includes only manuscript inputs, bibliography, and referen
 18. Herbert A. Simon. 1971. **Designing Organizations for an Information-Rich World**. Archival manuscript, Carnegie Mellon University; chapter associated with Computers, Communications, and the Public Interest. [Canonical record](https://iiif.library.cmu.edu/file/Simon_box00055_fld04178_bdl0002_doc0001/Simon_box00055_fld04178_bdl0002_doc0001.pdf).
 
 19. Eric J. Horvitz, Matthew Barry. 1995. **Display of Information for Time-Critical Decision Making**. Proceedings of the Eleventh Conference on Uncertainty in Artificial Intelligence. [Canonical record](https://arxiv.org/abs/1302.4959).
+
+20. Abel Yagubyan. 2026. **The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation**. arXiv preprint arXiv:2606.13685. [Canonical record](https://arxiv.org/abs/2606.13685).
+
+21. Rajarshi Haldar, Julia Hockenmaier. 2025. **Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks**. arXiv preprint arXiv:2510.27106. [Canonical record](https://arxiv.org/abs/2510.27106).
+
+22. Vineet Kumar, Darshita Rathore, Anindya Moitra. 2026. **All Verdicts are Not Equal: Rethinking LLM Judge Reliability**. Proceedings of AACL 2026 (DOI 10.18653/2026.aacl-long.207 as listed in index metadata); arXiv:2610.12083. [Canonical record](https://arxiv.org/abs/2610.12083).
+
+23. Vlad Vinogradov, Alisa Vinogradova, Dmitrii Radkevich, Ilya Yasny, Dmitry Kobyzev, Ivan Izmailov, Katsiaryna Yanchanka, Roman Doronin, Andrey Doronichev. 2025. **LLM-Based Agents for Competitive Landscape Mapping in Drug Asset Due Diligence**. arXiv preprint arXiv:2508.16571. [Canonical record](https://arxiv.org/abs/2508.16571).
+
+24. Amir Hadifar, Christopher Ochs, Arjan Van Ewijk. 2025. **Language Models Guidance with Multi-Aspect-Cueing: A Case Study for Competitor Analysis**. arXiv preprint arXiv:2504.02984. [Canonical record](https://arxiv.org/abs/2504.02984).
+
+25. Christopher Gerling. 2023. **Company2Vec - German Company Embeddings based on Corporate Websites**. arXiv preprint arXiv:2307.09332. [Canonical record](https://arxiv.org/abs/2307.09332).
+
+26. Dimitrios Vamvourellis, Máté Tóth, Snigdha Bhagat, Dhruv Desai, Dhagash Mehta, Stefano Pasquali. 2023. **Company Similarity using Large Language Models**. arXiv preprint arXiv:2308.08031. [Canonical record](https://arxiv.org/abs/2308.08031).
+
+27. Delip Rao, Eric Wong, Chris Callison-Burch. 2026. **Detecting and Correcting Reference Hallucinations in Commercial LLMs and Deep Research Agents**. arXiv preprint arXiv:2604.03173. [Canonical record](https://arxiv.org/abs/2604.03173).
+
+28. Ruixuan Sun, Matthew Zent, Minzhu Zhao, Thanmayee Boyapati, Xinyi Li, Joseph A. Konstan. 2026. **Balancing Domestic and Global Perspectives: Evaluating Dual-Calibration and LLM-Generated Nudges for Diverse News Recommendation**. arXiv preprint arXiv:2603.05780. [Canonical record](https://arxiv.org/abs/2603.05780).
+
+29. Joshua Harris. 2026. **Frontier Financial Judgement: Can agents tell what might move a stock?**. arXiv preprint arXiv:2607.20645. [Canonical record](https://arxiv.org/abs/2607.20645).
+
+30. Ming Ze Tang, David Cutting, Boyd Carson, Vasiliki Carson. 2026. **DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital Deal Triage**. arXiv preprint arXiv:2610.32380. [Canonical record](https://arxiv.org/abs/2610.32380).

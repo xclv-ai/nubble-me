@@ -17,9 +17,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'paper/arxiv'
 METADATA = ROOT / 'paper/submission/metadata.json'
-FIGURES = ['nubble-framework.png', 'nubble-evidence-graph.png', 'nubble-verification-model.png', 'nubble-study-design.png']
-TITLE = 'Beyond the Summary: Nubble and the So-What Layer'
-SUBTITLE = 'Evidence-linked, context-dependent decision support under limited attention'
+FIGURES = ['nubble-product-flow.png', 'nubble-evidence-graph.png', 'nubble-verification-model.png', 'nubble-judge-repeats.png', 'nubble-study-design.png']
+TITLE = 'Reading the Market for One Company: Nubble'
+SUBTITLE = 'Type your website. Get your market\'s news, told for your company.'
 
 
 def escape(text):
@@ -165,7 +165,7 @@ def prepare_sources():
     abstract = markdown.split('## Abstract\n\n', 1)[1].split('\n\n', 1)[0]
     metadata = json.loads(METADATA.read_text()) if METADATA.exists() else {'authors': [], 'corresponding_email': '', 'primary_category': 'cs.HC', 'cross_list': ['cs.CL'], 'author_review_complete': False, 'all_authors_consented': False}
     metadata.setdefault('venue_confirmed', False)
-    metadata.update(title=title, subtitle=subtitle, abstract=abstract, version='0.3', date='2026-10-25', license='CC BY 4.0')
+    metadata.update(title=title, subtitle=subtitle, abstract=abstract, version='0.4', date='2026-11-30', license='CC BY 4.0')
     METADATA.parent.mkdir(parents=True, exist_ok=True)
     METADATA.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n')
     bib = (ROOT / 'paper/references.bib').read_text()
@@ -204,16 +204,16 @@ def prepare_sources():
 \renewcommand{\bottomfraction}{0.9}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.85}
-\hypersetup{pdftitle={''' + escape(title) + r'''},pdfauthor={''' + escape(pdf_author) + r'''},pdfsubject={Methods manuscript, version 0.3}}
+\hypersetup{pdftitle={''' + escape(title) + r'''},pdfauthor={''' + escape(pdf_author) + r'''},pdfsubject={Methods manuscript with pilot measurements}}
 \title{''' + escape(title) + r'''\\[0.5em]{\large ''' + escape(subtitle) + '}' + draft + r'''}
 \author{''' + author_text + r'''}
-\date{October 25, 2026}
+\date{November 30, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 ''' + inline(abstract) + r'''
 \end{abstract}
-\noindent\textbf{Keywords:} personalized summarization; decision support; evidence attribution; limited attention; human--AI interaction; selective recommendation.
+\noindent\textbf{Keywords:} personalized news; competitor monitoring; decision-focused summarization; source traceability; LLM-as-a-judge reliability; human--AI decision support.
 
 ''' + render_body(body) + r'''
 
@@ -277,7 +277,7 @@ def package_sources(metadata, final=False):
     if not (SOURCE / 'main.bbl').is_file():
         raise SystemExit('Compile before packaging: matching main.bbl is required.')
     paths = sorted(p for p in SOURCE.rglob('*') if p.is_file() and allowed_source(p.relative_to(SOURCE).as_posix()))
-    prefix = 'nubble-arxiv-v0.3' if not blockers else 'nubble-arxiv-draft-v0.3'
+    prefix = 'nubble-arxiv-v0.4' if not blockers else 'nubble-arxiv-draft-v0.4'
     archive = ROOT / 'dist' / (prefix + '.zip')
     archive.parent.mkdir(exist_ok=True)
     manifest = []
@@ -293,7 +293,7 @@ def package_sources(metadata, final=False):
     with zipfile.ZipFile(archive) as bundle:
         assert bundle.testzip() is None
         assert all(allowed_source(name) for name in bundle.namelist())
-    report = {'version': '0.3', 'submission_ready': not blockers, 'blockers': blockers,
+    report = {'version': '0.4', 'submission_ready': not blockers, 'blockers': blockers,
               'archive': archive.name, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
               'pdf_sha256': hashlib.sha256((ROOT / 'output/pdf/nubble-method-paper.pdf').read_bytes()).hexdigest(),
               'files': manifest}
