@@ -1,6 +1,6 @@
 /* GET /api/moves?site=pokpok.ai → the dashboard's data: the watched site, its rivals, when it was last read,
  * and every saved rival move with its day, link, label and So what (newest first). */
-import { rpc } from "./_lib";
+import { rpc } from "./_lib.js";
 
 export default async function handler(req: any, res: any) {
   const site = String(req.query?.site ?? "").toLowerCase().replace(/^www\./, "");
