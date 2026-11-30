@@ -4,7 +4,7 @@
 import { rpc } from "./_lib.js";
 import { annotate, readSite, type Watch } from "./_read.js";
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
