@@ -22,10 +22,12 @@ async function fc(path: string, body: unknown) {
   return r.json();
 }
 
-async function search(query: string, limit: number, tbs?: string): Promise<Hit[]> {
-  const j = await fc("search", { query, limit, ...(tbs ? { tbs } : {}) });
-  const web = j?.data?.web ?? j?.data ?? [];
-  return (Array.isArray(web) ? web : []).map((w: any) => ({ url: String(w.url ?? ""), title: String(w.title ?? ""), description: String(w.description ?? "") })).filter((w: Hit) => w.url);
+async function search(query: string, limit: number, tbs?: string, news = false): Promise<Hit[]> {
+  const j = await fc("search", { query, limit, ...(tbs ? { tbs } : {}), ...(news ? { sources: ["news"] } : {}) });
+  const list = (news ? j?.data?.news : null) ?? j?.data?.web ?? j?.data ?? [];
+  return (Array.isArray(list) ? list : [])
+    .map((w: any) => ({ url: String(w.url ?? ""), title: String(w.title ?? ""), description: String(w.description ?? w.snippet ?? "") }))
+    .filter((w: Hit) => w.url);
 }
 
 async function ask(system: string, user: string): Promise<any> {
@@ -78,7 +80,13 @@ export default async function handler(req: any, res: any) {
     );
 
     // 3. rivals from a live search only
-    const hits = (await search(String(profile.searchQuery || `${site} competitors alternatives`), 6)).filter((h) => hostOf(h.url) !== site);
+    // two searches: the category list, and people asking for alternatives to this exact site
+    const both = await Promise.all([
+      search(String(profile.searchQuery || `${site} competitors`), 6),
+      search(`${site} alternatives competitors`, 6).catch(() => [] as Hit[]),
+    ]);
+    const seen = new Set<string>();
+    const hits = both.flat().filter((h) => hostOf(h.url) !== site && !seen.has(h.url) && (seen.add(h.url), true)).slice(0, 10);
     const pool = hits.map((h, i) => `[${i}] ${h.url}\n${h.title}\n${h.description}`).join("\n\n");
     const picked = await ask(
       "You name a startup's competitors. Use ONLY companies named in the search results given. Never use memory. Each company must point to the index of the result where it is named.",
@@ -91,12 +99,14 @@ export default async function handler(req: any, res: any) {
       .map((r: any) => ({ name: r.name, foundAt: hostOf(r.hit.url), url: r.hit.url }));
 
     // 4. recent news on the top three rivals → up to three So whats
-    const news = (await Promise.all(rivals.slice(0, 3).map((r: any) => search(`"${r.name}" launch OR announces OR raises`, 3, "qdr:m").catch(() => [])))).flat();
+    const news = (await Promise.all(rivals.slice(0, 3).map((r: any) => search(`"${r.name}" launches OR announces OR raises OR funding`, 3, "qdr:m", true)
+      .then((n) => (n.length ? n : search(`"${r.name}" launches OR announces OR raises`, 3, "qdr:m")))
+      .catch(() => [] as Hit[])))).flat();
     let sowhats: any[] = [];
     if (news.length) {
       const npool = news.map((h, i) => `[${i}] ${h.url}\n${h.title}\n${h.description}`).join("\n\n");
       const out = await ask(
-        "You are Nubble. For one startup, you retell rival news as what it means for that startup. Plain words, short sentences, no jargon. Use only the results given. If a result does not touch the startup, skip it. Never invent.",
+        "You are Nubble. For one startup, you retell rival news as what it means for that startup. Plain words, short sentences, no jargon. Use only the results given. If a result does not touch the startup, skip it. Skip 'best tools' lists, comparison pages and reviews: only real moves by a rival (launch, funding, price, hire, new claim). Never invent.",
         `Startup: ${site}. Sells: ${profile.sells}. Main claim: ${profile.mainClaim}.\n\nRecent results:\n${npool}\n\nReturn {"items": [{"result": number, "headline": string, "soWhat": string (2 sentences: what changed for ${site}), "label": "code red" | "weakened" | "worth knowing"}]} with at most 3 items. "code red" only if the rival now makes the same main claim or ships the same product.`,
       );
       sowhats = (Array.isArray(out.items) ? out.items : [])
