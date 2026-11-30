@@ -160,9 +160,14 @@ export function ScanWar({ children, switches = false }: { children: ReactNode; s
   // v23: a rival named in a code red or weakened So what is the one that needs a move: its switch label turns red
   const hot = new Set(
     (result?.rivals ?? [])
-      .filter((r) => (result?.sowhats ?? []).some((s) => s.label !== "worth knowing" && `${s.headline} ${s.soWhat}`.toLowerCase().includes(r.name.toLowerCase().split(" ")[0])))
+      .filter((r) => (result?.sowhats ?? []).some((s) => s.label !== "worth knowing" && `${s.headline} ${s.soWhat}`.toLowerCase().includes(short(r.name).toLowerCase())))
       .map((r) => r.name),
   );
+  // short switch name: first word, or two words when the first is tiny ("SE Visible", not "SE")
+  function short(n: string) {
+    const w = n.split(" ");
+    return (w[0].length < 4 && w[1] ? `${w[0]} ${w[1]}` : w[0]).replace(/\.ai$/i, "");
+  }
   const flip = (n: string) => setOff((o) => { const x = new Set(o); x.has(n) ? x.delete(n) : x.add(n); return x; });
 
   if (phase === "done")
@@ -274,7 +279,7 @@ export function ScanWar({ children, switches = false }: { children: ReactNode; s
           <Maybe3D>
             <div data-3d="panel" className="grid grid-cols-3 justify-items-center gap-y-4 rounded-[22px] px-2 py-4 sm:grid-cols-6">
               {result.rivals.map((r) => (
-                <LeverToggle key={r.name} on={!off.has(r.name)} onChange={() => flip(r.name)} label={r.name.split(" ")[0].replace(/\.ai$/i, "")} sub={r.foundAt} color={hot.has(r.name) ? RED : "#FFFFFF"} />
+                <LeverToggle key={r.name} on={!off.has(r.name)} onChange={() => flip(r.name)} label={short(r.name)} sub={r.foundAt} color={hot.has(r.name) ? RED : "#FFFFFF"} />
               ))}
             </div>
           </Maybe3D>
