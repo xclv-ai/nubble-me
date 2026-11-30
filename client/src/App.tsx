@@ -35,6 +35,7 @@ import FoundersLandingV19 from "@/pages/founders-v19";
 import FoundersLandingV20 from "@/pages/founders-v20";
 import FoundersLandingV21 from "@/pages/founders-v21";
 import FoundersLandingV22 from "@/pages/founders-v22";
+import FoundersLandingV23 from "@/pages/founders-v23";
 
 function AppRouter() {
   return (
@@ -64,6 +65,7 @@ function AppRouter() {
       <Route path="/founders-v20">{() => <FoundersLandingV20 rectLogo />}</Route>
       <Route path="/founders-v21">{() => <FoundersLandingV21 rectLogo />}</Route>
       <Route path="/founders-v22">{() => <FoundersLandingV22 rectLogo />}</Route>
+      <Route path="/founders-v23">{() => <FoundersLandingV23 rectLogo />}</Route>
       <Route path="/ai-branding" component={Home} />
       <Route path="/ai-ecommerce" component={Home} />
       <Route path="/a16z-portfolio" component={Home} />

@@ -8,6 +8,8 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-mot
 import { Ext } from "./founders";
 import { AMBER, MUTE, RED } from "./founders-v3";
 import { BRIEF, PROFILE } from "./founders-data";
+import { LeverToggle } from "./founders-luce-ctl";
+import { Maybe3D } from "./founders-luce-3d";
 
 const GREEN = "#7CE0A3";
 
@@ -23,7 +25,7 @@ const SPOTS = [
 
 type Blip = { name: string; foundAt: string; url: string };
 
-function EmptyRadar({ found, scanning, list = PROFILE.competitors }: { found: number; scanning: boolean; list?: Blip[] }) {
+function EmptyRadar({ found, scanning, list = PROFILE.competitors, off, hot }: { found: number; scanning: boolean; list?: Blip[]; off?: Set<string>; hot?: Set<string> }) {
   const reduce = useReducedMotion();
   const R = 200;
   return (
@@ -54,8 +56,8 @@ function EmptyRadar({ found, scanning, list = PROFILE.competitors }: { found: nu
         const y = Math.sin((s.a * Math.PI) / 180) * R * s.d;
         const right = x > -40;
         return (
-          <g key={c.name}>
-            <circle cx={x} cy={y} r="5" fill={i === 0 ? RED : AMBER}>
+          <g key={c.name} opacity={off?.has(c.name) ? 0.25 : 1}>
+            <circle cx={x} cy={y} r="5" fill={off?.has(c.name) ? "#3A3F42" : hot ? (hot.has(c.name) ? RED : AMBER) : i === 0 ? RED : AMBER}>
               {!reduce && <animate attributeName="r" values="14;5" dur="0.6s" fill="freeze" />}
             </circle>
             <text x={right ? x + 10 : x - 10} y={y - 4} textAnchor={right ? "start" : "end"} className="font-mono" fontSize="11" fill="#E6E9EA">
@@ -85,8 +87,9 @@ type Result = {
 const KEY = "nubble-scan-v1";
 const LABEL_C: Record<string, string> = { "code red": RED, weakened: "#FF8B3E", "worth knowing": AMBER };
 
-export function ScanWar({ children }: { children: ReactNode }) {
+export function ScanWar({ children, switches = false }: { children: ReactNode; switches?: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [off, setOff] = useState<Set<string>>(new Set());
   const [site, setSite] = useState("");
   const [found, setFound] = useState(0);
   const [asked, setAsked] = useState("");
@@ -154,6 +157,13 @@ export function ScanWar({ children }: { children: ReactNode }) {
   runRef.current = run;
   const host = asked;
   const list: Blip[] = result ? result.rivals : PROFILE.competitors;
+  // v23: a rival named in a code red or weakened So what is the one that needs a move: its switch label turns red
+  const hot = new Set(
+    (result?.rivals ?? [])
+      .filter((r) => (result?.sowhats ?? []).some((s) => s.label !== "worth knowing" && `${s.headline} ${s.soWhat}`.toLowerCase().includes(r.name.toLowerCase().split(" ")[0])))
+      .map((r) => r.name),
+  );
+  const flip = (n: string) => setOff((o) => { const x = new Set(o); x.has(n) ? x.delete(n) : x.add(n); return x; });
 
   if (phase === "done")
     return (
@@ -174,7 +184,7 @@ export function ScanWar({ children }: { children: ReactNode }) {
     <div id="nb-scan" data-l="bezel" className="scroll-mt-[90px] grid grid-cols-1 items-center gap-6 p-5 md:p-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
       <style>{`@keyframes nbspin{to{transform:rotate(360deg)}}`}</style>
       <div className="mx-auto aspect-square w-full max-w-[440px]">
-        <EmptyRadar found={found} scanning={phase === "scan"} list={list} />
+        <EmptyRadar found={found} scanning={phase === "scan"} list={list} off={switches ? off : undefined} hot={switches && result ? hot : undefined} />
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <AnimatePresence mode="wait">
@@ -256,6 +266,20 @@ export function ScanWar({ children }: { children: ReactNode }) {
           )}
         </AnimatePresence>
       </div>
+      {switches && phase === "live" && result && (
+        <div className="flex flex-col gap-2 lg:col-span-2">
+          <p className="text-center font-mono text-[12px]" style={{ color: "#8A9095" }}>
+            Rivals you watch. Flip one off and it goes dark on the radar.{hot.size ? " Red = it needs your move." : ""}
+          </p>
+          <Maybe3D>
+            <div data-3d="panel" className="grid grid-cols-3 justify-items-center gap-y-4 rounded-[22px] px-2 py-4 sm:grid-cols-6">
+              {result.rivals.map((r) => (
+                <LeverToggle key={r.name} on={!off.has(r.name)} onChange={() => flip(r.name)} label={r.name.split(" ")[0].replace(/\.ai$/i, "")} sub={r.foundAt} color={hot.has(r.name) ? RED : "#FFFFFF"} />
+              ))}
+            </div>
+          </Maybe3D>
+        </div>
+      )}
     </div>
   );
 }
