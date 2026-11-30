@@ -1,6 +1,6 @@
 /* Shared server helpers for /api/scan, /api/daily and /api/moves.
  * Keys come from Vercel env: FIRECRAWL_API_KEY, ZAI_API_KEY (optional ZAI_MODEL),
- * SUPABASE_URL, SUPABASE_SERVICE_KEY, CRON_SECRET. */
+ * SUPABASE_URL, SUPABASE_ANON_KEY (public key: the server reaches only the two nubble_* functions), CRON_SECRET. */
 
 const FC = "https://api.firecrawl.dev/v2";
 const ZAI = "https://api.z.ai/api/paas/v4/chat/completions";
@@ -54,10 +54,15 @@ export const hostOf = (u: string) => {
   }
 };
 
-/** Supabase REST with the service key (server only). */
-export async function db(path: string, init: RequestInit = {}) {
+/** Call a Supabase function with the public key. nubble_read is open; nubble_job needs the cron secret.
+ * No full-access database key is ever given to nubble.me (owner, 30 Nov: one paid database, shared with POKPOK). */
+export async function rpc(fn: string, args: Record<string, unknown>) {
+  return db(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+}
+
+async function db(path: string, init: RequestInit = {}) {
   const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_KEY;
+  const key = process.env.SUPABASE_ANON_KEY;
   if (!base || !key) throw new Error("database not configured");
   const r = await fetch(`${base}/rest/v1/${path}`, {
     ...init,

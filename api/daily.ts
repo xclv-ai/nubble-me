@@ -6,7 +6,7 @@
  *    and writes its So what, using only the result text.
  * 4. New moves go into nubble_moves with their day and link; last_run is stamped.
  * Protected by CRON_SECRET (Vercel sends it as a Bearer token). */
-import { ask, db, search, type Hit } from "./_lib";
+import { ask, rpc, search, type Hit } from "./_lib";
 
 type Rival = { name: string };
 type Watch = { site: string; main_claim: string | null; rivals: Rival[] };
@@ -26,8 +26,8 @@ function dayOf(raw: string | undefined, now: Date) {
   return Number.isNaN(t) ? DAY(now) : DAY(new Date(t));
 }
 
-async function readSite(w: Watch, now: Date) {
-  const known = new Set<string>(((await db(`nubble_moves?site=eq.${encodeURIComponent(w.site)}&select=url`)) ?? []).map((r: any) => r.url));
+async function readSite(w: Watch, now: Date, key: string) {
+  const known = new Set<string>((await rpc("nubble_job", { p_secret: key, p_action: "known", p_site: w.site })) ?? []);
   const found: (Hit & { rival: string })[] = [];
   for (const r of w.rivals) {
     const first = r.name.toLowerCase().split(" ")[0].replace(/\.ai$/, "");
@@ -57,20 +57,19 @@ async function readSite(w: Watch, now: Date) {
       so_what: x.soWhat ? String(x.soWhat).slice(0, 600) : null,
       source: "daily",
     }));
-  if (rows.length) await db("nubble_moves?on_conflict=site,url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(rows) });
-  return rows.length;
+  return rows.length ? Number(await rpc("nubble_job", { p_secret: key, p_action: "save", p_rows: rows })) : 0;
 }
 
 export default async function handler(req: any, res: any) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers?.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "not allowed" });
   const now = new Date();
-  const watches: Watch[] = (await db("nubble_watch?active=eq.true&select=site,main_claim,rivals")) ?? [];
+  const watches: Watch[] = (await rpc("nubble_job", { p_secret: secret, p_action: "watches" })) ?? [];
   const report: Record<string, number | string> = {};
   for (const w of watches) {
     try {
-      report[w.site] = await readSite(w, now);
-      await db(`nubble_watch?site=eq.${encodeURIComponent(w.site)}`, { method: "PATCH", body: JSON.stringify({ last_run: now.toISOString() }) });
+      report[w.site] = await readSite(w, now, secret);
+      await rpc("nubble_job", { p_secret: secret, p_action: "stamp", p_site: w.site });
     } catch (e: any) {
       report[w.site] = `failed: ${String(e?.message ?? e)}`;
     }
