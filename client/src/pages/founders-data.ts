@@ -277,3 +277,23 @@ export const RUN_MORE: RunItem[] = [
   { date: "27 Oct", title: "Scrunch: Zapier integration", url: "https://scrunch.com/blog/zapier-turn-ai-insights-into-automated-workflows/" },
   { date: "27 Oct", title: "Ahrefs: Traffic Analytics shows AI traffic (X)", url: "https://x.com/ahrefs/status/2115047942440534520" },
 ];
+
+/** v24 (owner, 30 Nov: "why not updated since october?"): rival moves read on 30 Nov 2026 for 1 to 30 Nov, each with its own link. */
+export const RUN_NOV: RunItem[] = [
+  { date: "2 Nov", title: "Peec AI doubles revenue in six months to $20M ARR", url: "https://www.globenewswire.com/news-release/2026/11/02/3393511/0/en/peec-ai-doubles-revenue-in-six-months-to-hit-20m-arr.html", kept: "worth-knowing" },
+  { date: "2 Nov", title: "Profound makes Singapore its Asia Pacific HQ", url: "https://www.tryprofound.com/newsroom/profound-establishes-singapore-as-asia-pacific-headquarters-as-ai-becomes-the-new-front-door-for-brands" },
+  { date: "6 Nov", title: "Profound Ads beta: its AI Marketer now runs paid ads", url: "https://www.linkedin.com/posts/tryprofound_introducing-profound-ads-now-in-beta-your-activity-7524160866137645056-bi3Y", kept: "worth-knowing" },
+  { date: "9 Nov", title: "Otterly: LinkedIn GEO experiment", url: "https://otterly.ai/blog/geo-experiment-linkedin-ai-search-impact/" },
+  { date: "10 Nov", title: "Otterly: pricing lets you choose your AI engines", url: "https://otterly.ai/blog/new-pricing-choose-your-ai-search-engines/" },
+  { date: "11 Nov", title: "Profound: Zero Click World Tour, nearly 2,000 marketers", url: "https://www.tryprofound.com/newsroom/profounds-zero-click-world-tour-convenes-nearly-2000-marketing-leaders-in-london-sydney-and-singapore-to-explore-ais-impact-on-marketing" },
+  { date: "11 Nov", title: "Peec: report says AI search moves faster than marketing teams", url: "https://markets.businessinsider.com/news/stocks/ai-search-is-changing-faster-than-marketing-teams-can-keep-up-despite-increased-spend-1036749484" },
+  { date: "11 Nov", title: "Scrunch: on OpenAI's business profiles in ChatGPT", url: "https://scrunch.com/blog/openai-business-profiles-in-chatgpt" },
+  { date: "12 Nov", title: "Scrunch: study of impostor sites AI cites as your brand", url: "https://scrunch.com/blog/impostors-are-in-your-ai-answers-websites-posing-as-your-brand-and-why-llms-cite-them" },
+  { date: "12 Nov", title: "Ahrefs: Brand Radar reports get country and filter controls in the API", url: "https://docs.ahrefs.com/en/api/docs/changelog#nov-12-2026" },
+  { date: "12 Nov", title: "Otterly: feature pages experiment", url: "https://otterly.ai/blog/geo-experiment-feature-pages/" },
+  { date: "19 Nov", title: "Profound brings its AI Marketer into Microsoft Teams and 365", url: "https://www.tryprofound.com/newsroom/profound-brings-your-ai-marketer-into-microsoft-teams-and-microsoft-365" },
+  { date: "19 Nov", title: "Peec: Domains and URLs reports in its API", url: "https://www.newsprint.com/updates/pr-software/2026-11-20/" },
+  { date: "20 Nov", title: "Ahrefs: Brand Radar prompts can run every two weeks", url: "https://docs.ahrefs.com/en/api/docs/changelog#nov-20-2026" },
+  { date: "23 Nov", title: "Otterly: blogs-to-video experiment", url: "https://otterly.ai/blog/geo-experiment-blogs-to-video-ai/" },
+  { date: "24 Nov", title: "Profound launches in Japan with transcosmos", url: "https://finance.yahoo.com/technology/ai/articles/transcosmos-introduces-profound-leading-ai-040000435.html" },
+];

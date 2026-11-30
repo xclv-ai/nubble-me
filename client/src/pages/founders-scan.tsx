@@ -8,6 +8,8 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-mot
 import { Ext } from "./founders";
 import { AMBER, MUTE, RED } from "./founders-v3";
 import { BRIEF, PROFILE } from "./founders-data";
+import { useContext } from "react";
+import { MovesCtx } from "./founders-fx-data";
 import { LeverToggle } from "./founders-luce-ctl";
 import { Maybe3D } from "./founders-luce-3d";
 
@@ -87,9 +89,10 @@ type Result = {
 const KEY = "nubble-scan-v1";
 const LABEL_C: Record<string, string> = { "code red": RED, weakened: "#FF8B3E", "worth knowing": AMBER };
 
-export function ScanWar({ children, switches = false }: { children: ReactNode; switches?: boolean }) {
+export function ScanWar({ children, switches = false, livePokpok = false }: { children: ReactNode; switches?: boolean; livePokpok?: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [off, setOff] = useState<Set<string>>(new Set());
+  const { period } = useContext(MovesCtx);
   const [site, setSite] = useState("");
   const [found, setFound] = useState(0);
   const [asked, setAsked] = useState("");
@@ -128,7 +131,7 @@ export function ScanWar({ children, switches = false }: { children: ReactNode; s
   };
   const run = async (typed: string) => {
     const h = typed.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
-    if (!h || h === "pokpok.ai") return example("pokpok.ai");
+    if (!h || (h === "pokpok.ai" && !livePokpok)) return example("pokpok.ai");
     let prev: Result | null = null;
     try {
       prev = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -174,7 +177,7 @@ export function ScanWar({ children, switches = false }: { children: ReactNode; s
     return (
       <div id="nb-scan" className="scroll-mt-[90px] flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[12.5px]">
-          <span style={{ color: AMBER }}>THIS HAPPENED TO US: pokpok.ai, 15 Sep to 31 Oct 2026. Every move is real and linked.</span>
+          <span style={{ color: AMBER }}>THIS HAPPENED TO US: pokpok.ai, {period} 2026. Every move is real and linked.</span>
           <button type="button" onClick={() => { setPhase("idle"); setSite(""); }} className="underline underline-offset-4" style={{ color: MUTE }}>
             back to my radar
           </button>

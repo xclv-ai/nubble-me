@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import * as THREE from "three";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import type { RunItem } from "./founders-data";
-import { MovesCtx, WEEKS, weekOf } from "./founders-fx-data";
+import { MovesCtx, WEEKS, weekOf, type Week } from "./founders-fx-data";
 import { AMBER, MUTE, RED } from "./founders-v3";
 import { LucePhysCtx, SyncSlider } from "./founders-luce-ctl";
 
@@ -24,11 +24,11 @@ const POINTS_V2 = { "code-red": 80, weakened: 20, "worth-knowing": 5 } as const;
 export const REDLINE = 80;
 export const PressureV2Ctx = createContext(false);
 
-export function pressureByWeek(run: RunItem[], v2 = false) {
+export function pressureByWeek(run: RunItem[], v2 = false, wk: Week[] = WEEKS) {
   const P = v2 ? POINTS_V2 : POINTS_V1;
-  const w = WEEKS.map(() => 0);
+  const w = wk.map(() => 0);
   run.forEach((m) => {
-    if (m.kept) w[weekOf(m)] += P[m.kept];
+    if (m.kept) w[weekOf(m, wk)] += P[m.kept];
   });
   return w.map((v) => Math.min(100, v));
 }
@@ -415,11 +415,11 @@ function hasWebGL() {
 
 /** The pressure gauge with one chip per week. Default: the week with the most pressure. */
 export function PressureGauge() {
-  const { run } = useContext(MovesCtx);
+  const { run, weeks: WK, period } = useContext(MovesCtx);
   const phys = useContext(LucePhysCtx);
   const v2 = useContext(PressureV2Ctx);
   const POINTS = v2 ? POINTS_V2 : POINTS_V1;
-  const weeks = useMemo(() => pressureByWeek(run, v2), [run, v2]);
+  const weeks = useMemo(() => pressureByWeek(run, v2, WK), [run, v2, WK]);
   const total = Math.min(100, weeks.reduce((a, b) => a + b, 0));
   const top = weeks.indexOf(Math.max(...weeks));
   const [sel, setSel] = useState<number>(top);
@@ -430,7 +430,7 @@ export function PressureGauge() {
 
   const valueOf = (i: number) => (i < 0 ? total : weeks[i]);
   const deltaOf = (i: number): [string | null, string] => {
-    if (i < 0) return ["15 Sep to 31 Oct", "#9A9A9A"];
+    if (i < 0) return [period, "#9A9A9A"];
     if (i === 0) return ["first week we read", "#9A9A9A"];
     const d = weeks[i] - weeks[i - 1];
     return [`${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d)} vs week before`, d > 0 ? "#FF3B4E" : d < 0 ? "#2FD36B" : "#9A9A9A"];
@@ -473,9 +473,9 @@ export function PressureGauge() {
     api.current?.set(valueOf(i), d, c);
   };
 
-  const label = (i: number) => (i < 0 ? "All" : WEEKS[i].label);
-  const chips = [-1, ...WEEKS.map((_, i) => i)];
-  const inScope = run.filter((m) => sel < 0 || weekOf(m) === sel);
+  const label = (i: number) => (i < 0 ? "All" : WK[i].label);
+  const chips = [-1, ...WK.map((_, i) => i)];
+  const inScope = run.filter((m) => sel < 0 || weekOf(m, WK) === sel);
   const scored = inScope.filter((m) => m.kept);
   const quiet = inScope.length - scored.length;
   const KIND = { "code-red": "copied you", weakened: "weakened a claim", "worth-knowing": "worth knowing" } as const;
@@ -486,7 +486,7 @@ export function PressureGauge() {
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-mono text-[13px] text-white">Pressure on pokpok.ai</p>
           <p className="font-mono text-[12px]" style={{ color: MUTE }}>
-            {sel < 0 ? "15 Sep to 31 Oct" : `week of ${WEEKS[sel].label}`}
+            {sel < 0 ? period : `week of ${WK[sel].label}`}
           </p>
         </div>
         <p className="text-[14px] leading-[1.5]" style={{ color: "#C9CFD2" }}>
@@ -511,7 +511,7 @@ export function PressureGauge() {
         </div>
       )}
       {phys ? (
-        <SyncSlider labels={WEEKS.map((w) => w.label)} values={WEEKS.map((_, i) => valueOf(i))} value={sel} onChange={(i) => i !== sel && pick(i)} colorOf={(v) => (v2 ? (v >= REDLINE ? RED : v >= 20 ? "#FF8B3E" : v > 0 ? AMBER : MUTE) : v >= 40 ? RED : v > 0 ? AMBER : MUTE)} />
+        <SyncSlider labels={WK.map((w) => w.label)} values={WK.map((_, i) => valueOf(i))} value={sel} onChange={(i) => i !== sel && pick(i)} colorOf={(v) => (v2 ? (v >= REDLINE ? RED : v >= 20 ? "#FF8B3E" : v > 0 ? AMBER : MUTE) : v >= 40 ? RED : v > 0 ? AMBER : MUTE)} />
       ) : (
       <div className="grid grid-cols-4 gap-1.5">
         {chips.map((i) => {

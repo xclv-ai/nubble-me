@@ -15,24 +15,7 @@ export function rivalOf(item: RunItem): FxRival | null {
   return null;
 }
 
-export type Moves = { run: RunItem[]; byRival: Record<FxRival, RunItem[]>; read: number; matter: number; act: number };
-
-export function buildMoves(run: RunItem[]): Moves {
-  const byRival = FX_RIVALS.reduce((acc, r) => ({ ...acc, [r]: run.filter((m) => rivalOf(m) === r) }), {} as Record<FxRival, RunItem[]>);
-  return {
-    run,
-    byRival,
-    read: run.length,
-    matter: run.filter((m) => m.kept).length,
-    act: run.filter((m) => m.kept === "code-red" || m.kept === "weakened").length,
-  };
-}
-
-/** v4 reads the first run (12 posts). v5 passes a longer run through MovesCtx. */
-export const DEFAULT_MOVES = buildMoves(RUN);
-export const MovesCtx = createContext<Moves>(DEFAULT_MOVES);
-export const MOVES_BY_RIVAL = DEFAULT_MOVES.byRival;
-
+export type Week = { label: string; start: Date };
 /** Seven weeks, each starting on the date shown. */
 export const WEEKS = [
   { label: "15 Sep", start: new Date("2026-09-15") },
@@ -44,16 +27,46 @@ export const WEEKS = [
   { label: "27 Oct", start: new Date("2026-10-27") },
 ];
 
-const MONTHS: Record<string, number> = { Sep: 8, Oct: 9 };
+export type Moves = { run: RunItem[]; byRival: Record<FxRival, RunItem[]>; read: number; matter: number; act: number; weeks: Week[]; period: string };
+
+export function buildMoves(run: RunItem[], opts: { weeks?: Week[]; period?: string } = {}): Moves {
+  const byRival = FX_RIVALS.reduce((acc, r) => ({ ...acc, [r]: run.filter((m) => rivalOf(m) === r) }), {} as Record<FxRival, RunItem[]>);
+  return {
+    run,
+    byRival,
+    read: run.length,
+    matter: run.filter((m) => m.kept).length,
+    act: run.filter((m) => m.kept === "code-red" || m.kept === "weakened").length,
+    weeks: opts.weeks ?? WEEKS,
+    period: opts.period ?? "15 Sep to 31 Oct",
+  };
+}
+
+/** v4 reads the first run (12 posts). v5 passes a longer run through MovesCtx. */
+export const DEFAULT_MOVES = buildMoves(RUN);
+export const MovesCtx = createContext<Moves>(DEFAULT_MOVES);
+export const MOVES_BY_RIVAL = DEFAULT_MOVES.byRival;
+
+
+const MONTHS: Record<string, number> = { Sep: 8, Oct: 9, Nov: 10 };
 export function dateOf(item: RunItem) {
   const [d, m] = item.date.split(" ");
   return new Date(Date.UTC(2026, MONTHS[m], Number(d)));
 }
 
-export function weekOf(item: RunItem) {
+/** v24: eleven weeks, 15 Sep to 30 Nov 2026. */
+export const WEEKS_NOV: Week[] = [
+  ...WEEKS,
+  { label: "3 Nov", start: new Date("2026-11-03") },
+  { label: "10 Nov", start: new Date("2026-11-10") },
+  { label: "17 Nov", start: new Date("2026-11-17") },
+  { label: "24 Nov", start: new Date("2026-11-24") },
+];
+
+export function weekOf(item: RunItem, weeks: Week[] = WEEKS) {
   const t = dateOf(item).getTime();
   let w = 0;
-  WEEKS.forEach((wk, i) => {
+  weeks.forEach((wk, i) => {
     if (t >= wk.start.getTime()) w = i;
   });
   return w;
