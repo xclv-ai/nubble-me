@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nubble war room: grey schematic</title>
+<style>
+  /* Step 6 of the one protocol: grey boxes, real words at their real sizes, no colour, no style. */
+  :root{--g0:#f4f4f4;--g1:#e2e2e2;--g2:#c9c9c9;--g3:#8a8a8a;--ink:#111}
+  *{box-sizing:border-box} body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}
+  .doc{max-width:1500px;margin:0 auto;padding:32px}
+  h1.doc-h{font-size:28px;margin:0 0 4px} .note{color:#555;font-size:14px;max-width:900px}
+  .frame{width:min(1440px,100%);margin:40px 0 0;border:2px solid #000;background:#fff;position:relative}
+  .frame>.tag{position:absolute;top:-28px;left:0;font:600 14px/1 ui-monospace,monospace}
+  .box{background:var(--g0);border:1px solid var(--g2);padding:16px;position:relative}
+  .box>.why{position:absolute;top:-1px;right:-1px;background:#000;color:#fff;font:11px/1 ui-monospace,monospace;padding:4px 6px}
+  .lvl1{font-size:40px;font-weight:700;line-height:1.1}
+  .lvl2{font-size:24px;font-weight:650;line-height:1.2}
+  .lvl3{font-size:17px} .lvl4{font-size:13px;color:#555}
+  .row{display:grid;gap:16px} .mono{font-family:ui-monospace,monospace}
+  .btn{display:inline-block;border:2px solid #000;padding:10px 18px;font:600 15px/1 ui-monospace,monospace;background:#fff}
+  .btn.big{padding:14px 24px;font-size:17px}
+  .tick{display:inline-block;border:1px solid #000;padding:2px 6px;font:12px/1.2 ui-monospace,monospace;margin-right:6px}
+  .card{background:#fff;border:1px solid var(--g2);padding:14px;display:flex;flex-direction:column;gap:6px}
+  .card.red{border:3px solid #000}
+  .dots{display:flex;gap:6px} .dots span{border:1px solid #000;padding:2px 8px;font:12px ui-monospace,monospace} .dots span.on{background:#000;color:#fff}
+  .ph{background:repeating-linear-gradient(45deg,var(--g1),var(--g1) 8px,var(--g0) 8px,var(--g0) 16px);display:grid;place-items:center;color:#333;font:13px ui-monospace,monospace;text-align:center;padding:10px}
+  .map{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;align-items:center;font:14px ui-monospace,monospace}
+  .map div{border:2px solid #000;padding:10px;text-align:center;background:#fff} .map i{font-style:normal;text-align:center}
+  input.f{width:100%;font:17px system-ui;padding:12px;border:2px solid #000;background:#fff}
+  table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid var(--g2);padding:8px;text-align:left;vertical-align:top;font-size:15px}
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .line{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--g2);padding:6px 0;font-size:15px}
+  .scroll{display:flex;gap:16px;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1 class="doc-h">Nubble war room: map of screens and grey schematic (step 6)</h1>
+  <p class="note">Plain boxes only, to check what is on each screen, in what order and at what size. The real look (war room, Ferrari Luce parts) comes after you accept this. Every word and number below is pokpok.ai's live data, read from the database when this page opens. Black tags say why each box is there.</p>
+  <p class="note mono" id="stamp">reading live data…</p>
+
+  <div class="frame" style="padding:24px"><span class="tag">MAP: every screen and every way between them</span>
+    <div class="map">
+      <div>1 Sign in<br><small>email link</small></div><i>→ link in email →</i>
+      <div>2 Add your site<br><small>first time only</small></div><i>→ Read my site →</i>
+      <div>3 Check your rivals<br><small>correct, then start</small></div><i>→ Start →</i>
+    </div>
+    <div class="map" style="margin-top:14px">
+      <div style="grid-column:1/3">4 War room (home)<br><small>every visit lands here</small></div><i>⇄ gear icon / back</i>
+      <div>5 Settings<br><small>rivals, claim, alerts, plan</small></div><i>5 rivals = same list as 3</i>
+      <div>Sign out → 1</div>
+    </div>
+    <p class="lvl4" style="margin-top:12px">Inside 4, nothing opens a new screen: each card swipes between Original, Executive summary and So what in place. Original links out to the source.</p>
+  </div>
+
+  <!-- 1 SIGN IN -->
+  <div class="frame" style="height:620px;display:grid;place-items:center"><span class="tag">1 · SIGN IN · desktop 1440</span>
+    <div class="box" style="width:520px;display:flex;flex-direction:column;gap:14px"><span class="why">one job: get in</span>
+      <div class="lvl1">nubble</div>
+      <div class="lvl3">Your rivals' moves and what they mean for you. Every morning.</div>
+      <input class="f" value="" placeholder="you@yourcompany.com" aria-label="email">
+      <span class="btn big">Send me a sign-in link</span>
+      <div class="lvl4">No password. We email you a link that signs you in.</div>
+    </div>
+  </div>
+
+  <!-- 2 ADD SITE -->
+  <div class="frame" style="height:640px;display:grid;place-items:center"><span class="tag">2 · ADD YOUR SITE · first visit only</span>
+    <div class="box" style="width:720px;display:flex;flex-direction:column;gap:14px"><span class="why">Nubble reads, you only correct (owner rule)</span>
+      <div class="lvl2">Paste your website. Nubble works out the rest.</div>
+      <input class="f" value="pokpok.ai" aria-label="site">
+      <span class="btn big">Read my site</span>
+      <div class="lvl4 mono">Then, live: reading pokpok.ai … finding what you sell … searching the web for your rivals … done (about 40 seconds)</div>
+    </div>
+  </div>
+
+  <!-- 3 CHECK RIVALS -->
+  <div class="frame" style="padding:32px"><span class="tag">3 · CHECK YOUR RIVALS · same list lives in Settings</span>
+    <div class="row" style="grid-template-columns:5fr 7fr">
+      <div class="box" style="display:flex;flex-direction:column;gap:10px"><span class="why">what Nubble thinks you are</span>
+        <div class="lvl4">Your site</div><div class="lvl2" id="s3site">…</div>
+        <div class="lvl4">Your main claim (edit if wrong)</div>
+        <div class="lvl3 card" id="s3claim">…</div>
+        <div class="lvl4">Code red fires when a rival starts making this claim.</div>
+      </div>
+      <div class="box"><span class="why">who you watch, each with proof</span>
+        <div class="lvl2" style="margin-bottom:10px">Your rivals</div>
+        <table id="s3rivals"></table>
+        <div style="display:flex;gap:10px;margin-top:12px"><input class="f" placeholder="Add a rival: name or website" style="flex:1"><span class="btn">Add</span></div>
+        <div style="margin-top:16px"><span class="btn big">Start my war room</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 WAR ROOM -->
+  <div class="frame" style="padding:0"><span class="tag">4 · WAR ROOM · the home screen (first screen = 900 px tall, the line marks it)</span>
+    <div class="box" style="display:flex;align-items:center;gap:24px;border-width:0 0 1px"><span class="why">status: is it fresh, can I make it read now</span>
+      <b class="lvl3">nubble</b><span class="lvl3" id="s4site"></span>
+      <span class="lvl4 mono" id="s4status"></span>
+      <span class="lvl4">Read now: about a minute, the bar fills, then the time updates and new cards appear on top.</span>
+      <span style="margin-left:auto" class="btn" title="reads every rival again, takes about a minute, then the time updates and new cards slide in on top">Read now</span><span class="btn">⚙ Settings</span>
+    </div>
+    <div class="row" style="grid-template-columns:7fr 5fr;padding:24px;gap:24px">
+      <div class="box"><span class="why">1st: what hit me, what to do (reader's #1)</span>
+        <div class="lvl1" id="s4verdict" style="margin-bottom:4px"></div>
+        <div class="lvl2" id="s4head" style="margin-bottom:6px"></div>
+        <div class="lvl4" style="margin-bottom:12px">Newest first. So what shown first; swipe a card for the Executive summary or the Original.</div>
+        <div id="s4new" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="s4rest" style="margin-top:10px"></div>
+        <div class="ph" style="height:56px;margin-top:10px">lab news (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek): not in the data yet, the morning read adds it</div>
+      </div>
+      <div class="box"><span class="why">2nd: who is pushing (god's eye)</span>
+        <div class="lvl2">Radar</div>
+        <div class="ph" style="height:360px;margin-top:10px" id="s4radar"></div>
+        <div class="lvl4" style="margin-top:8px">Market news sits in the feed, not on the radar: it is no single rival. Closer to YOU and bigger = more dangerous (live now). Flip a rival's switch to hide it.</div>
+        <div class="ph" style="height:70px;margin-top:8px" id="s4switches"></div>
+      </div>
+    </div>
+    <div style="border-top:3px dashed #000;margin:0 24px" title="end of first screen"></div>
+    <div class="row" style="grid-template-columns:1fr 1fr 1fr;padding:24px;gap:24px">
+      <div class="box"><span class="why">2nd: the brief, moves that changed your position</span>
+        <div class="lvl2">The brief</div><div id="s4brief" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+        <div class="card" style="margin-top:10px"><b>Your position</b>
+          <div class="lvl4">Claim still only yours · line to drop · promise no rival makes yet</div>
+          <div class="ph" style="height:60px">not in the data yet: one model call each morning writes it (needs your yes)</div></div>
+      </div>
+      <div class="box"><span class="why">2nd: answer an investor today (reader's #2)</span>
+        <div class="lvl2">When an investor asks</div>
+        <div id="s4inv" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+      </div>
+      <div class="box"><span class="why">3rd: how hard, from whom, since when</span>
+        <div class="lvl2">Pressure</div>
+        <div class="ph" style="height:180px;margin-top:10px">pressure gauge (Luce), score from the live moves</div>
+        <div class="ph" style="height:150px;margin-top:10px" id="s4heat"></div>
+      </div>
+    </div>
+    <div style="padding:0 24px 24px"><div class="box"><span class="why">3rd: something to send today</span>
+      <div class="lvl2">Send it</div>
+      <div class="row" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px">
+        <div class="card"><b>Investor update</b><div class="ph" style="height:90px">not in the data yet: written each morning from this week's moves · Copy</div></div>
+        <div class="card"><b>LinkedIn post</b><div class="ph" style="height:90px">not in the data yet: a post that sets you apart from the rival who moved · Copy</div></div>
+        <div class="card"><b>Deck slide</b><div class="ph" style="height:90px">not in the data yet: "why now" slide with dated proof · Download</div></div>
+      </div></div></div>
+    <div style="padding:0 24px 24px"><div class="box"><span class="why">4th: the dated record (archive)</span>
+      <div class="lvl2">Every move since 15 Sep</div>
+      <div class="lvl4" id="s4archhead"></div>
+      <div id="s4arch" class="row" style="grid-template-columns:1fr 1fr;margin-top:10px"></div>
+      <div style="margin-top:12px"><span class="btn" id="s4more"></span> <span class="lvl4">filter: rival · label · Market</span></div>
+    </div></div>
+  </div>
+
+  <!-- 5 SETTINGS -->
+  <div class="frame" style="padding:32px"><span class="tag">5 · SETTINGS · ← back to war room</span>
+    <div class="row" style="grid-template-columns:1fr 1fr;gap:24px">
+      <div class="box"><span class="why">same list as screen 3</span><div class="lvl2">Rivals</div><table id="s5rivals" style="margin-top:8px"></table>
+        <div style="display:flex;gap:10px;margin-top:12px"><input class="f" placeholder="Add a rival: name or website" style="flex:1"><span class="btn">Add</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="box"><span class="why">what code red checks against</span><div class="lvl2">Your main claim</div><div class="card lvl3" id="s5claim" style="margin-top:8px"></div></div>
+        <div class="box"><span class="why">Nubble comes to where you are</span><div class="lvl2">Where alerts go</div>
+          <div class="lvl3" style="margin-top:8px">Email (your sign-in address, on) · Telegram (connect) · Slack (connect)</div>
+          <div class="lvl4">Code red is sent at once; the rest arrives with the 07:00 read.</div></div>
+        <div class="box"><span class="why">plan</span><div class="lvl2">Plan</div><div class="lvl3">Cloud, 9.99 dollars a month · Sign out</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const d=s=>{const x=new Date(s+"T00:00:00Z");return x.getUTCDate()+" "+MON[x.getUTCMonth()]};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LBL={"code-red":"CODE RED","weakened":"weakened a claim","worth-knowing":"worth knowing"};
+const real=u=>{try{const x=new URL(u);return x.hostname.endsWith("google.com")&&(x.searchParams.get("url")||x.searchParams.get("q"))||u}catch{return u}};
+const host=u=>{try{return new URL(real(u)).hostname.replace(/^www\./,"")}catch{return""}};
+const card=(m,depth)=>`<div class="card ${m.label==="code-red"?"red":""}"><div class="lvl4 mono">${d(m.day)} · ${esc(m.rival)} ${m.label?`<span class="tick">${LBL[m.label]}</span>`:""}</div>
+ <div class="lvl3"><b>${esc(m.title)}</b></div>
+ ${depth===2?`<div class="lvl3 clamp">So what: ${esc(m.so_what||"(being written)")}</div>`:depth===1?`<div class="lvl3 clamp">${esc(m.summary||"(being written)")}</div>`:`<div class="lvl4">Original on ${host(m.url)} ↗</div>`}
+ <div class="dots"><span class="${depth===0?"on":""}">Original</span><span class="${depth===1?"on":""}">Executive summary</span><span class="${depth===2?"on":""}">So what</span></div></div>`;
+fetch("/api/moves?site=pokpok.ai&t="+Date.now()).then(r=>r.json()).then(w=>{
+  const M=w.moves, wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const fresh=M.filter(m=>m.day>=wk), reds=M.filter(m=>m.label==="code-red");
+  const last=w.last_run?new Date(w.last_run).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Warsaw"}):"not yet";
+  document.getElementById("stamp").textContent=`Live data read ${new Date().toLocaleString("en-GB",{timeZone:"Europe/Warsaw"})} Warsaw: ${M.length} moves, ${M.filter(m=>m.so_what).length} with So what, ${M.filter(m=>m.summary).length} with Executive summary.`;
+  const rivRows=w.rivals.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="lvl4">${r.url?`found on <u>${esc(r.foundAt)}</u> ↗`:"added by hand"}</td><td class="lvl4">${M.filter(m=>m.rival===r.name).length} moves</td><td>✕ remove</td></tr>`).join("");
+  s3site.textContent=w.site; s3claim.textContent=w.main_claim; s3rivals.innerHTML=rivRows; s5rivals.innerHTML=rivRows; s5claim.textContent=w.main_claim;
+  s4site.textContent=w.site; s4status.textContent=`last read ${last} · next 07:00 · ${M.length} moves on record`;
+  s4head.textContent=fresh.length?`${fresh.length} new this week${reds.some(m=>m.day>=wk)?" · CODE RED":""}`:"Nothing new this week. Last move below.";
+  const lastRed=reds[0];
+  s4verdict.textContent=reds.some(m=>m.day>=wk)?"CODE RED this week":lastRed?`No code red this week · last: ${lastRed.rival}, ${d(lastRed.day)}`:"No code red yet";
+  const feed=fresh.length?fresh:M.slice(0,3);
+  s4new.innerHTML=feed.slice(0,4).map(m=>card(m,2)).join("");
+  s4rest.innerHTML=feed.slice(4).map(m=>`<div class="line"><span class="lvl4 mono">${d(m.day)}</span><b>${esc(m.rival)}</b><span>${esc(m.title)}</span><span class="lvl4" style="margin-left:auto">swipe ›</span></div>`).join("");
+  s4radar.textContent="radar, god's eye view: "+w.rivals.map(r=>`${r.name} (${M.filter(m=>m.rival===r.name).length})`).join(" · ");
+  s4switches.textContent="Luce switches: "+w.rivals.map(r=>r.name.split(/[ .]/)[0]).join(" · ");
+  s4brief.innerHTML=[...reds,...M.filter(m=>m.label==="weakened")].map(m=>card(m,2)).join("");
+  const mk=M.filter(m=>m.rival==="Market");
+  const copiers=[...new Set(reds.map(m=>m.rival))];
+  s4inv.innerHTML=[
+   ["How are you protected from competitors?",`${M.length} dated moves from ${w.rivals.length} rivals since ${d(M[M.length-1].day)}; ${reds.length} copied your main claim (${reds.map(m=>m.rival+", "+d(m.day)).join("; ")||"none"}). Nubble flags a copy the morning it appears.`],
+   ["What is your moat?",`Your claim: "${w.main_claim}". ${copiers.length?`Only ${copiers.join(", ")} has come close; the other ${w.rivals.length-copiers.length} rivals have not.`:"No rival makes it."}`],
+   ["Where is the industry going?",mk.length?mk.slice(0,3).map(m=>`${d(m.day)}: ${m.title}`).join(" · "):"Market news: from the next read."]
+  ].map(([q,a])=>`<div class="card"><b>${q}</b><div class="lvl3">${esc(a)}</div><div class="lvl4">each line links to its dated source</div></div>`).join("");
+  s4heat.textContent="heat map: rivals × weeks, 15 Sep to "+d(new Date().toISOString().slice(0,10));
+  s4archhead.textContent=`${M.length} moves. Each card shown here at Executive summary; swipe for So what or Original.`;
+  s4arch.innerHTML=M.slice(0,6).map(m=>card(m,1)).join("");
+  s4more.textContent=`Show all ${M.length} moves`;
+}).catch(e=>{document.getElementById("stamp").textContent="Could not read live data: "+e});
+</script>
+</body>
+</html>
