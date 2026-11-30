@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4 - 2026-11-30
+
+- New paper: "Reading the Market for One Company: Nubble". Describes the flow from a website address to rivals with source links, a corrected company profile, and a filtered feed at three depths (Original, Executive summary, So what) with a pressure label.
+- New measurement: repeat test of the pressure judge, 5 runs each on GLM-5.3 and GLM-5.3-FlashX over the same 12 items (paper/analysis/judge_runs_2026-11-30, judge_repeats.json, scripts/judge2.py). Within each model 5 of 12 items changed label.
+- New measurement: link-and-date audit of the hand-assembled example run (scripts/audit_example_links.py, stored Firecrawl recheck). 24 of 24 items and 3 of 3 rival source pages still load; 20 of 20 readable dates match.
+- 11 new sources, each opened before citation (research/v04-sources.json).
+- Plain-language rewrite after an independent review. Version 0.3 kept unchanged in paper/versions/v0.3.
+
 ## 0.3 - 2026-10-25
 
 - Author metadata updated 2026-10-26: confirmed arXiv, sole author Viktor Konovalov, Independent Researcher, and ceo@pokpok.ai. Added a separate disclosure of his CEO role at PokPok.ai; final author review remains pending.

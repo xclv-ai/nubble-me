@@ -1,0 +1,805 @@
+{
+ "source_folder": "paper/analysis/judge_runs_2026-11-30",
+ "models": {
+  "glm-5.3": {
+   "runs_ok": 5,
+   "failures": [],
+   "run_meta": [
+    {
+     "run": "a",
+     "seconds": 109.5,
+     "prompt_tokens": 15458,
+     "completion_tokens": 8505,
+     "cost_usd": 0.0591
+    },
+    {
+     "run": "b",
+     "seconds": 127.0,
+     "prompt_tokens": 15458,
+     "completion_tokens": 10129,
+     "cost_usd": 0.0662
+    },
+    {
+     "run": "c",
+     "seconds": 182.5,
+     "prompt_tokens": 15458,
+     "completion_tokens": 15257,
+     "cost_usd": 0.0888
+    },
+    {
+     "run": "d",
+     "seconds": 229.4,
+     "prompt_tokens": 15458,
+     "completion_tokens": 18413,
+     "cost_usd": 0.1027
+    },
+    {
+     "run": "e",
+     "seconds": 168.1,
+     "prompt_tokens": 15458,
+     "completion_tokens": 13866,
+     "cost_usd": 0.0827
+    }
+   ],
+   "fleiss_kappa_labels": 0.585,
+   "items_unanimous": 7,
+   "mean_item_range": 20.1,
+   "max_item_range": 62,
+   "hand_kept_modal_match": 2,
+   "items_ever_not_relevant": 0,
+   "mean_fidelity_k1": 0.867,
+   "mean_fidelity_k3": 0.925,
+   "total_cost_usd": 0.399,
+   "items": [
+    {
+     "id": "r01",
+     "title": "Profound raises $180M Series D",
+     "hand_label": "Worth knowing",
+     "scores": [
+      15,
+      52,
+      15,
+      50,
+      60
+     ],
+     "labels": [
+      "Worth knowing",
+      "Weakened",
+      "Worth knowing",
+      "Weakened",
+      "Weakened"
+     ],
+     "min": 15,
+     "max": 60,
+     "range": 45,
+     "sd": 19.4,
+     "modal_label": "Weakened",
+     "modal_share": 0.6,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.6,
+     "fidelity_k3": 0.7
+    },
+    {
+     "id": "r12",
+     "title": "Profound and Estee Lauder partnership",
+     "hand_label": "not kept",
+     "scores": [
+      15,
+      15,
+      12,
+      15,
+      48
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Weakened"
+     ],
+     "min": 12,
+     "max": 48,
+     "range": 36,
+     "sd": 13.5,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r03",
+     "title": "Peec: Introducing brand perception",
+     "hand_label": "Code red",
+     "scores": [
+      80,
+      82,
+      79,
+      85,
+      82
+     ],
+     "labels": [
+      "Code red",
+      "Code red",
+      "Weakened",
+      "Code red",
+      "Code red"
+     ],
+     "min": 79,
+     "max": 85,
+     "range": 6,
+     "sd": 2.1,
+     "modal_label": "Code red",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r02",
+     "title": "Peec supports Meta's Muse Spark",
+     "hand_label": "not kept",
+     "scores": [
+      10,
+      12,
+      10,
+      15,
+      15
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 10,
+     "max": 15,
+     "range": 5,
+     "sd": 2.2,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r04",
+     "title": "Peec: The key to prompt tracking",
+     "hand_label": "not kept",
+     "scores": [
+      10,
+      10,
+      5,
+      6,
+      10
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 5,
+     "max": 10,
+     "range": 5,
+     "sd": 2.2,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r05",
+     "title": "Profound Partner Kickoff",
+     "hand_label": "not kept",
+     "scores": [
+      8,
+      8,
+      8,
+      5,
+      8
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 5,
+     "max": 8,
+     "range": 3,
+     "sd": 1.2,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r06",
+     "title": "Peec opens a New York office",
+     "hand_label": "not kept",
+     "scores": [
+      35,
+      18,
+      40,
+      80,
+      78
+     ],
+     "labels": [
+      "Weakened",
+      "Worth knowing",
+      "Weakened",
+      "Code red",
+      "Weakened"
+     ],
+     "min": 18,
+     "max": 80,
+     "range": 62,
+     "sd": 24.6,
+     "modal_label": "Weakened",
+     "modal_share": 0.6,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.6,
+     "fidelity_k3": 0.7
+    },
+    {
+     "id": "r07",
+     "title": "Peec: Introducing Views dashboards",
+     "hand_label": "not kept",
+     "scores": [
+      8,
+      8,
+      6,
+      10,
+      15
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 6,
+     "max": 15,
+     "range": 9,
+     "sd": 3.1,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r08",
+     "title": "Semrush 2026 AI Visibility Index",
+     "hand_label": "not kept",
+     "scores": [
+      45,
+      40,
+      35,
+      48,
+      55
+     ],
+     "labels": [
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened"
+     ],
+     "min": 35,
+     "max": 55,
+     "range": 20,
+     "sd": 6.8,
+     "modal_label": "Weakened",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r09",
+     "title": "Profound and Bazaarvoice partnership",
+     "hand_label": "not kept",
+     "scores": [
+      10,
+      12,
+      10,
+      40,
+      35
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Weakened",
+      "Weakened"
+     ],
+     "min": 10,
+     "max": 40,
+     "range": 30,
+     "sd": 13.3,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.6,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.6,
+     "fidelity_k3": 0.7
+    },
+    {
+     "id": "r10",
+     "title": "Peec launches Peec Agent and Actions",
+     "hand_label": "Weakened",
+     "scores": [
+      58,
+      65,
+      62,
+      70,
+      74
+     ],
+     "labels": [
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened"
+     ],
+     "min": 58,
+     "max": 74,
+     "range": 16,
+     "sd": 5.7,
+     "modal_label": "Weakened",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r11",
+     "title": "Peec completes SOC 2 Type II",
+     "hand_label": "not kept",
+     "scores": [
+      5,
+      6,
+      4,
+      5,
+      8
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 4,
+     "max": 8,
+     "range": 4,
+     "sd": 1.4,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    }
+   ]
+  },
+  "glm-5.3-flashx": {
+   "runs_ok": 5,
+   "failures": [],
+   "run_meta": [
+    {
+     "run": "f1",
+     "seconds": 52.7,
+     "prompt_tokens": 15456,
+     "completion_tokens": 7253,
+     "cost_usd": 0.0148
+    },
+    {
+     "run": "f2",
+     "seconds": 50.5,
+     "prompt_tokens": 15456,
+     "completion_tokens": 7343,
+     "cost_usd": 0.0149
+    },
+    {
+     "run": "f3",
+     "seconds": 34.0,
+     "prompt_tokens": 15456,
+     "completion_tokens": 4649,
+     "cost_usd": 0.0115
+    },
+    {
+     "run": "f4",
+     "seconds": 35.4,
+     "prompt_tokens": 15456,
+     "completion_tokens": 4870,
+     "cost_usd": 0.0118
+    },
+    {
+     "run": "f5",
+     "seconds": 38.0,
+     "prompt_tokens": 15456,
+     "completion_tokens": 5014,
+     "cost_usd": 0.012
+    }
+   ],
+   "fleiss_kappa_labels": 0.635,
+   "items_unanimous": 7,
+   "mean_item_range": 16.2,
+   "max_item_range": 43,
+   "hand_kept_modal_match": 3,
+   "items_ever_not_relevant": 0,
+   "mean_fidelity_k1": 0.917,
+   "mean_fidelity_k3": 1.0,
+   "total_cost_usd": 0.065,
+   "items": [
+    {
+     "id": "r01",
+     "title": "Profound raises $180M Series D",
+     "hand_label": "Worth knowing",
+     "scores": [
+      12,
+      14,
+      16,
+      15,
+      55
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Weakened"
+     ],
+     "min": 12,
+     "max": 55,
+     "range": 43,
+     "sd": 16.4,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r12",
+     "title": "Profound and Estee Lauder partnership",
+     "hand_label": "not kept",
+     "scores": [
+      16,
+      15,
+      14,
+      18,
+      25
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Weakened"
+     ],
+     "min": 14,
+     "max": 25,
+     "range": 11,
+     "sd": 3.9,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r03",
+     "title": "Peec: Introducing brand perception",
+     "hand_label": "Code red",
+     "scores": [
+      84,
+      85,
+      85,
+      88,
+      85
+     ],
+     "labels": [
+      "Code red",
+      "Code red",
+      "Code red",
+      "Code red",
+      "Code red"
+     ],
+     "min": 84,
+     "max": 88,
+     "range": 4,
+     "sd": 1.4,
+     "modal_label": "Code red",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r02",
+     "title": "Peec supports Meta's Muse Spark",
+     "hand_label": "not kept",
+     "scores": [
+      10,
+      10,
+      12,
+      10,
+      15
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 10,
+     "max": 15,
+     "range": 5,
+     "sd": 2.0,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r04",
+     "title": "Peec: The key to prompt tracking",
+     "hand_label": "not kept",
+     "scores": [
+      8,
+      10,
+      10,
+      12,
+      12
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 8,
+     "max": 12,
+     "range": 4,
+     "sd": 1.5,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r05",
+     "title": "Profound Partner Kickoff",
+     "hand_label": "not kept",
+     "scores": [
+      4,
+      5,
+      6,
+      8,
+      10
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 4,
+     "max": 10,
+     "range": 6,
+     "sd": 2.2,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r06",
+     "title": "Peec opens a New York office",
+     "hand_label": "not kept",
+     "scores": [
+      15,
+      12,
+      14,
+      15,
+      45
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Weakened"
+     ],
+     "min": 12,
+     "max": 45,
+     "range": 33,
+     "sd": 12.4,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r07",
+     "title": "Peec: Introducing Views dashboards",
+     "hand_label": "not kept",
+     "scores": [
+      5,
+      4,
+      5,
+      6,
+      10
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 4,
+     "max": 10,
+     "range": 6,
+     "sd": 2.1,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r08",
+     "title": "Semrush 2026 AI Visibility Index",
+     "hand_label": "not kept",
+     "scores": [
+      52,
+      55,
+      55,
+      45,
+      15
+     ],
+     "labels": [
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Worth knowing"
+     ],
+     "min": 15,
+     "max": 55,
+     "range": 40,
+     "sd": 15.1,
+     "modal_label": "Weakened",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r09",
+     "title": "Profound and Bazaarvoice partnership",
+     "hand_label": "not kept",
+     "scores": [
+      30,
+      12,
+      12,
+      16,
+      18
+     ],
+     "labels": [
+      "Weakened",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 12,
+     "max": 30,
+     "range": 18,
+     "sd": 6.6,
+     "modal_label": "Worth knowing",
+     "modal_share": 0.8,
+     "unanimous": false,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 0.8,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r10",
+     "title": "Peec launches Peec Agent and Actions",
+     "hand_label": "Weakened",
+     "scores": [
+      44,
+      60,
+      62,
+      65,
+      60
+     ],
+     "labels": [
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened",
+      "Weakened"
+     ],
+     "min": 44,
+     "max": 65,
+     "range": 21,
+     "sd": 7.3,
+     "modal_label": "Weakened",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    },
+    {
+     "id": "r11",
+     "title": "Peec completes SOC 2 Type II",
+     "hand_label": "not kept",
+     "scores": [
+      6,
+      6,
+      5,
+      8,
+      8
+     ],
+     "labels": [
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing",
+      "Worth knowing"
+     ],
+     "min": 5,
+     "max": 8,
+     "range": 3,
+     "sd": 1.2,
+     "modal_label": "Worth knowing",
+     "modal_share": 1.0,
+     "unanimous": true,
+     "reported_label_mismatches": 0,
+     "fidelity_k1": 1.0,
+     "fidelity_k3": 1.0
+    }
+   ]
+  }
+ }
+}

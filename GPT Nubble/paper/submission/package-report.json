@@ -1,13 +1,13 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "submission_ready": false,
   "blockers": [
     "author review complete has not been confirmed.",
     "all authors consented has not been confirmed."
   ],
-  "archive": "nubble-arxiv-draft-v0.3.zip",
-  "sha256": "8f433071c169e54336d01f68d67d9f5d86fae9c40c18a4a434eaec804c84ac81",
-  "pdf_sha256": "a084dc73d036c8ffadede23438679e2f8bae21461e6a37058e4b4acea4bcaf65",
+  "archive": "nubble-arxiv-draft-v0.4.zip",
+  "sha256": "f530e662badfe3b4431350294f2b0e0c44bbdb408ac29704871a9d7765f10935",
+  "pdf_sha256": "d5251a0c28536822621df556b1b136d34fe7192679003f7adc82d09f552a60e8",
   "files": [
     {
       "path": "figures/nubble-evidence-graph.png",
@@ -15,9 +15,14 @@
       "bytes": 505200
     },
     {
-      "path": "figures/nubble-framework.png",
-      "sha256": "4bea8d147ca0f779f57b1947eb79bd0ba2bbc802eced88776bf66c975fecfac9",
-      "bytes": 411103
+      "path": "figures/nubble-judge-repeats.png",
+      "sha256": "1a869c8ccce5eca07abfba649fe4ed6adcd341564fbf2ef42a17695a16666598",
+      "bytes": 194828
+    },
+    {
+      "path": "figures/nubble-product-flow.png",
+      "sha256": "f78a372e38f4b237ad6de857c0b715101be24b5d2ab91fa9b1fef00740cdc820",
+      "bytes": 146687
     },
     {
       "path": "figures/nubble-study-design.png",
@@ -31,18 +36,18 @@
     },
     {
       "path": "main.bbl",
-      "sha256": "c3e926f933ba0fac6acbc470bb0da666b9a841d741ba83df1de4f2b546e31050",
-      "bytes": 7860
+      "sha256": "64dfb94fd31bac1c5215e55f5229c7928de7a14d43afeed8e56fc72eda185d0c",
+      "bytes": 11740
     },
     {
       "path": "main.tex",
-      "sha256": "eea832054e65bb6aec27c9baa5906b570dab3c0b208e8e846111fd353445aa82",
-      "bytes": 32139
+      "sha256": "d8992f19b26e5f13188f21587fdd1d76601e3b30f069ff9c0b6bf13480e39829",
+      "bytes": 44547
     },
     {
       "path": "references.bib",
-      "sha256": "625b573b505e3db143974915373fb820b6ceb0f61c59e76a32dd9fd48e1f4570",
-      "bytes": 7312
+      "sha256": "3f973a58047ef9d4b5756b31f72ca3fee708203829cbeab76b76955ead8fc0e3",
+      "bytes": 10887
     }
   ]
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Build scholarly references from the three curated primary-source ledgers."""
+"""Build scholarly references from the curated primary-source ledgers."""
 from pathlib import Path
 import json
 import unicodedata
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load_sources():
     result = []
-    for filename, field in [('related-work-sources.json', 'sources'), ('evaluation-sources.json', 'records'), ('foundations-sources.json', 'sources')]:
+    for filename, field in [('related-work-sources.json', 'sources'), ('evaluation-sources.json', 'records'), ('foundations-sources.json', 'sources'), ('v04-sources.json', 'sources')]:
         for item in json.loads((ROOT / 'research' / filename).read_text())[field]:
             result.append({
                 'id': item['id'], 'title': item['title'], 'authors': item['authors'],
