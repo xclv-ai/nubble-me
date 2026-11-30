@@ -5,6 +5,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/dashboard-v1/assets/:file*",
+      "destination": "/assets/:file*"
+    },
+    {
       "source": "/dashboard/assets/:file*",
       "destination": "/assets/:file*"
     },

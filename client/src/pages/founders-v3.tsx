@@ -342,7 +342,17 @@ function InvestorFile() {
         </p>
       </Wrap>
       {fx.record && <Wrap className="pb-8 md:pb-10">{fx.record}</Wrap>}
-      {fx.investor ? <Wrap className="pb-12 md:pb-20">{fx.investor}</Wrap> : <Wrap className="grid grid-cols-1 gap-4 pb-12 md:pb-20 lg:grid-cols-3 lg:gap-5">
+      {fx.investor ? <Wrap className="pb-12 md:pb-20">{fx.investor}</Wrap> : <InvestorAnswers />}
+    </section>
+  );
+}
+
+
+/** The three investor questions (protection, moat, where the market goes) with their answers. Also used by /dashboard. */
+export function InvestorAnswers() {
+  const qs = PAINS.slice(0, 3).map((p) => p.head.replace("An investor asks: ", ""));
+  return (
+      <Wrap className="grid grid-cols-1 gap-4 pb-12 md:pb-20 lg:grid-cols-3 lg:gap-5">
         {INVESTOR_ANSWERS.map((a, i) => {
           const Prev = INVESTOR_PREVIEWS[i];
           return (
@@ -360,8 +370,7 @@ function InvestorFile() {
             </article>
           );
         })}
-      </Wrap>}
-    </section>
+      </Wrap>
   );
 }
 
