@@ -9,7 +9,7 @@ import { IntelFolder, Sendables } from "./founders-v5-parts";
 import { RUN, RUN_MORE } from "./founders-data";
 import { buildMoves, dateOf, LuceBoldCtx, LuceCtx, MovesCtx } from "./founders-fx-data";
 import { LucePhysCtx, RivalsCtx, useRivalsState } from "./founders-luce-ctl";
-import { FormNoteV22, InvestorClock, PlansV22, ScanWar } from "./founders-scan";
+import { FormNoteV22, HeroScanForm, InvestorClock, PlansV22, ScanWar } from "./founders-scan";
 import { LUCE_3D_CSS, Luce3DCtx } from "./founders-luce-3d";
 import { Luce3DLayerV17 } from "./founders-luce-3d-v17";
 
@@ -107,6 +107,7 @@ export default function FoundersLandingV22({ rectLogo = false }: { rectLogo?: bo
               afterDesk: <Pressure />,
               investor: <Sendables />,
               formNote: <FormNoteV22 />,
+              heroForm: <HeroScanForm />,
               plans: <PlansV22 />,
               closeStamp: "Two ways in",
             }}

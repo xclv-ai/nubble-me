@@ -27,7 +27,7 @@ function EmptyRadar({ found, scanning, list = PROFILE.competitors }: { found: nu
   const reduce = useReducedMotion();
   const R = 200;
   return (
-    <svg viewBox="-220 -220 440 440" className="h-full w-full" aria-hidden>
+    <svg viewBox="-270 -230 540 460" className="h-full w-full" aria-hidden>
       <defs>
         <radialGradient id="nbScanBg" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#0E1D16" />
@@ -94,6 +94,17 @@ export function ScanWar({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<Result | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const runRef = useRef<(s: string) => void>(() => {});
+  useEffect(() => {
+    const on = (e: Event) => {
+      const v = String((e as CustomEvent).detail || "");
+      setSite(v);
+      document.getElementById("nb-scan")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      runRef.current(v);
+    };
+    window.addEventListener("nubble-scan", on);
+    return () => window.removeEventListener("nubble-scan", on);
+  }, []);
 
   const example = (typed: string, why = "") => {
     setAsked(typed);
@@ -140,12 +151,13 @@ export function ScanWar({ children }: { children: ReactNode }) {
       example(h, "The scan did not answer. Meanwhile, this is the real scan we ran on our own company, pokpok.ai.");
     }
   };
+  runRef.current = run;
   const host = asked;
   const list: Blip[] = result ? result.rivals : PROFILE.competitors;
 
   if (phase === "done")
     return (
-      <div className="flex flex-col gap-3">
+      <div id="nb-scan" className="scroll-mt-[90px] flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[12.5px]">
           <span style={{ color: AMBER }}>THIS HAPPENED TO US: pokpok.ai, 15 Sep to 31 Oct 2026. Every move is real and linked.</span>
           <button type="button" onClick={() => { setPhase("idle"); setSite(""); }} className="underline underline-offset-4" style={{ color: MUTE }}>
@@ -159,7 +171,7 @@ export function ScanWar({ children }: { children: ReactNode }) {
     );
 
   return (
-    <div data-l="bezel" className="grid grid-cols-1 items-center gap-6 p-5 md:p-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
+    <div id="nb-scan" data-l="bezel" className="scroll-mt-[90px] grid grid-cols-1 items-center gap-6 p-5 md:p-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
       <style>{`@keyframes nbspin{to{transform:rotate(360deg)}}`}</style>
       <div className="mx-auto aspect-square w-full max-w-[440px]">
         <EmptyRadar found={found} scanning={phase === "scan"} list={list} />
@@ -294,7 +306,7 @@ export function InvestorClock() {
             <p className="font-mono text-[12.5px]" style={{ color: GREEN }}>NUBBLE'S ANSWER FOR POKPOK.AI</p>
             <ul className="flex flex-col gap-2">
               {lines.map((l) => (
-                <li key={l.d} className="flex gap-3 text-[15px] leading-[1.45] text-[#E6E9EA]">
+                <li key={l.d} className="flex items-baseline gap-3 text-[15px] leading-[1.45] text-[#E6E9EA]">
                   <span className="w-[56px] shrink-0 font-mono" style={{ color: l.c }}>{l.d}</span>
                   <Ext href={l.u}>{l.t}</Ext>
                 </li>
@@ -360,5 +372,31 @@ export function PlansV22() {
         </div>
       ))}
     </div>
+  );
+}
+
+/* The hero's website field starts the same scan as the radar (one field, one action). */
+export function HeroScanForm() {
+  const [v, setV] = useState("");
+  return (
+    <form
+      className="flex w-full flex-col gap-2 sm:flex-row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("nubble-scan", { detail: v.trim() }));
+      }}
+    >
+      <input
+        value={v}
+        onChange={(e) => setV(e.target.value)}
+        placeholder="yourstartup.com"
+        aria-label="Your website"
+        className="min-w-0 flex-1 rounded-full border bg-[#0B0E0F] px-5 py-3 font-mono text-[15px] text-white outline-none focus:border-[#7CE0A3]"
+        style={{ borderColor: "#2A3338" }}
+      />
+      <button type="submit" className="rounded-full px-6 py-3 font-mono text-[15px] font-semibold text-black" style={{ background: GREEN }}>
+        Scan my rivals
+      </button>
+    </form>
   );
 }
