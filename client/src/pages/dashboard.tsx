@@ -3,7 +3,7 @@
  * with dated rival moves and their So what. Same radar and switches as /founders-v24, fed by the database. */
 import { useEffect, useMemo, useState } from "react";
 import type { RunItem } from "./founders-data";
-import { MoveList, WarSplit } from "./founders-fx";
+import { MoveList, RadarDangerCtx, WarSplit } from "./founders-fx";
 import { buildMoves, LuceBoldCtx, LuceCtx, MovesCtx, type Week } from "./founders-fx-data";
 import { LUCE_CSS, LUCE_CSS_2 } from "./founders-luce";
 import { LucePhysCtx, RivalsCtx, useRivalsState } from "./founders-luce-ctl";
@@ -97,7 +97,9 @@ export default function Dashboard({ site }: { site: string }) {
                   <LuceCtx.Provider value>
                     <LuceBoldCtx.Provider value>
                       <MovesCtx.Provider value={moves}>
-                        <WarSplit flat noSensors noOutline />
+                        <RadarDangerCtx.Provider value>
+                          <WarSplit flat noSensors noOutline />
+                        </RadarDangerCtx.Provider>
                         <section className="mt-12 border-t pt-8" style={{ borderColor: LINE }}>
                           <h2 className="mb-4 font-mono text-[13px] uppercase tracking-[0.12em] text-white">Every move, newest first</h2>
                           <MoveList items={feed} empty="Nothing saved yet. The first morning read fills this." />

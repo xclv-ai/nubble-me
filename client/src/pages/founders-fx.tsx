@@ -688,8 +688,12 @@ const RISK_POINTS = { "code-red": 80, weakened: 20, "worth-knowing": 5 } as cons
 export function riskOf(items: RunItem[]) {
   return Math.min(100, items.reduce((a, m) => a + (m.kept ? RISK_POINTS[m.kept as keyof typeof RISK_POINTS] ?? 0 : 0), 0));
 }
+/* Owner, 30 Nov 2026: "who is more dangerous should be presented closer to us (to the center)".
+   On: distance from YOU follows risk (risk 100 next to YOU, risk 0 on the outer ring). Off keeps the old pages as they were. */
+export const RadarDangerCtx = createContext(false);
 function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Record<FxRival, RunItem[]>; selected: FxRival; onSelect: (r: FxRival) => void; off: ReadonlySet<string>; sensor: Sensor }) {
   const reduce = useReducedMotion();
+  const danger = useContext(RadarDangerCtx);
   const C = 300;
   const tone = (risk: number) => {
     if (sensor === "night") return risk >= 80 ? "#C8FFD4" : risk >= 20 ? "#7CFF9B" : risk > 0 ? "#3FBF66" : "#1F6B36";
@@ -699,11 +703,16 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
   const grid = sensor === "night" ? "#1E5A2E" : sensor === "thermal" ? "#2A2A7A" : "#24302A";
   // long names sit on the right so their labels have room
   const ANG: Record<string, number> = { "Peec AI": -90, Profound: -30, "Ahrefs Brand Radar": 30, "Otterly.AI": 90, "Scrunch AI": 150, Semrush: 210 };
+  // danger mode: the riskiest sits on top; the three riskiest are spread 120 degrees apart so big targets never touch
+  const rank = [...FX_RIVALS].sort((a, b) => riskOf(byRival[b]) - riskOf(byRival[a]));
+  const DANGER_ANG = [-90, 30, 150, -30, 210, 90];
   const pts = FX_RIVALS.map((r, i) => {
-    const a = ((ANG[r] ?? i * 60) * Math.PI) / 180;
+    const a = (((danger ? DANGER_ANG[rank.indexOf(r)] : ANG[r]) ?? i * 60) * Math.PI) / 180;
     const risk = riskOf(byRival[r]);
-    const R = 190;
-    return { r, risk, n: byRival[r].length, x: C + Math.cos(a) * R, y: C + Math.sin(a) * R, size: risk > 0 ? 16 + 54 * Math.sqrt(risk / 100) : 9, right: Math.cos(a) >= -0.01 };
+    const k = Math.sqrt(risk / 100);
+    const R = danger ? 262 - 142 * k : 190;
+    const size = risk > 0 ? (danger ? 12 + 34 * k : 16 + 54 * k) : 9;
+    return { r, risk, n: byRival[r].length, x: C + Math.cos(a) * R, y: C + Math.sin(a) * R, size, right: Math.cos(a) >= -0.01 };
   });
   const sel = pts.find((p) => p.r === selected)!;
   return (
@@ -741,9 +750,13 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
         const on = p.r === selected;
         // a long name goes under its target so it never runs off the radar
         const below = p.r.length > 12;
-        const lx = below ? p.x : p.right ? p.x + p.size + 12 : p.x - p.size - 12;
-        const anchor = below ? "middle" : p.right ? "start" : "end";
-        const ly = below ? p.y + p.size + 24 : p.y > C + 150 ? p.y - 6 : p.y - 4;
+        // under danger mode a long name below the centre goes above its target, clear of the rival at the bottom
+        const up = below && danger && p.y > C;
+        // danger mode: a target straight above or below YOU takes its label centred over or under it
+        const axis = danger && Math.abs(p.x - C) < 1;
+        const lx = below || axis ? p.x : p.right ? p.x + p.size + 12 : p.x - p.size - 12;
+        const anchor = below || axis ? "middle" : p.right ? "start" : "end";
+        const ly = axis ? (p.y < C ? p.y - p.size - 40 : p.y + p.size + 26) : up ? p.y - p.size - 38 : below ? p.y + p.size + 24 : p.y > C + 150 ? p.y - 6 : p.y - 4;
         return (
           <g key={p.r} role="button" tabIndex={0} aria-label={`${p.r}, risk ${p.risk}, ${p.n} moves`} onClick={() => onSelect(p.r)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(p.r)} style={{ cursor: "pointer", outline: "none" }} opacity={isOff ? 0.45 : 1}>
             <circle cx={p.x} cy={p.y} r={p.size + 16} fill="transparent" />
@@ -775,6 +788,7 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
 }
 
 export function WarSplit({ flat = false, noSensors = false, noOutline = false }: { flat?: boolean; noSensors?: boolean; noOutline?: boolean } = {}) {
+  const danger = useContext(RadarDangerCtx);
   const moves = useContext(MovesCtx);
   const weeks = moves.weeks;
   const [p0, p1] = moves.period.split(" to ");
@@ -866,7 +880,7 @@ export function WarSplit({ flat = false, noSensors = false, noOutline = false }:
       </div>
       <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex flex-col gap-0.5 font-mono text-[12px] leading-snug" style={{ color: hud }}>
         <span>tracking: {sel}</span>
-        <span style={{ opacity: 0.75 }}>{flat ? "Bigger target = bigger risk. Tap a target." : `${sensor === "thermal" ? "Hotter = more moves." : "Tower height = moves we read."} Tap a tower.`}</span>
+        <span style={{ opacity: 0.75 }}>{flat ? (danger ? "Closer to you and bigger = more dangerous. Tap a target." : "Bigger target = bigger risk. Tap a target.") : `${sensor === "thermal" ? "Hotter = more moves." : "Tower height = moves we read."} Tap a tower.`}</span>
       </div>
     </div>
   );
