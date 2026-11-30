@@ -524,7 +524,7 @@ export function Heatmap() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const { run, byRival: MOVES_BY_RIVAL } = useContext(MovesCtx);
+  const { run, byRival: MOVES_BY_RIVAL, weeks } = useContext(MovesCtx);
   const phys = useContext(LucePhysCtx);
   const rivals = useRivals();
   const [sel, setSel] = useState<{ r: FxRival; w: number }>({ r: "Peec AI", w: 0 });
@@ -549,11 +549,11 @@ export function Heatmap() {
     run.forEach((m) => {
       const r = rivalOf(m);
       if (!r) return;
-      const k = `${r}|${weekOf(m)}`;
+      const k = `${r}|${weekOf(m, weeks)}`;
       (g[k] ??= []).push(m);
     });
     return g;
-  }, [run]);
+  }, [run, weeks]);
   const cellColor = (items: RunItem[]) => {
     if (!items.length) return { background: "#0C1113", border: `1px solid ${LINE}` };
     if (items.some((m) => m.kept === "code-red")) return { background: RED, boxShadow: `0 0 14px ${RED}88` };
@@ -573,9 +573,9 @@ export function Heatmap() {
           <span className="inline-flex items-center gap-1.5"><i className={`inline-block h-2.5 w-2.5 ${phys ? "rounded-full" : "rounded-sm"}`} style={{ background: "#C98A1C", boxShadow: phys ? `0 0 8px ${"#C98A1C"}` : undefined }} />other</span>
         </p>
       </div>
-      <div className="grid gap-[3px] md:max-w-[620px] md:gap-1.5" style={{ gridTemplateColumns: `54px repeat(${WEEKS.length}, minmax(0, 1fr)) 22px` }}>
+      <div className="grid gap-[3px] md:max-w-[620px] md:gap-1.5" style={{ gridTemplateColumns: `54px repeat(${weeks.length}, minmax(0, 1fr)) 22px` }}>
         <span />
-        {WEEKS.map((w, wi) => (
+        {weeks.map((w, wi) => (
           <span key={w.label} className="text-center font-mono text-[10px] leading-tight transition-colors duration-300 md:text-[11px]" style={{ color: fx && wi === sel.w ? "#FFFFFF" : MUTE, textShadow: fx && wi === sel.w ? `0 0 10px ${selLed}` : undefined }}>
             {w.label.split(" ")[0]}
             <br />
@@ -590,14 +590,14 @@ export function Heatmap() {
             <span className="truncate self-center font-mono text-[11.5px] transition-all duration-300 md:text-[13px]" style={{ color: fx && r === sel.r ? "#FFFFFF" : r === "Peec AI" ? RED : "#C9CFD2", opacity: phys && rivals.off.has(r) ? 0.3 : 1 }} title={r}>
               {r.split(" ")[0].replace(".AI", "")}
             </span>
-            {WEEKS.map((_, wi) => {
+            {weeks.map((_, wi) => {
               const items = grid[`${r}|${wi}`] ?? [];
               const on = sel.r === r && sel.w === wi;
               return (
                 <motion.button
                   key={wi}
                   type="button"
-                  aria-label={`${r}, week of ${WEEKS[wi].label}: ${items.length} moves`}
+                  aria-label={`${r}, week of ${weeks[wi].label}: ${items.length} moves`}
                   onClick={() => pick(r, wi)}
                   whileTap={fx ? { scale: 0.86 } : undefined}
                   initial={false}
@@ -651,7 +651,7 @@ export function Heatmap() {
               <p className="mb-2 flex items-center justify-between gap-3 font-mono text-[12px]">
                 <span className="inline-flex items-center gap-2 text-white">
                   <motion.i className="inline-block h-2 w-2 rounded-full" style={{ background: selLed, boxShadow: `0 0 8px ${selLed}` }} animate={reduce ? undefined : { opacity: [1, 0.35, 1] }} transition={{ duration: 1.4, repeat: Infinity }} />
-                  {sel.r}, week of {WEEKS[sel.w].label}
+                  {sel.r}, week of {weeks[sel.w].label}
                 </span>
                 <span style={{ color: picked.length ? selLed : MUTE }}>{picked.length === 1 ? "1 move" : `${picked.length} moves`}</span>
               </p>
@@ -662,7 +662,7 @@ export function Heatmap() {
       ) : (
       <div className="mt-4 border-t pt-3" style={{ borderColor: LINE }}>
         <p className="mb-2 font-mono text-[12px]" style={{ color: MUTE }}>
-          {sel.r}, week of {WEEKS[sel.w].label}
+          {sel.r}, week of {weeks[sel.w].label}
         </p>
         <MoveList items={picked} empty={`No moves from ${sel.r} that week.`} />
       </div>
@@ -775,6 +775,8 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
 
 export function WarSplit({ flat = false, noSensors = false, noOutline = false }: { flat?: boolean; noSensors?: boolean; noOutline?: boolean } = {}) {
   const moves = useContext(MovesCtx);
+  const weeks = moves.weeks;
+  const [p0, p1] = moves.period.split(" to ");
   const phys = useContext(LucePhysCtx);
   const rivals = useRivals();
   const reduce = useReducedMotion();
@@ -854,7 +856,7 @@ export function WarSplit({ flat = false, noSensors = false, noOutline = false }:
       <div className="pointer-events-none absolute left-3 right-3 top-2.5 flex flex-col gap-0.5 font-mono text-[12px]" style={{ color: hud }}>
         <div className="flex justify-between">
           <span><span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: RED }} />pokpok.ai and its rivals</span>
-          <span>15 Sep to 31 Oct 2026</span>
+          <span>{moves.period} 2026</span>
         </div>
         <div className="flex justify-between" style={{ opacity: 0.8 }}>
           <span>{noSensors ? "" : `sensor: ${SENSORS.find((x) => x.k === sensor)!.t.toLowerCase()}`}</span>
@@ -945,7 +947,7 @@ export function WarSplit({ flat = false, noSensors = false, noOutline = false }:
           </div>
         ))}
       </div>
-      <LTrace values={WEEKS.map((_, i) => moves.run.filter((m) => weekOf(m) === i).length)} color="#E8EAEA" unit="moves a week" labels={["15 Sep", "now"]} />
+      <LTrace values={weeks.map((_, i) => moves.run.filter((m) => weekOf(m, weeks) === i).length)} color="#E8EAEA" unit="moves a week" labels={["15 Sep", "now"]} />
     </div>
   );
 
@@ -956,7 +958,7 @@ export function WarSplit({ flat = false, noSensors = false, noOutline = false }:
         <p className="mb-2 font-mono text-[13px] font-medium" style={{ color: sel === "Peec AI" ? RED : sel === "Profound" ? AMBER : "#E8EAEA" }}>
           {sel}: {byRival[sel].length} move{byRival[sel].length === 1 ? "" : "s"}
         </p>
-        <MoveList items={byRival[sel]} empty="Quiet. We read no moves from it between 15 Sep and 31 Oct." />
+        <MoveList items={byRival[sel]} empty={`Quiet. We read no moves from it between ${p0} and ${p1}.`} />
       </motion.div>
     </AnimatePresence>
   );
