@@ -170,6 +170,7 @@ export default function Cockpit({
   const rivals = useRivals();
   const [only, setOnly] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
+  const [taps, setTaps] = useState(1);
   const labels = useRef<Record<string, HTMLElement | null>>({});
   const you = useRef<HTMLElement | null>(null);
   const screen = useRef<HTMLDivElement>(null);
@@ -205,21 +206,24 @@ export default function Cockpit({
   const leftLevers = FX_RIVALS.slice(0, 3);
   const rightLevers = FX_RIVALS.slice(3);
   const rank = (x: CMove) => (x.label === "code-red" ? 0 : x.label === "weakened" ? 1 : 2);
-  const qKeys = [...queue.map((q, i) => ({ q, i }))].sort((a, b) => rank(a.q) - rank(b.q) || a.i - b.i).slice(0, 9);
+  const qKeys = [...queue.map((q, i) => ({ q, i }))].sort((a, b) => rank(a.q) - rank(b.q) || a.i - b.i).slice(0, 8);
 
   return (
     <div className="relative mx-auto w-full max-w-[1520px]">
       {/* cabin light: a soft top light falls on the panel, the room around it stays dark */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-40 -top-40 h-[700px]" style={{ background: "radial-gradient(ellipse 50% 60% at 50% 0%, rgba(140,200,220,.10), transparent 70%)" }} />
       {/* the Luce panel: graphite body, black glass face */}
-      <Luce3DLayerV17>
+      <Luce3DLayerV17 className="p-4">
         <div
           data-l="bezel"
+          data-3d="console"
+          data-radius="38"
           className="relative flex flex-col gap-5 px-8 pb-7 pt-6"
-          style={{ height: "max(820px, calc(100vh - 32px))", boxShadow: "0 0 0 1px #2C2F33, 0 0 0 9px #0E0F11, 0 0 0 10px #3A3D42, 0 40px 80px rgba(0,0,0,.8)" }}
+          style={{ height: "max(800px, calc(100vh - 64px))", boxShadow: "0 0 0 1px #2C2F33, 0 0 0 9px #0E0F11, 0 0 0 10px #3A3D42, 0 40px 80px rgba(0,0,0,.8)" }}
         >
+          <style>{"@keyframes nb-lockpulse{0%,100%{opacity:1}50%{opacity:.35}}.nb-lockpulse{animation:nb-lockpulse 1.1s ease-in-out infinite}@keyframes nb-boot{0%{opacity:0}30%{opacity:.9}40%{opacity:.2}55%{opacity:1}70%{opacity:.6}100%{opacity:1}}.nb-boot{animation:nb-boot .7s both}"}</style>
           {/* 1. status line, Luce cluster style */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="nb-boot flex flex-wrap items-center gap-3" style={{ animationDelay: ".1s" }}>
             <span className="mr-2 text-[20px] font-semibold tracking-[-0.03em] text-white">nubble</span>
             <StatusBox k="THREAT" v={threat.t} c={threat.c} />
             <StatusBox k="THIS WEEK" v={`${weekCount} MOVES`} c={GOLD} />
@@ -234,10 +238,10 @@ export default function Cockpit({
           </div>
 
           {/* 2. instruments: radar screen | reading display | pressure dial */}
-          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,400px)_minmax(0,1fr)_250px] grid-rows-[minmax(0,1fr)] gap-6">
+          <div className="nb-boot grid min-h-0 flex-1 grid-cols-[minmax(0,400px)_minmax(0,1fr)_250px] grid-rows-[minmax(0,1fr)] gap-8" style={{ animationDelay: ".45s" }}>
             {/* radar screen */}
             <div className="flex min-w-0 flex-col gap-3">
-              <div ref={screen} className="relative aspect-square w-full overflow-hidden rounded-[26px]" style={{ background: "#020406", boxShadow: "inset 0 0 0 1px #1E2428, inset 0 0 40px rgba(0,0,0,.9)" }}>
+              <div ref={screen} data-3d="screen" data-radius="26" className="relative aspect-square w-full overflow-hidden rounded-[26px]" style={{ background: "#020406", boxShadow: "inset 0 0 0 1px #1E2428, inset 0 0 40px rgba(0,0,0,.9)" }}>
                 <WarScene rivals={scene} locked={lock} onLock={lockRival} labels={labels} you={you} />
                 {/* sharp labels, projected from 3D */}
                 <div className="pointer-events-none absolute inset-0">
@@ -246,7 +250,7 @@ export default function Cockpit({
                       <button
                         type="button"
                         onClick={() => lockRival(r.name)}
-                        className="pointer-events-auto -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] leading-tight"
+                        className="pointer-events-auto relative -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] leading-tight"
                         style={{
                           color: r.off ? "#56606A" : r.name === lock ? "#FFFFFF" : toneOf(r.risk),
                           background: "rgba(3,5,7,.94)",
@@ -256,6 +260,13 @@ export default function Cockpit({
                         }}
                       >
                         {r.name.split(/[ .]/)[0].toUpperCase()} · {r.off ? "OFF" : r.risk}
+                        {r.name === lock && !r.off && (
+                          <motion.span layoutId="ck-lock" aria-hidden className="pointer-events-none absolute -inset-[7px] block" transition={{ type: "spring", stiffness: 420, damping: 30 }}>
+                            {(["left-0 top-0 border-l-2 border-t-2", "right-0 top-0 border-r-2 border-t-2", "left-0 bottom-0 border-l-2 border-b-2", "right-0 bottom-0 border-r-2 border-b-2"] as const).map((c) => (
+                              <i key={c} className={`nb-lockpulse absolute block h-[9px] w-[9px] ${c}`} style={{ borderColor: toneOf(r.risk), filter: `drop-shadow(0 0 4px ${toneOf(r.risk)})` }} />
+                            ))}
+                          </motion.span>
+                        )}
                       </button>
                     </div>
                   ))}
@@ -287,7 +298,7 @@ export default function Cockpit({
             </div>
 
             {/* reading display: large type, scrolls inside for a full original */}
-            <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[26px]" style={{ background: "linear-gradient(180deg,#0A0D0F,#070809)", boxShadow: `inset 0 0 0 1px ${l?.c === RED ? RED + "88" : "#1E2428"}, inset 0 1px 0 rgba(255,255,255,.05)` }}>
+            <div data-3d="screen" data-radius="26" data-color={l?.c === RED ? RED : undefined} className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[26px]" style={{ background: "linear-gradient(180deg,#0A0D0F,#070809)", boxShadow: `inset 0 0 0 1px ${l?.c === RED ? RED + "88" : "#1E2428"}, inset 0 1px 0 rgba(255,255,255,.05)` }}>
               {m ? (
                 <>
                   <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-9 pt-7 font-mono text-[13px]">
@@ -298,7 +309,7 @@ export default function Cockpit({
                         {l.t}
                       </span>
                     )}
-                    <span className="ml-auto flex items-center gap-1" role="tablist" aria-label="Depth">
+                    <span className="ml-auto flex items-center gap-3" role="tablist" aria-label="Depth">
                       {DEPTH.map((d, i) => (
                         <button
                           key={d}
@@ -306,8 +317,11 @@ export default function Cockpit({
                           role="tab"
                           aria-selected={depth === i}
                           onClick={() => setDepth(i)}
-                          className="rounded-full px-3 py-1 text-[12px]"
-                          style={depth === i ? { background: i === 2 ? GOLD : "#E8EAEA", color: "#050607", fontWeight: 600 } : { color: "#A9B1B5", border: "1px solid #2C3135" }}
+                          data-3d="glass"
+                          data-on={depth === i ? "1" : "0"}
+                          data-color={i === 2 ? GOLD : "#FFFFFF"}
+                          className="rounded-full px-4 py-2 text-[12px]"
+                          style={depth === i ? { color: i === 2 ? GOLD : "#FFFFFF", fontWeight: 700, border: `1px solid ${i === 2 ? GOLD : "#FFFFFF"}`, textShadow: `0 0 10px ${i === 2 ? GOLD : "#FFFFFF"}88` } : { color: "#A9B1B5", border: "1px solid #2C3135" }}
                         >
                           {d}
                         </button>
@@ -332,7 +346,13 @@ export default function Cockpit({
                           <div className="mb-4 font-mono text-[12px] uppercase tracking-[0.18em]" style={{ color: GOLD }}>
                             So what for {site}
                           </div>
-                          <p className="text-[34px] font-semibold leading-[1.22] tracking-[-0.025em] text-white">{m.so_what ? youify(m.so_what, site) : "Nubble is writing this one. Press Read now."}</p>
+                          <p className="text-[34px] font-semibold leading-[1.22] tracking-[-0.025em] text-white">
+                            {(m.so_what ? youify(m.so_what, site) : "Nubble is writing this one. Press Read now.").split(" ").map((w, wi) => (
+                              <motion.span key={wi} initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.15 + wi * 0.028, duration: 0.3 }}>
+                                {w}{" "}
+                              </motion.span>
+                            ))}
+                          </p>
                           <p className="mt-6 text-[16px] leading-[1.5]" style={{ color: MUTE }}>
                             {m.title}
                           </p>
@@ -353,26 +373,29 @@ export default function Cockpit({
                     </motion.div>
                   </motion.div>
                   <footer className="flex items-center gap-2 border-t px-9 py-4 font-mono text-[12px]" style={{ borderColor: "#1A1F23" }}>
-                    <button type="button" aria-label="Newer story" onClick={() => setIdx((i) => Math.max(0, i - 1))} className="grid h-8 w-8 place-items-center rounded-full text-white" style={{ border: "1px solid #2C3135" }}>
+                    <button type="button" aria-label="Newer story" onClick={() => setIdx((i) => Math.max(0, i - 1))} data-3d="glass" data-on="0" className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ border: "1px solid #2C3135" }}>
                       ◀
                     </button>
                     <span style={{ color: MUTE }}>
                       {Math.min(idx, queue.length - 1) + 1} of {queue.length}
                     </span>
-                    <button type="button" aria-label="Older story" onClick={() => setIdx((i) => Math.min(queue.length - 1, i + 1))} className="grid h-8 w-8 place-items-center rounded-full text-white" style={{ border: "1px solid #2C3135" }}>
+                    <button type="button" aria-label="Older story" onClick={() => setIdx((i) => Math.min(queue.length - 1, i + 1))} data-3d="glass" data-on="0" className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ border: "1px solid #2C3135" }}>
                       ▶
                     </button>
                     <span className="ml-2 hidden 2xl:inline" style={{ color: "#4E575D" }}>
                       swipe the text: Original ⇆ Summary ⇆ So what
                     </span>
-                    <span className="ml-auto flex gap-2">
+                    <span className="ml-auto flex gap-4">
                       {(["update", "slide"] as const).map((k) => (
                         <button
                           key={k}
                           type="button"
                           onClick={() => addTray(m, k)}
                           disabled={inTray(m, k)}
-                          className="whitespace-nowrap rounded-full px-3 py-1.5"
+                          data-3d="glass"
+                          data-on={inTray(m, k) ? "1" : "0"}
+                          data-color={GREEN}
+                          className="whitespace-nowrap rounded-full px-4 py-2"
                           style={inTray(m, k) ? { color: GREEN, border: "1px solid #1E5A2E" } : { color: GOLD, border: `1px solid ${GOLD}77` }}
                         >
                           {inTray(m, k) ? "✓ in tray" : k === "update" ? "+ investor update" : "+ deck: why now"}
@@ -390,9 +413,11 @@ export default function Cockpit({
 
             {/* pressure dial, where the Luce clock sits */}
             <div className="flex min-w-0 flex-col gap-4">
-              <Suspense fallback={<div className="aspect-square w-full rounded-full bg-[#050505]" />}>
-                <PressureGauge key={gaugeKey} />
-              </Suspense>
+              <div data-3d="screen" data-radius="14" className="rounded-[14px]">
+                <Suspense fallback={<div className="aspect-square w-full rounded-full bg-[#050505]" />}>
+                  <PressureGauge key={gaugeKey} />
+                </Suspense>
+              </div>
               <p className="text-center font-mono text-[11.5px] leading-[1.5]" style={{ color: MUTE }}>
                 PRESSURE THIS WEEK
                 <br />
@@ -414,7 +439,7 @@ export default function Cockpit({
           </div>
 
           {/* 3. the physical controls: rival levers | story keys | depth key | Read now | rival levers */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-end gap-8 border-t pt-5" style={{ borderColor: "#15191C" }}>
+          <div className="nb-boot grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-end gap-8 pt-3" style={{ animationDelay: ".8s" }}>
             <div className="flex items-end gap-2">
               {leftLevers.map((r) => (
                 <LeverToggle key={r} on={!rivals.off.has(r)} label={r.split(/[ .]/)[0]} color={toneOf(scene.find((s) => s.name === r)?.risk ?? 0)} onChange={() => rivals.toggle(r)} />
@@ -424,10 +449,10 @@ export default function Cockpit({
               <div className="mb-2 font-mono text-[11px] tracking-[0.14em]" style={{ color: MUTE }}>
                 STORIES · most urgent first
               </div>
-              <div className="flex flex-nowrap gap-2">
+              <div className="flex flex-nowrap gap-3">
                 {qKeys.map(({ q, i }) => (
-                  <button key={q.url + q.day} type="button" onClick={() => setIdx(i)} title={`${short(q.day)} · ${q.rival}: ${q.title}`} className="flex flex-col items-center gap-1.5">
-                    <span className="block h-[38px] w-[38px]" style={glassKey(colorOf(q.label), i === idx)} />
+                  <button key={q.url + q.day} type="button" onClick={() => { setIdx(i); setTaps((t) => t + 1); }} title={`${short(q.day)} · ${q.rival}: ${q.title}`} className="flex flex-col items-center gap-2">
+                    <span data-3d="key" data-color={colorOf(q.label) ?? ""} data-on={i === idx ? "1" : "0"} data-dim={i === idx ? undefined : "1"} data-tap={i === idx ? String(taps) : undefined} className="block h-[40px] w-[40px]" style={glassKey(colorOf(q.label), i === idx)} />
                     <span className="font-mono text-[10px] leading-none" style={{ color: i === idx ? "#FFFFFF" : MUTE }}>{short(q.day)}</span>
                   </button>
                 ))}
