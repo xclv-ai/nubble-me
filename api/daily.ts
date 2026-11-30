@@ -7,6 +7,7 @@
  * 4. New moves go into nubble_moves with their day and link; last_run is stamped.
  * Protected by CRON_SECRET (Vercel sends it as a Bearer token). */
 import { rpc } from "./_lib.js";
+export const config = { maxDuration: 300 };
 import { annotate, readSite, type Watch } from "./_read.js";
 
 export default async function handler(req: any, res: any) {

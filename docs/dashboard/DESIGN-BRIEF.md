@@ -25,7 +25,7 @@ Live page opened 30 Nov 2026 17:00 Warsaw: radar, rival switches and a move list
 | Free | order of sections, news card layout, place of "Read now" and the last-read time |
 | Done when | on the live link: news, a refresh button, the So what version of every item, the brief, all investor answers, the most valuable sections, each ticked |
 
-Owner confirmed the goal: _(waiting)_
+Owner confirmed the goal: "yes. but i want you to create perfectly looking awward winning page. https://github.com/juliobsz/skills" (30 Nov 2026 17:35 Warsaw)
 
 ## Step 1: the audience and its values, collected (every line from a written source)
 
@@ -38,6 +38,7 @@ Owner confirmed the goal: _(waiting)_
 | What they need | "react aggressively to competitors' moves, build a distinctive brand and clear product positioning, watch competitors, find their niche" | project memory, owner |
 | What the product promises | Cloud 9.99 a month: "daily reading while you sleep, dated memory of market moves and investor answers, code red" | project memory, owner 30 Nov |
 | Rules | "news that is not relevant to the client's project is never shown"; "code red when a rival copies the client's main claim"; "nothing important may hide behind a tap"; "every control must do something tied to Nubble's value" | project memory, owner |
+| Positioning document (locked, 31 Oct) | Reads the labs (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek) and the rivals (sites, pricing, blogs, X, LinkedIn); three sizes per story; labels code red / weakened / worth knowing; "each brief ends with your position: the claim still only yours, the line to drop, and the promise no rival makes yet"; "You will not open another dashboard. Nubble comes to where you already are" (Slack, Telegram, Claude, ChatGPT), the reader at nubble.me to go deep | Nubble positioning document, https://claude.ai/artifact/Uc92qQuL5XHTB8qfZqMUBA |
 | What he said about this screen | the Brief section above | this thread |
 
 **What the reader must do after this screen:** react to a rival's move today, and answer an investor with dated facts.
@@ -96,11 +97,14 @@ This page tells **the founder of pokpok.ai** **what their rivals and the market 
 | Market news | from the next read on (search beyond the six rivals) | nubble_moves.rival = "Market" |
 | The brief folder, investor answers, sendables | hand-written for pokpok.ai on the landing (15 Sep to 31 Oct) | founders-data.ts BRIEF, INVESTOR_ANSWERS, UPDATE, POST |
 
+Gaps against the positioning document: no labs news yet (the read covers six rivals plus one market search); no "your position" block (claim still only yours, line to drop, promise no rival makes yet).
+
 Open question for the owner: the brief, investor answers and sendables on the landing are hand-written up to 31 Oct. On the dashboard they should be rebuilt from the live 42 moves (needs one model call per morning), or shown as written. Not said.
 
 ## Steps 4 and 5: the cut and the order (draft, goes to the owner with step 0)
 
-1. **First place:** "Since you last looked": new moves with their So what, code red on top, plus "Read now" and the last-read time.
+1. **First place:** "Since you last looked": new moves and lab news with their So what, code red on top, plus "Read now" and the last-read time.
+   Closing the brief: **your position** (claim still only yours, line to drop, promise no rival makes yet).
 2. **Second places (three):** the brief (moves that changed your position) · investor answers (protection, moat, where the market goes) · the radar with pressure gauge and heat map.
 3. **Third:** sendables (investor update, LinkedIn post, deck slide).
 4. **Fourth:** the full archive of moves, each card swiping Original / Executive summary / So what.
