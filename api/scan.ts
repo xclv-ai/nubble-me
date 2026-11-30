@@ -101,10 +101,12 @@ export default async function handler(req: any, res: any) {
     // 4. recent news on the top three rivals → up to three So whats
     const news = (await Promise.all(rivals.slice(0, 3).map((r: any) => search(`"${r.name}" launches OR announces OR raises OR funding`, 3, "qdr:m", true)
       .then((n) => (n.length ? n : search(`"${r.name}" launches OR announces OR raises`, 3, "qdr:m")))
-      .catch(() => [] as Hit[])))).flat();
+      .catch(() => [] as Hit[])
+      // keep only results that really name this rival, and remember which rival it is
+      .then((n) => n.filter((h) => `${h.title} ${h.description}`.toLowerCase().includes(r.name.toLowerCase().split(" ")[0])).map((h) => ({ ...h, rival: r.name })))))).flat();
     let sowhats: any[] = [];
     if (news.length) {
-      const npool = news.map((h, i) => `[${i}] ${h.url}\n${h.title}\n${h.description}`).join("\n\n");
+      const npool = news.map((h, i) => `[${i}] rival: ${h.rival}\n${h.url}\n${h.title}\n${h.description}`).join("\n\n");
       const out = await ask(
         "You are Nubble. For one startup, you retell rival news as what it means for that startup. Plain words, short sentences, no jargon. Use only the results given. If a result does not touch the startup, skip it. Skip 'best tools' lists, comparison pages and reviews: only real moves by a rival (launch, funding, price, hire, new claim). Never invent.",
         `Startup: ${site}. Sells: ${profile.sells}. Main claim: ${profile.mainClaim}.\n\nRecent results:\n${npool}\n\nReturn {"items": [{"result": number, "headline": string, "soWhat": string (2 sentences: what changed for ${site}), "label": "code red" | "weakened" | "worth knowing"}]} with at most 3 items. "code red" only if the rival now makes the same main claim or ships the same product.`,
