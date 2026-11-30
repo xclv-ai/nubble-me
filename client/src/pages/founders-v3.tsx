@@ -18,7 +18,7 @@ export const LINE = "#1E2529";
 export const MUTE = "#8A9398";
 
 /** Optional interactive pieces another version can plug in (see founders-v4). */
-export type Fx = { map?: ReactNode; beforeFolder?: ReactNode; record?: ReactNode; folder?: ReactNode; investor?: ReactNode; afterDesk?: ReactNode; formNote?: ReactNode; plans?: ReactNode; closeStamp?: ReactNode; heroWide?: ReactNode };
+export type Fx = { map?: ReactNode; beforeFolder?: ReactNode; record?: ReactNode; folder?: ReactNode; investor?: ReactNode; afterDesk?: ReactNode; formNote?: ReactNode; plans?: ReactNode; closeStamp?: ReactNode; heroWide?: ReactNode; heroForm?: ReactNode };
 const FxCtx = createContext<Fx>({});
 
 const INTEL: FormCopy = {
@@ -195,7 +195,7 @@ function Hero() {
               Nubble tells you what the news means for your company, shows you the proof, and gives you something you can send.
             </p>
             <div className="flex w-full flex-col gap-3">
-              <EmailForm id="site-top" button="Send me the intel" dark preview={false} copy={INTEL} />
+              {fx.heroForm ?? <EmailForm id="site-top" button="Send me the intel" dark preview={false} copy={INTEL} />}
               {fx.formNote}
             </div>
           </div>
