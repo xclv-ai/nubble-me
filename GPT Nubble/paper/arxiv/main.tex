@@ -24,9 +24,9 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Founders of small technology companies get plenty of market news but little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. The system drafts a profile of the company and a list of rivals, each backed by a source link, and the reader corrects both. It is then designed to read rival blogs, posts and industry news, drop items that do not touch the company, and show each kept item at three depths: the Original, an Executive summary, and a So-what reading for this one company, labeled from Code red to Worth knowing. We describe each step and prove two simple facts about what a summary, and an interpretation, can and cannot add. Our main contributions are two small measurement methods, with first results. A link-and-date audit of a hand-assembled example run for one company found that all 24 linked items and all 3 rival source pages (covering 6 rivals) still returned a page a month later, and all 20 readable publication dates matched the recorded ones. JUDGE\_ABSTRACT Two further checks: 50 archived records of an earlier prototype had every text depth but no usable source link, and Apple's on-device model on a Mac wrote the So-what sections for a story in under 7 seconds but failed two of five website-reading requests and named partners as rivals. All results come from one company, the author's own. They are not evidence that Nubble improves decisions; we give the study design that would test that.
+Founders of small technology companies get plenty of market news but little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. The system drafts a profile of the company and a list of rivals, each backed by a source link, and the reader corrects both. It is then designed to read rival blogs, posts and industry news, drop items that do not touch the company, and show each kept item at three depths: the Original, an Executive summary, and a So-what reading for this one company, labeled from Code red to Worth knowing. We describe each step and prove two simple facts about what a summary, and an interpretation, can and cannot add. Our main contributions are two small measurement methods, with first results. A link-and-date audit of a hand-assembled example run for one company found that all 24 linked items and all 3 rival source pages (covering 6 rivals) still returned a page a month later, and all 20 readable publication dates matched the recorded ones. A repeat test sent the same 12 items five times each to two language models that assign the pressure label; within each model, 5 of the 12 items changed label between runs, and one item went from Worth knowing to Code red. Two further checks: 50 archived records of an earlier prototype had every text depth but no usable source link, and Apple's on-device model on a Mac wrote the So-what sections for a story in under 7 seconds but failed two of five website-reading requests until answers were capped, and named partners as rivals. All results come from one company, the author's own. They are not evidence that Nubble improves decisions; we give the study design that would test that.
 \end{abstract}
-\noindent\textbf{Keywords:} personalized news; competitor monitoring; decision-focused summarization; source traceability; LLM-as-a-judge reliability; human--AI decision support.
+\noindent\textbf{Keywords:} personalized news; competitor monitoring; decision-focused summarization; source traceability; reliability of language-model judges; human--AI decision support.
 
 \section{Introduction}
 
@@ -34,7 +34,7 @@ A founder of a small AI company reads the same market news as everyone else: lab
 
 Here is a real case from the example run used in this paper. On 16 September 2026 Peec AI published a post titled "Introducing brand perception". For most readers it is one more product launch. For PokPok.ai, the author's own company, whose homepage says "Every brand is now read twice. By people and by AI", the author judged it a rival moving onto that main claim. The useful output is not a shorter version of the post. It is a sentence like: a rival now claims your main idea, here is the source, here is what to say. The same post may need no action at all for a company in another market.
 
-Simon described attention as the scarce resource in a world rich in information, and Horvitz and Barry tied the value of showing a piece of information to the decision it supports and the time it costs to review \citep{simon1971attention,horvitz1995display}. Nubble starts from that view. The goal is not more reading. The goal is a decision the reader can defend, inside the time the reading takes, with the source one tap away. Nubble tries to close that gap.
+Simon described attention as the scarce resource in a world rich in information, and Horvitz and Barry tied the value of showing a piece of information to the decision it supports and the time it costs to review \citep{simon1971attention,horvitz1995display}. Nubble starts from that view. The goal is not more reading. The goal is a decision the reader can defend, inside the time the reading takes, with the source one tap away.
 
 \textbf{What Nubble does.} The reader types the company's website address. The system reads the site and drafts a profile: what the company sells, to whom, and its main claim. It searches the live web for rivals and attaches a source link to each one. The reader corrects the profile and the rival list; they never fill in a form. From then on the system reads what rivals and the wider market publish, drops items that do not touch the company, and shows each kept item at three depths. \textbf{Original} is the item as published, with its link. \textbf{Executive summary} is meant to be a short, faithful account of it. \textbf{So what} is the reading for this one company: what changed for it, and whether a move is needed. Each kept item also carries a pressure label: \textbf{Code red} when a rival copies the company's main claim or ships what it sells, \textbf{Weakened} when one of the company's claims becomes less true, and \textbf{Worth knowing} when nothing needs to change. Items that are not relevant are not shown at all.
 
@@ -141,7 +141,7 @@ A So-what text is written so that the reader can reuse it: a paragraph for an in
 
 \section{Keeping sources apart from guesses}
 
-Version 0.3 of this work set a rule for the So-what layer, with a schema, examples and a checker in the public toolkit. We keep the rule and shorten it here.
+An earlier draft of this paper (version 0.3, kept in the repository) set a rule for the So-what layer, with a schema, examples and a checker in the public toolkit. We keep the rule and shorten it here.
 
 A So-what text has five kinds of parts, kept apart.
 
@@ -188,7 +188,7 @@ Anyone who reads only the summary $s$ and knows $c$ can pick a best move for eve
 
 \begin{proof}
 
-If such a reader exists, they return one move for every source set behind $s$, and that move must be best for each of them, so the intersection is not empty. Conversely, any move in a non-empty intersection is best for each of them. A reader who picks at random and never loses value must also pick only moves in the intersection.
+If such a reader exists, they return one move for every source set behind $s$, and that move must be best for each of them, so the intersection is not empty. Conversely, any move in a non-empty intersection is best for each of them.
 
 \end{proof}
 
@@ -268,11 +268,45 @@ Rival name found on its source page & 6 of 6 \\
 
 \textbf{What the date check proves.} We do not know how the run's author first read each date. If it was read from the same page metadata, the 18 matches from metadata show the run is consistent with its sources, not that the dates are right on some independent measure. The 2 dates built into the X post numbers are independent of any page text, and both match.
 
-\textbf{What this shows.} The run is in the link format the design requires: every item leads back to a source a month later. It is not evidence that the automated flow produces that format; that has to be measured on the flow's own output. All six rivals were found on three third-party list articles ("best AI visibility tools"), which show that a rival exists in the category, not that it competes for the same buyers. The run is one company and was checked by its own author. The script (\texttt{audit\_example\_links.py}), the stored Firecrawl results and the per-link results, including page fingerprints, are in the toolkit.
+\textbf{What this shows.} The run is in the link format the design requires: every item leads back to a source a month later. It is not evidence that the automated flow produces that format; that has to be measured on the flow's own output. All six rivals were found on three third-party list articles ("best AI visibility tools"), which show that a rival exists in the category, not that it competes for the same buyers. The run is one company and was checked by its own author. The script (\texttt{audit\_example\_links.py}), the stored Firecrawl results and the per-link results, including a fingerprint (hash) of each page's text, are in the toolkit.
 
 \subsection{Does the pressure label stay the same?}
 
-RESULTS\_PLACEHOLDER
+\textbf{Method.} On 30 November 2026 we sent one identical request ten times: five times to GLM-5.3, a language model from the company z.ai, and five times to its cheaper sibling GLM-5.3-FlashX. Each request held the first 1,500 words of the PokPok.ai homepage, the text of the 12 first-pass items from Section 6.2 (up to 900 words each), and the scoring rule, and asked for a score, a label and a one-sentence reason per item. The randomness setting (temperature) was 0.2, the setting of the earlier one-off test of this judge; we did not run at zero, where Kumar and colleagues still saw verdicts change \citep{kumar2026verdicts}. The full prompt is in Appendix B. It states the Code red rule of Section 3.6 with the company's main claim spelled out ("how people and AI read a brand / brand perception").
+
+Of the 12 texts, 8 are the pages saved on 14 November. Three are press releases on a news wire that blocks plain downloads; we fetched them with Firecrawl on 30 November, after finding that an earlier version of this test had given the judge short summaries instead. The twelfth (Peec Agent and Actions) is real release text whose fetch was not recorded. Two FlashX replies left out one item; we discarded each and asked again once, and both repeats were complete. All ten kept replies returned within 34 to 229 seconds. The ten kept runs cost 0.46 US dollars; with the two discarded replies, 0.49.
+
+\textbf{Result.} The same text, the same rule and the same model did not always give the same label.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+\toprule
+ & GLM-5.3 (5 runs) & GLM-5.3-FlashX (5 runs) \\
+\midrule
+Items with the same label in every run & 7 of 12 & 7 of 12 \\
+Agreement beyond luck (0 = luck, 1 = perfect) & 0.59 & 0.64 \\
+Widest score spread on one item & 62 points & 43 points \\
+Average score spread per item & 20 points & 16 points \\
+Single run agrees with the five-run majority & 87 percent & 92 percent \\
+Majority of three runs agrees with it & 93 percent & 100 percent \\
+Cost per run & about 8 cents & about 1.3 cents \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Across all ten runs, 6 of the 12 items received more than one label. The worst case was Peec's New York office release: GLM-5.3 scored it 18, 35, 40, 78 and 80, so the same text was Worth knowing, Weakened and Code red on different runs. Profound's funding round moved between 12 and 60 across the two models, crossing the Weakened line on both. Peec's "Introducing brand perception" was Code red in 9 of 10 runs; the tenth scored 79, one point under the line. Six items never changed label: five that were always Worth knowing and Peec Agent and Actions, always Weakened.
+
+\textbf{Against the hand labels.} The author kept three of these 12 items. FlashX's five-run majority matched all three. GLM-5.3's majority matched two; it called Profound's funding round Weakened (three of five runs), where the author had Worth knowing. This comparison rests on one person's labels and three items.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/nubble-judge-repeats.png}
+\caption{Pressure scores for the 12 items over five identical runs per model. Each dot is one run. Dashed lines mark the label cut points. On the right, the author's hand label for the three items that were kept.}
+\label{fig:nubble-judge-repeats}
+\end{figure}
+
+\textbf{What this means.} A single run of this judge is not a gauge the reader can trust. On 5 of 12 items, each model gave a different label to the same text on different runs, and on one item the label went from Worth knowing to Code red. The items that moved were the ambiguous ones, where a rival's growth or partnership touches a claim only indirectly. The clear non-events never moved, and the clear launch moved once, by one point across the Code red line. This fits the finding that stability depends on the item more than on the model \citep{kumar2026verdicts}. Two cheap repairs follow from the numbers, though neither is tested here. First, take the majority of three runs: on FlashX, for these 12 items, it matched the five-run majority every time, for about four cents. Second, show the reader the spread, so an item that swings across a line is marked uncertain instead of given one confident label. The cheaper model was no less stable than the larger one, at one sixth of the cost; five runs on 12 items cannot say whether that holds in general.
 
 \subsection{Can it run on the reader's own computer?}
 
@@ -305,11 +339,11 @@ The pilots leave the main question open: do founders make better calls with Nubb
 
 \textbf{One company, the author's own.} The example run, its rivals and its hand labels come from PokPok.ai, a company the author leads. The labels are one person's judgment and may favor the author's view of their own market. The stability result in Section 6.3 does not depend on that judgment; its comparison with the hand labels does.
 
-\textbf{Small numbers.} JUDGE\_LIMITS, three on-device stories and 50 archived records cannot estimate error rates for other companies or models. Model behavior also changes between versions; results are tied to the model names and dates given.
+\textbf{Small numbers.} Twelve items, five runs per model on two models from one company, three on-device stories and 50 archived records cannot estimate error rates for other companies or models. Model behavior also changes between versions; results are tied to the model names and dates given.
 
 \textbf{What links prove.} A link that loads shows that a page exists, not that its claims are true or that the system's summary of it is faithful. A list article shows that a rival exists in a category, not that it competes for the same buyers.
 
-\textbf{Risks of the design.} A filter that hides items can hide the one that mattered, and readers cannot see what they were not shown. A confident So-what text may make readers trust it more than the evidence supports. A gauge that reads differently on two runs teaches readers to ignore it. Text inside fetched pages is data, never instructions to the system. If a founder shares private plans, they need to control who sees them, how long they are kept, and how to delete them.
+\textbf{Risks of the design.} A filter that hides items can hide the one that mattered, and readers cannot see what they were not shown. A confident So-what text may make readers trust it more than the evidence supports. A gauge that reads differently on two runs teaches readers to ignore it. A page we fetch could contain text that tries to give the system orders; the system treats it as text to read, never as an order. If a founder shares private plans, they need to control who sees them, how long they are kept, and how to delete them.
 
 \textbf{Human participants.} No human participants were involved. The only human judgments reported are the author's own labels on the example run.
 
@@ -323,7 +357,7 @@ The pilots leave the main question open: do founders make better calls with Nubb
 
 Nubble turns one website address into a corrected picture of a company and its rivals, then reads the market for that company alone, at three depths, with a pressure label. Two simple facts set its limits. A summary is safe only when every story it could stand for calls for the same move. And an interpretation adds nothing for a reader who already has everything and unlimited time. So whatever value Nubble has lies in saved attention and in evidence found.
 
-The pilots show what that takes in practice: a link back to every source, a rival list the reader corrects, and a label that reads the same on every run. The earlier prototype lacked the first. The on-device test showed why the second needs the reader, not only a link: the model listed the company's own partners as rivals. JUDGE\_CONCLUSION Whether founders decide better with Nubble is the next study, not a result of this one.
+The pilots show what that takes in practice: a link back to every source, a rival list the reader corrects, and a label that reads the same on every run. The earlier prototype lacked the first. The on-device test showed why the second needs the reader, not only a link: the model listed the company's own partners as rivals. And the repeat test shows the third is not met by a single run: half the items changed label on the same text, so the label must come from several runs, with its spread shown. Whether founders decide better with Nubble is the next study, not a result of this one.
 
 \appendix
 \section{Reproducibility}
@@ -337,13 +371,23 @@ The public research toolkit in the repository folder \texttt{GPT Nubble} holds:
 \item \texttt{paper/analysis/firecrawl\_recheck.json}: the stored Firecrawl recheck;
 \item \texttt{paper/analysis/example\_run\_links.json}: the audit results;
 \item \texttt{scripts/analyze\_judge\_repeats.py}: the judge repeat analysis;
-\item \texttt{paper/analysis/judge\_repeats.json}: its results, with the raw model replies;
+\item \texttt{paper/analysis/judge\_runs\_2026-11-30/}: the score, label and token count of every run, and \texttt{judge\_repeats.json}, the results;
 \item the figure scripts and the reading ledgers in \texttt{research/}.
 \end{itemize}
 
 Software is AGPL-3.0-only; original text and figures are CC BY 4.0.
 
-APPENDIX\_PROMPT
+\section{The judge prompt}
+
+Each run sent two messages, with the answer forced to be JSON.
+
+System message: "You are Nubble's rival judge for one company. You apply the same rules every time. Use only the texts given."
+
+User message, with the three inserted texts shown in angle brackets:
+
+"ABOUT POKPOK.AI (its own homepage): <first 1,500 words of the homepage>. RIVAL MOVES: <for each item: its id, date and title, then up to 900 words of its text>. Score each move for PRESSURE on pokpok.ai, 0-100, with this rule and no other: 80-100 CODE RED: the rival now claims pokpok.ai's main claim (how people and AI read a brand / brand perception) or ships a product that does what pokpok.ai sells. 20-79 WEAKENED: one specific claim on pokpok.ai's homepage is now less true. Name the claim. 1-19 WORTH KNOWING: relevant to pokpok.ai's market, nothing to change. 0: not relevant. Answer as JSON: \{"moves": [\{"id": "", "score": 0, "label": "Code red|Weakened|Worth knowing|Not relevant", "reason": "one sentence, naming the pokpok.ai claim it touches"\}]\}"
+
+The script that sent it (\texttt{judge2.py}) and the per-run scores, labels and token counts are in the toolkit.
 
 
 \begingroup

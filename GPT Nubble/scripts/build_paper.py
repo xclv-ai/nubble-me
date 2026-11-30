@@ -213,7 +213,7 @@ def prepare_sources():
 \begin{abstract}
 ''' + inline(abstract) + r'''
 \end{abstract}
-\noindent\textbf{Keywords:} personalized news; competitor monitoring; decision-focused summarization; source traceability; LLM-as-a-judge reliability; human--AI decision support.
+\noindent\textbf{Keywords:} personalized news; competitor monitoring; decision-focused summarization; source traceability; reliability of language-model judges; human--AI decision support.
 
 ''' + render_body(body) + r'''
 

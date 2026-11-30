@@ -1,0 +1,13 @@
+{
+ "status": 200,
+ "seconds": 109.5,
+ "usage": {
+  "prompt_tokens": 15458,
+  "completion_tokens": 8505,
+  "completion_tokens_details": {
+   "reasoning_tokens": 7643
+  }
+ },
+ "content": "{\"moves\": [{\"id\": \"r01\", \"score\": 15, \"label\": \"Worth knowing\"}, {\"id\": \"r12\", \"score\": 15, \"label\": \"Worth knowing\"}, {\"id\": \"r03\", \"score\": 80, \"label\": \"Code red\"}, {\"id\": \"r02\", \"score\": 10, \"label\": \"Worth knowing\"}, {\"id\": \"r04\", \"score\": 10, \"label\": \"Worth knowing\"}, {\"id\": \"r05\", \"score\": 8, \"label\": \"Worth knowing\"}, {\"id\": \"r06\", \"score\": 35, \"label\": \"Weakened\"}, {\"id\": \"r07\", \"score\": 8, \"label\": \"Worth knowing\"}, {\"id\": \"r08\", \"score\": 45, \"label\": \"Weakened\"}, {\"id\": \"r09\", \"score\": 10, \"label\": \"Worth knowing\"}, {\"id\": \"r10\", \"score\": 58, \"label\": \"Weakened\"}, {\"id\": \"r11\", \"score\": 5, \"label\": \"Worth knowing\"}]}",
+ "note": "Transcribed from the raw reply on the author's Mac (id, score, label, usage); the one-sentence reasons are kept in the raw files."
+}
