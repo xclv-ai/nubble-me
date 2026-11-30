@@ -6,7 +6,7 @@
  *    and writes its So what, using only the result text.
  * 4. New moves go into nubble_moves with their day and link; last_run is stamped.
  * Protected by CRON_SECRET (Vercel sends it as a Bearer token). */
-import { ask, rpc, search, type Hit } from "./_lib";
+import { ask, rpc, search, type Hit } from "./_lib.js";
 
 type Rival = { name: string };
 type Watch = { site: string; main_claim: string | null; rivals: Rival[] };
