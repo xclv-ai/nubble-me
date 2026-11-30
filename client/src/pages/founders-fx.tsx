@@ -787,7 +787,7 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
   );
 }
 
-export function WarSplit({ flat = false, noSensors = false, noOutline = false }: { flat?: boolean; noSensors?: boolean; noOutline?: boolean } = {}) {
+export function WarSplit({ flat = false, noSensors = false, noOutline = false, selected, onSelect }: { flat?: boolean; noSensors?: boolean; noOutline?: boolean; selected?: FxRival; onSelect?: (r: FxRival) => void } = {}) {
   const danger = useContext(RadarDangerCtx);
   const moves = useContext(MovesCtx);
   const weeks = moves.weeks;
@@ -797,7 +797,10 @@ export function WarSplit({ flat = false, noSensors = false, noOutline = false }:
   const reduce = useReducedMotion();
   const byRival = moves.byRival;
   const [gl, setGl] = useState<boolean | null>(null);
-  const [sel, setSel] = useState<FxRival>("Peec AI");
+  const [ownSel, setOwnSel] = useState<FxRival>("Peec AI");
+  // the dashboard drives the lock from outside (tap a news card, the radar locks on that rival)
+  const sel = selected ?? ownSel;
+  const setSel = (r: FxRival) => (onSelect ? onSelect(r) : setOwnSel(r));
   // everything the old control panel had stays here (owner, 2 Nov): sensors, clock, CODE RED, READ / FOR YOU / ACT
   const [sensor, setSensor] = useState<Sensor>("normal");
   const [clock, setClock] = useState("");
