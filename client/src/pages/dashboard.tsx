@@ -22,6 +22,7 @@ import { Luce3DLayerV17 } from "./founders-luce-3d-v17";
 import { IntelFolder, Sendables } from "./founders-v5-parts";
 import { InvestorAnswers, LINE, MUTE, RED } from "./founders-v3";
 import Cockpit from "./cockpit";
+import { LiveBrief, LiveInvestor } from "./cockpit-live";
 
 const PressureGauge = lazy(() => import("./founders-gauge").then((m) => ({ default: () => <m.PressureV2Ctx.Provider value><m.PressureGauge /></m.PressureV2Ctx.Provider> })));
 
@@ -594,13 +595,17 @@ export default function Dashboard({ site, cockpit = false }: { site: string; coc
                         </Section>
 
                         <Section title="The brief" sub="Top secret, for you only: the moves that changed your position.">
+                          {cockpit ? (
+                            <LiveBrief site={site} moves={upto} />
+                          ) : (
                           <div data-l="bezel" className="p-4 md:p-6">
                             <IntelFolder />
                           </div>
+                          )}
                         </Section>
 
                         <Section title="When an investor asks" sub="Protection, moat, where the market is going: answered from your dated record.">
-                          <InvestorAnswers />
+                          {cockpit ? <LiveInvestor site={site} claim={data.main_claim} moves={upto} weekCount={thisWeek.length} /> : <InvestorAnswers />}
                         </Section>
 
                         <Section id="send" title="Send it" sub="Lines you added from the news, dated and sourced, ready to paste. Below, the full pieces.">
