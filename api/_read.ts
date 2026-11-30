@@ -1,0 +1,90 @@
+/* Shared reading steps for /api/daily and /api/refresh. */
+import { ask, fc, rpc, search, type Hit } from "./_lib.js";
+
+type Rival = { name: string };
+export type Watch = { site: string; main_claim: string | null; rivals: Rival[]; last_run?: string | null };
+
+/** This week's news in the category every watched site sits in (one category today: AI search visibility and brand perception). */
+const MARKET_QUERY = "AI search visibility OR \"generative engine optimization\" OR \"brand perception\" AI";
+
+const DAY = (d: Date) => d.toISOString().slice(0, 10);
+
+/** "3 days ago", "Nov 19, 2026", "2026-11-19" → YYYY-MM-DD, or today when unknown. */
+function dayOf(raw: string | undefined, now: Date) {
+  if (!raw) return DAY(now);
+  const ago = raw.match(/(\d+)\s+(hour|day|week)s?\s+ago/i);
+  if (ago) {
+    const n = Number(ago[1]);
+    const ms = ago[2].toLowerCase() === "hour" ? 0 : ago[2].toLowerCase() === "day" ? n * 864e5 : n * 7 * 864e5;
+    return DAY(new Date(now.getTime() - ms));
+  }
+  const t = Date.parse(raw);
+  return Number.isNaN(t) ? DAY(now) : DAY(new Date(t));
+}
+
+export async function readSite(w: Watch, now: Date, key: string) {
+  const known = new Set<string>((await rpc("nubble_job", { p_secret: key, p_action: "known", p_site: w.site })) ?? []);
+  const found: (Hit & { rival: string })[] = [];
+  const all = await Promise.all(w.rivals.map((r) => search(`"${r.name}"`, 6, "qdr:w", true).catch(() => [] as Hit[])));
+  // the market itself, not only the rivals (owner, 30 Nov: "where are news?")
+  const market = await search(MARKET_QUERY, 8, "qdr:w", true).catch(() => [] as Hit[]);
+  for (const h of market) if (!known.has(h.url) && !found.some((f) => f.url === h.url)) found.push({ ...h, rival: "Market" });
+  for (const [i, r] of w.rivals.entries()) {
+    const first = r.name.toLowerCase().split(" ")[0].replace(/\.ai$/, "");
+    for (const h of all[i]) {
+      if (known.has(h.url) || found.some((f) => f.url === h.url)) continue;
+      if (!`${h.title} ${h.description}`.toLowerCase().includes(first)) continue;
+      found.push({ ...h, rival: r.name });
+    }
+  }
+  if (!found.length) return 0;
+  const pool = found.map((h, i) => `[${i}] rival: ${h.rival}\n${h.url}\n${h.title}\n${h.description}`).join("\n\n");
+  const out = await ask(
+    "You are Nubble. For one startup you read its rivals' news and say what each item means for that startup. Plain words, short sentences. Use only the result text. Skip 'best tools' lists, comparison pages and reviews. A rival item must be about the rival itself; a 'Market' item must be real news about AI search, AI visibility or how AI describes brands. Never invent.",
+    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nResults:\n${pool}\n\nReturn {"items": [{"result": number, "title": string (for a rival item the rival name first; for a Market item the company or source first; under 80 characters), "label": "code-red" | "weakened" | "worth-knowing" | "none", "summary": string (executive summary: two or three plain sentences on what the rival did, from the result text only), "soWhat": string (one or two sentences: what it changes for ${w.site}; say "No change needed." when nothing)}]}. Include every real rival move, skip the rest. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
+  );
+  const rows = (Array.isArray(out.items) ? out.items : [])
+    .map((x: any) => ({ x, h: found[Number(x.result)] }))
+    .filter(({ x, h }: any) => h && x.title)
+    .map(({ x, h }: any) => ({
+      site: w.site,
+      rival: h.rival,
+      day: dayOf(h.date, now),
+      title: String(x.title).slice(0, 160),
+      url: h.url,
+      label: ["code-red", "weakened", "worth-knowing"].includes(x.label) ? x.label : null,
+      summary: x.summary ? String(x.summary).slice(0, 800) : null,
+      so_what: x.soWhat ? String(x.soWhat).slice(0, 600) : null,
+      source: "daily",
+    }));
+  return rows.length ? Number(await rpc("nubble_job", { p_secret: key, p_action: "save", p_rows: rows })) : 0;
+}
+
+
+/** Fill the Executive summary and So what of saved moves that lack them (up to 8 per call), from each page's own text. */
+export async function annotate(w: Watch, key: string) {
+  const todo: { rival: string; title: string; url: string; label: string | null }[] = (await rpc("nubble_job", { p_secret: key, p_action: "missing", p_site: w.site })) ?? [];
+  if (!todo.length) return 0;
+  const pages = await Promise.all(
+    todo.map((m) =>
+      fc("scrape", { url: m.url, formats: ["markdown"], onlyMainContent: true, timeout: 20000 })
+        .then((j: any) => String(j?.data?.markdown ?? "").replace(/\s+/g, " ").slice(0, 2500))
+        .catch(() => ""),
+    ),
+  );
+  const pool = todo.map((m, i) => `[${i}] rival: ${m.rival}\ntitle: ${m.title}\n${m.url}\n${pages[i] || "(page could not be read; use the title only)"}`).join("\n\n");
+  const out = await ask(
+    "You are Nubble. For one startup you explain each rival move in plain words, short sentences. Use only the given text. Never invent numbers or facts.",
+    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nMoves:\n${pool}\n\nReturn {"items": [{"move": number, "summary": string (executive summary: two or three plain sentences on what the rival did), "label": "code-red" | "weakened" | "worth-knowing" | "none", "soWhat": string (one or two sentences: what it changes for ${w.site}; say "No change needed." when nothing)}]} with one item per move. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
+  );
+  const rows = (Array.isArray(out.items) ? out.items : [])
+    .map((x: any) => ({ x, m: todo[Number(x.move)] }))
+    .filter(({ m }: any) => m)
+    .map(({ x, m }: any) => ({
+      url: m.url,
+      summary: x.summary ? String(x.summary).slice(0, 800) : null,
+      so_what: x.soWhat ? String(x.soWhat).slice(0, 600) : "No change needed.",
+      label: ["code-red", "weakened", "worth-knowing"].includes(x.label) ? x.label : null,
+    }));
+  return rows.length ? Number(await rpc("nubble_job", { p_secret: key, p_action: "annotate", p_site: w.site, p_rows: rows })) : 0;
+}
