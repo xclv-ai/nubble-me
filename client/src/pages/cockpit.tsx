@@ -5,6 +5,7 @@ import { FX_RIVALS } from "./founders-fx-data";
 import { LeverToggle, RotaryKey, SosCapsule, glassKey, useRivals } from "./founders-luce-ctl";
 import { Luce3DLayerV17 } from "./founders-luce-3d-v17";
 import WarScene, { toneOf, type SceneRival } from "./war-scene";
+import { youify } from "./youify";
 
 /*
  * The cockpit (owner, 30 Nov 2026 evening: "UI as cockpit like Ferrari Luce elements or fighter";
@@ -247,9 +248,11 @@ export default function Cockpit({
                         onClick={() => lockRival(r.name)}
                         className="pointer-events-auto -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] leading-tight"
                         style={{
-                          color: r.off ? "#56606A" : r.name === lock ? "#050607" : toneOf(r.risk),
-                          background: r.name === lock && !r.off ? toneOf(r.risk) : "rgba(2,4,6,.72)",
-                          border: `1px solid ${r.off ? "#2A3036" : toneOf(r.risk)}`,
+                          color: r.off ? "#56606A" : r.name === lock ? "#FFFFFF" : toneOf(r.risk),
+                          background: "rgba(3,5,7,.94)",
+                          border: `${r.name === lock ? 2 : 1}px solid ${r.off ? "#2A3036" : toneOf(r.risk)}`,
+                          boxShadow: r.name === lock && !r.off ? `0 0 14px ${toneOf(r.risk)}aa, 0 4px 10px rgba(0,0,0,.9)` : "0 4px 10px rgba(0,0,0,.8)",
+                          fontWeight: r.name === lock ? 700 : 500,
                         }}
                       >
                         {r.name.split(/[ .]/)[0].toUpperCase()} · {r.off ? "OFF" : r.risk}
@@ -329,7 +332,7 @@ export default function Cockpit({
                           <div className="mb-4 font-mono text-[12px] uppercase tracking-[0.18em]" style={{ color: GOLD }}>
                             So what for {site}
                           </div>
-                          <p className="text-[34px] font-semibold leading-[1.22] tracking-[-0.025em] text-white">{m.so_what ?? "Nubble is writing this one. Press Read now."}</p>
+                          <p className="text-[34px] font-semibold leading-[1.22] tracking-[-0.025em] text-white">{m.so_what ? youify(m.so_what, site) : "Nubble is writing this one. Press Read now."}</p>
                           <p className="mt-6 text-[16px] leading-[1.5]" style={{ color: MUTE }}>
                             {m.title}
                           </p>

@@ -43,7 +43,7 @@ void main(){
   col += vec3(0.1, 0.55, 0.6) * line(sp, 0.012) * 0.35 * smoothstep(0.6, 1.2, r);
   // danger rings: code red (80), weakened (20), worth knowing (5)
   col += vec3(1.0, 0.12, 0.16) * line(r - uR80, 0.025) * 1.6;
-  col += vec3(1.0, 0.12, 0.16) * 0.10 * (1.0 - smoothstep(0.0, uR80, r));
+  col += vec3(1.0, 0.12, 0.16) * 0.06 * (1.0 - smoothstep(0.0, uR80, r));
   col += vec3(1.0, 0.62, 0.1) * line(r - uR20, 0.018) * 0.9;
   col += vec3(0.4, 0.9, 1.0) * line(r - uR5, 0.014) * 0.6;
   // outer scale ticks
@@ -324,7 +324,7 @@ export default function WarScene({
         (u.halo.material as THREE.SpriteMaterial).color.copy(u.tone);
         u.linkMat.uniforms.uColor.value.copy(u.tone);
       });
-      redGlow.intensity = rs.some((r) => r.risk >= 80 && !r.off) ? 22 : 0;
+      redGlow.intensity = rs.some((r) => r.risk >= 80 && !r.off) ? 9 : 0;
     };
     api.current = { set };
 
@@ -404,7 +404,7 @@ export default function WarScene({
         u.beam.position.y = u.hover / 2;
         (u.beam.material as THREE.MeshBasicMaterial).opacity = u.off ? 0.03 : 0.2;
         u.halo.position.y = u.crystal.position.y;
-        u.halo.scale.setScalar(s * (u.off ? 1.2 : u.risk >= 80 ? 4.6 : 3));
+        u.halo.scale.setScalar(s * (u.off ? 1.2 : u.risk >= 80 ? 3.2 : 2.6));
         const rr = isLock ? 1.3 + 0.15 * Math.sin(t * 5) : 1;
         u.ring.scale.setScalar(s * 2 * rr);
         (u.ring.material as THREE.MeshBasicMaterial).opacity = u.off ? 0.15 : isLock ? 1 : 0.6;
@@ -423,7 +423,7 @@ export default function WarScene({
           u.linkMat.uniforms.uOp.value = isLock ? 1 : 0.55;
         }
         // project the label
-        v.set(u.cur.x, u.crystal.position.y + s * 1.25, u.cur.z).project(camera);
+        v.set(u.cur.x, u.crystal.position.y + s * 1.6 + 0.15, u.cur.z).project(camera);
         const x = (v.x * 0.5 + 0.5) * W;
         const y = (-v.y * 0.5 + 0.5) * H;
         const lab = labels.current[u.name];
