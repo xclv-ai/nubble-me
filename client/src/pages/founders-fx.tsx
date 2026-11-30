@@ -773,7 +773,7 @@ function RadarTop({ byRival, selected, onSelect, off, sensor }: { byRival: Recor
   );
 }
 
-export function WarSplit({ flat = false, noSensors = false }: { flat?: boolean; noSensors?: boolean } = {}) {
+export function WarSplit({ flat = false, noSensors = false, noOutline = false }: { flat?: boolean; noSensors?: boolean; noOutline?: boolean } = {}) {
   const moves = useContext(MovesCtx);
   const phys = useContext(LucePhysCtx);
   const rivals = useRivals();
@@ -874,8 +874,8 @@ export function WarSplit({ flat = false, noSensors = false }: { flat?: boolean; 
         const n = byRival[r].length;
         const glow = hot(r) && !rivals.off.has(r);
         return (
-          <div key={r} className="relative rounded-[18px] px-1" style={glow ? { boxShadow: `0 0 0 1.5px ${RED}, 0 0 18px ${RED}88` } : undefined}>
-            {glow && !reduce && (
+          <div key={r} className="relative rounded-[18px] px-1" style={glow && !noOutline ? { boxShadow: `0 0 0 1.5px ${RED}, 0 0 18px ${RED}88` } : undefined}>
+            {glow && !noOutline && !reduce && (
               <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[18px]" style={{ boxShadow: `0 0 26px ${RED}` }} animate={{ opacity: [0.2, 0.75, 0.2] }} transition={{ duration: 1.8, repeat: Infinity }} />
             )}
             <LeverToggle on={!rivals.off.has(r)} onChange={() => rivals.toggle(r)} label={r.split(" ")[0].replace(".AI", "")} sub={`${n} move${n === 1 ? "" : "s"}`} color={glow ? RED : r === "Profound" ? AMBER : "#FFFFFF"} />
