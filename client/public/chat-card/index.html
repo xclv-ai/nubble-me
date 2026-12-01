@@ -75,52 +75,52 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .hint{font:500 12px/1 var(--mono);color:#55555c;margin-top:16px;letter-spacing:.04em}
 
 /* fire back: the loudest thing, right under the news */
-.fire{margin-top:22px;border-top:2px dashed var(--red);padding:22px 28px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;background:radial-gradient(120% 160% at 0% 0%,rgba(255,59,92,.22),transparent 62%)}
-/* FIRE BACK: aggressive red, double stroke; armed = solid red that throbs */
-.fb{background:#000;color:var(--red);font:900 22px/1 var(--sans);letter-spacing:.07em;padding:14px 16px;white-space:nowrap;border:3px solid var(--red);outline:2px solid var(--red);outline-offset:4px;cursor:pointer;transition:background .15s,color .15s,transform .1s}
-.fb[disabled]{cursor:not-allowed}
-.fb:not([disabled]){background:var(--red);color:#000;animation:arm 1s ease-out infinite}
-@keyframes arm{0%{box-shadow:0 0 0 0 rgba(255,59,92,.7)}100%{box-shadow:0 0 0 18px rgba(255,59,92,0)}}
-.fb:active{transform:scale(.95)}
-/* the launch button, seen straight on like the other controls: a square plate of yellow and black hazard stripes,
-   a steel ring, a thick red cap (its side shows as a crescent below the face), a clear cover hinged at the top.
-   Mechanics of a real one: turning both keys lifts the cover; pressing sinks the cap, then it springs back. */
-.nuke{width:132px;height:132px;border:0;padding:0;background:none;cursor:pointer;flex:none}
-.nuke svg{display:block;width:132px;height:132px;overflow:visible}
-.nuke .lid{transform-origin:60px 8px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-.nuke .top{transform-origin:60px 60px;transition:transform .09s ease-out}
-.nuke .side{transition:opacity .09s}
-.nuke .face{fill:#3a0710;transition:fill .2s}
-.nuke .word{fill:#ff3b5c;transition:fill .2s}
-.nuke[disabled]{cursor:not-allowed}
-.nuke:not([disabled]) .lid{transform:scaleY(-.12)}
-.nuke:not([disabled]) .face{fill:var(--red)}
-.nuke:not([disabled]) .word{fill:#fff}
-.nuke:not([disabled]) .halo{animation:halo 1s ease-out infinite}
-@keyframes halo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
-.nuke .halo{transform-origin:60px 60px}
-.nuke:not([disabled]):active .top{transform:translateY(4px) scale(.94)}
-.nuke:not([disabled]):active .side{opacity:0}
-.nuke-lab{font:800 11px/1 var(--mono);letter-spacing:.1em;color:var(--red);text-align:center;margin-top:8px}
-.dial{display:flex;align-items:center;gap:6px;flex:none}
-.dial .opts{display:flex;flex-direction:column;gap:6px}
-.dial .p{font-size:11px;padding:6px 8px;border-color:#55555c;color:#9a9aa2;background:#000;text-align:left}
-.dial .p[aria-pressed=true]{background:#000;color:var(--yellow);border-color:var(--yellow);box-shadow:0 0 10px rgba(255,210,31,.35)}
-.knob{width:112px;height:112px;cursor:pointer;flex:none}
-.knob .rot{transform-origin:60px 60px;transform:rotate(-30deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.p{font:700 11px/1 var(--mono);letter-spacing:.02em;padding:6px 7px;white-space:nowrap;border:1.5px solid #fff;color:#fff;background:none;cursor:pointer;text-align:left}
-.p[aria-pressed=true]{background:#fff;color:#000}
-.keys{text-align:center}
-.keys .lab{color:var(--yellow);margin-bottom:8px}
-.keys .row{display:flex;align-items:center;gap:6px}
-.k{width:44px;height:44px;border-radius:50%;background:none;border:3px solid;cursor:pointer;display:grid;place-items:center;transition:transform .25s}
-.k i{display:block;width:3px;height:18px;border-radius:2px;background:currentColor;transition:transform .25s}
-.k1{color:var(--green)}.k2{color:var(--yellow)}
-.k[aria-pressed=true]{background:currentColor}
-.k[aria-pressed=true] i{background:#000;transform:rotate(90deg)}
-.fuse{width:22px;height:2px;background:#3a3a40;position:relative;overflow:hidden}
-.fuse.lit::after{content:"";position:absolute;inset:0;background:var(--yellow);animation:burn .5s linear forwards}
-@keyframes burn{from{transform:translateX(-100%)}to{transform:none}}
+.fire{margin-top:22px;border-top:2px dashed var(--red);padding:20px 28px 22px;background:radial-gradient(120% 120% at 50% 100%,rgba(255,59,92,.14),transparent 60%)}
+.fire-lab{color:#fff;font:600 13px/1 var(--mono);letter-spacing:.3em;text-shadow:0 0 8px rgba(255,255,255,.5)}
+.silos{display:flex;justify-content:space-between;gap:10px;margin:14px 8px 18px}
+.silo{background:none;border:0;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+.silo svg{width:58px;height:96px;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}
+.silo .rk{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.silo .rk path{fill:#06100c;stroke:#fff;stroke-width:2}
+.silo .flame{opacity:0;stroke:var(--yellow);stroke-width:2;stroke-linecap:round;transition:opacity .2s}
+.silo .tube{stroke:#fff;stroke-width:2}
+.silo .num{font:600 13px/1 var(--mono);border:1.5px solid #fff;width:24px;height:24px;display:grid;place-items:center}
+.silo .nm{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-align:center;color:#cfcfd4;min-height:28px}
+.silo[aria-checked=true] svg{filter:drop-shadow(0 0 6px rgba(255,59,92,.7))}
+.silo[aria-checked=true] .rk{transform:translateY(-22px)}
+.silo[aria-checked=true] .rk path{fill:var(--red);stroke:var(--red)}
+.silo[aria-checked=true] .flame{opacity:1}
+.silo[aria-checked=true] .num{background:var(--red);border-color:var(--red)}
+.silo[aria-checked=true] .nm{color:var(--red)}
+.silo.gone .rk{transform:translateY(-140px);opacity:0;transition:transform .7s ease-in,opacity .7s ease-in}
+.launchrow{display:flex;align-items:center;justify-content:center;gap:0}
+.key,.fireb{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.key svg{width:118px;height:118px;overflow:visible}
+.key1{color:#3fd0b4}.key2{color:var(--yellow)}
+.key svg *{stroke:currentColor;stroke-width:2.6}
+.key svg{filter:drop-shadow(0 0 4px currentColor)}
+.key .kb{transform-origin:60px 60px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.key[aria-pressed=true] .kb{transform:rotate(90deg)}
+.key[aria-pressed=true] .ring{fill:currentColor;fill-opacity:.12}
+.kl{font:600 14px/1 var(--mono);letter-spacing:.3em;color:inherit;text-shadow:0 0 6px currentColor}
+.ks{font:500 12px/1 var(--mono);letter-spacing:.2em;color:inherit;opacity:.85}
+.kl.red,.ks.red{color:var(--red)}
+.wire{width:34px;height:0;border-top:2.6px dashed;margin-bottom:46px;opacity:.9}
+.w1{color:#3fd0b4;border-color:#3fd0b4}.w2{border-color:var(--yellow)}
+.wire.on{border-top-style:solid;box-shadow:0 0 6px currentColor}
+.fireb{margin:0 6px}
+.fireb svg{width:150px;height:150px;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,59,92,.8))}
+.fireb svg *{stroke:var(--red);stroke-width:3}
+.fireb .halo{stroke-width:2}
+.fireb .bolt{fill:none;stroke-linejoin:round}
+.fireb[disabled]{cursor:not-allowed}
+.fireb[disabled] svg{opacity:.55;filter:none}
+.fireb:not([disabled]) .bolt{fill:var(--red)}
+.fireb:not([disabled]) .halo{animation:spin 6s linear infinite;transform-origin:70px 70px}
+.fireb:not([disabled]) .outer{animation:thr 1s ease-in-out infinite alternate}
+@keyframes thr{to{stroke-width:6}}
+.fireb:not([disabled]):active svg{transform:scale(.94)}
+.fireb:focus-visible,.key:focus-visible,.silo:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .sent{display:none;padding:0 28px 20px;font:500 15px/1.45 var(--sans);color:var(--green)}
 .sent.on{display:block}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px 16px;border-top:1px solid var(--line);font:500 14px/1.3 var(--sans);color:#9a9aa2}
@@ -163,44 +163,17 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
     </div>
 
     <div class="fire">
-            <div><button class="nuke" id="nuke" disabled aria-label="Fire back"><svg viewBox="0 0 120 120" fill="none">
-        <defs><pattern id="haz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="14" fill="#000"/><rect width="7" height="14" fill="#ffd21f"/></pattern>
-          <clipPath id="plate"><rect x="4" y="4" width="112" height="112"/></clipPath></defs>
-        <rect x="4" y="4" width="112" height="112" fill="url(#haz)"/>
-        <rect x="4" y="4" width="112" height="112" stroke="#ffd21f" stroke-width="2"/>
-        <circle cx="60" cy="62" r="44" fill="#000"/>
-        <circle cx="60" cy="62" r="44" stroke="#8a8a93" stroke-width="1.6"/>
-        <circle cx="60" cy="62" r="38" stroke="#8a8a93" stroke-width="1.2"/>
-        <circle class="halo" cx="60" cy="60" r="34" stroke="#ff3b5c" stroke-width="2" opacity="0"/>
-        <path class="side" d="M27 58 a33 33 0 0 0 66 0 v6 a33 33 0 0 1 -66 0 z" fill="#7a0010" stroke="#ff3b5c" stroke-width="1.6"/>
-        <g class="top"><circle class="face" cx="60" cy="58" r="33" stroke="#ff3b5c" stroke-width="2.4"/>
-          <circle cx="60" cy="58" r="27" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>
-          <text class="word" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="14" letter-spacing=".8"><tspan x="60" y="55">FIRE</tspan><tspan x="60" y="71">BACK</tspan></text></g>
-        <g class="lid">
-          <rect x="12" y="8" width="96" height="102" rx="10" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
-          <path d="M22 20 L44 14" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
-          <rect x="50" y="104" width="20" height="8" rx="3" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".8"/>
-        </g>
-        <rect x="40" y="4" width="40" height="6" fill="#8a8a93"/>
-      </svg></button><div class="nuke-lab" id="nukelab">COVER SHUT</div></div>
-      <div class="dial" role="radiogroup" aria-label="What to fire">
-        <svg class="knob" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <circle cx="60" cy="60" r="54" stroke="#55555c" stroke-width="1.4"/>
-          <g stroke="#ffd21f" stroke-width="2.6" stroke-linecap="round">
-            <path d="M60 60m46.8 -27 l7 -4"/><path d="M60 60m53.2 -9.4 l7.9 -1.4"/><path d="M60 60m53.2 9.4 l7.9 1.4"/><path d="M60 60m46.8 27 l7 4"/></g>
-          <g class="rot"><circle cx="60" cy="60" r="40" fill="#0b0b0d" stroke="#fff" stroke-width="2"/>
-            <g stroke="#fff" stroke-opacity=".3" stroke-width="1.2"><path d="M60 22v6M60 92v6M22 60h6M92 60h6M33 33l4 4M87 87l-4-4M87 33l-4 4M33 87l4-4"/></g>
-            <rect x="60" y="55.5" width="36" height="9" rx="4.5" fill="#ffd21f"/><circle cx="60" cy="60" r="7" stroke="#ffd21f" stroke-width="2"/></g>
-        </svg>
-        <div class="opts">
-          <button class="p" role="radio" data-s="LinkedIn post" data-a="-30" aria-pressed="true">LINKEDIN POST</button>
-          <button class="p" role="radio" data-s="deck slide" data-a="-10" aria-pressed="false">DECK SLIDE</button>
-          <button class="p" role="radio" data-s="investor update" data-a="10" aria-pressed="false">INVESTOR UPDATE</button>
-          <button class="p" role="radio" data-s="newsletter piece" data-a="30" aria-pressed="false">NEWSLETTER</button>
-        </div>
-      </div>
-      <div class="keys"><div class="lab" id="keylab">KEYS 0 / 2</div>
-        <div class="row"><button class="k k1" aria-pressed="false" aria-label="Key one"><i></i></button><span class="fuse" id="fuse"></span><button class="k k2" aria-pressed="false" aria-label="Key two"><i></i></button></div>
+      <div class="lab fire-lab">PAYLOAD</div>
+      <div class="silos" role="radiogroup" aria-label="What to fire"></div>
+      <div class="launchrow">
+        <button class="key key1" aria-pressed="false" aria-label="Key one"><svg viewBox="0 0 120 120" fill="none"><circle class="ring" cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="27" stroke-dasharray="2 5" opacity=".7"/><g class="kb"><rect x="38" y="53" width="44" height="14" rx="3" transform="rotate(-45 60 60)"/><path d="M76 44 L92 28 M82 38 l6 6 M86 34 l5 5"/><circle cx="98" cy="22" r="10"/><circle cx="98" cy="22" r="4"/></g></svg>
+          <span class="kl">KEY ONE</span><span class="ks">TURN IT</span></button>
+        <span class="wire w1"></span>
+        <button class="fireb" id="nuke" disabled aria-label="Fire back"><svg viewBox="0 0 140 140" fill="none"><circle class="halo" cx="70" cy="70" r="66" stroke-dasharray="3 6"/><circle class="outer" cx="70" cy="70" r="54"/><circle class="inner" cx="70" cy="70" r="42"/><path class="bolt" d="M78 34 L54 74 h16 l-8 32 l26 -44 h-16 z"/></svg>
+          <span class="kl red">FIRE BACK</span><span class="ks red" id="firestate">TURN BOTH KEYS</span></button>
+        <span class="wire w2"></span>
+        <button class="key key2" aria-pressed="false" aria-label="Key two"><svg viewBox="0 0 120 120" fill="none"><circle class="ring" cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="27" stroke-dasharray="2 5" opacity=".7"/><g class="kb"><rect x="38" y="53" width="44" height="14" rx="3" transform="rotate(-45 60 60)"/><path d="M76 44 L92 28 M82 38 l6 6 M86 34 l5 5"/><circle cx="98" cy="22" r="10"/><circle cx="98" cy="22" r="4"/></g></svg>
+          <span class="kl">KEY TWO</span><span class="ks">TURN IT</span></button>
       </div>
     </div>
     <div class="sent" id="sent"></div>
@@ -368,26 +341,31 @@ document.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest("
 })();
 
 /* ---------- fire back: pick what to fire, turn both keys, press ---------- */
+const PAYLOAD=[["investor update","INVESTOR UPDATE"],["LinkedIn post","LINKEDIN POST"],["deck slide","DECK SLIDE"],["newsletter piece","NEWSLETTER"]];
 let pick="LinkedIn post";
-const picks=[...document.querySelectorAll(".dial .p")], order=["-30","-10","10","30"];
-function choose(p){ pick=p.dataset.s; picks.forEach(q=>q.setAttribute("aria-pressed",q===p));
-  document.querySelector(".knob .rot").style.transform=`rotate(${p.dataset.a}deg)`; }
-picks.forEach(p=>p.addEventListener("click",()=>choose(p)));
-document.querySelector(".knob").addEventListener("click",()=>{ const cur=picks.find(q=>q.getAttribute("aria-pressed")==="true");
-  const nx=order[(order.indexOf(cur.dataset.a)+1)%4]; choose(picks.find(q=>q.dataset.a===nx)); });
-const keys=[...document.querySelectorAll(".k")], nuke=document.getElementById("nuke"), fire=nuke;
-keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true");
-  const n=keys.filter(x=>x.getAttribute("aria-pressed")==="true").length;
-  document.getElementById("keylab").textContent=`KEYS ${n} / 2`;
-  document.getElementById("fuse").classList.toggle("lit",n===2); nuke.disabled=n<2; document.getElementById("nukelab").textContent=n<2?"COVER SHUT":"COVER UP"; }));
+const silos=document.querySelector(".silos");
+PAYLOAD.forEach(([val,name],i)=>{ const b=document.createElement("button"); b.className="silo"; b.setAttribute("role","radio"); b.dataset.s=val;
+  b.setAttribute("aria-checked",val===pick); const [w1,w2]=name.split(" ");
+  b.innerHTML=`<svg viewBox="0 0 58 96" fill="none"><g class="tube"><path d="M4 30v62h50V30"/><path d="M4 46h5M4 60h5M4 74h5"/></g>
+    <g class="rk"><path d="M29 6 L38 22 V62 L46 76 H12 L20 62 V22 Z"/><path d="M20 30 H38" style="fill:none"/>
+    <g class="flame"><path d="M24 82 l-2 9M29 82 v11M34 82 l2 9"/></g></g></svg>
+    <span class="num">${i+1}</span><span class="nm">${w1}<br>${w2||""}</span>`;
+  b.addEventListener("click",()=>{ pick=val; document.querySelectorAll(".silo").forEach(q=>q.setAttribute("aria-checked",q===b)); });
+  silos.appendChild(b); });
+const keys=[...document.querySelectorAll(".key")], nuke=document.getElementById("nuke"), wires=[...document.querySelectorAll(".wire")];
+function syncKeys(){ const on=keys.map(k=>k.getAttribute("aria-pressed")==="true");
+  keys.forEach((k,i)=>k.querySelector(".ks").textContent=on[i]?"TURNED":"TURN IT");
+  wires.forEach((w,i)=>w.classList.toggle("on",on[i]));
+  nuke.disabled=!(on[0]&&on[1]); document.getElementById("firestate").textContent=nuke.disabled?"TURN BOTH KEYS":"ARMED: PRESS"; }
+keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true"); syncKeys(); }));
 async function launch(){ const s=data.story;
   const text=`Write a ${pick} for ${data.site} that fires back at this rival move. Rival: ${s.rival}, ${fmtDay(s.day)}: "${s.title}" (${s.original.url}). What it means for us: ${s.so_what.replace(/\*/g,"")} Keep it in our voice, plain and sharp.`;
+  const silo=document.querySelector('.silo[aria-checked="true"]'); silo.classList.add("gone"); setTimeout(()=>silo.classList.remove("gone"),1600);
   const out=document.getElementById("sent");
   if(inHost){ const r=await rpc("ui/message",{role:"user",content:{type:"text",text}});
     out.textContent=r?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
   else { out.textContent=`Fired. In Claude or ChatGPT this asks the chat to write your ${pick} from this story.`; }
-  out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false"));
-  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); nuke.disabled=true; sendSize(); }
+  out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false")); syncKeys(); sendSize(); }
 nuke.addEventListener("click",launch);
 
 /* ---------- open war room: full screen in the chat, or the dashboard ---------- */
