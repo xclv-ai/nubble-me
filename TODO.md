@@ -21,6 +21,7 @@
 ---
 
 ## Bugs
+- [P1] [web] Daily read saved a wrong link for "Semrush acquired by Adobe" (points to a Dynatrace article on citybiz.co); some moves keep google.com/url redirect links. The connector skips redirect links.
 
 <!-- Format: `- [ ] [P0/P1/P2] Description — where/how to reproduce` -->
 
@@ -35,6 +36,8 @@
 <!-- Format: `- [ ] [web|ios|both] Description — context/why` -->
 
 ### Web
+- [web] Connector step two: sign-in (OAuth) + three free fresh scans per account for any web address or plain description, then 9.99 a month.
+- [web] Connector step three: ChatGPT app (opens on So what, switch in fullscreen).
 - [ ] [web] URL paste → nubbled article (content pipeline for web)
 - [ ] [web] Share sheet / bookmarklet for browser
 - [x] [web] User accounts + saved library → replaced by Supabase Anonymous Auth + email upgrade (Phase 2 of Personalization)
