@@ -6,6 +6,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased] — 2026-12-01
 
+- Free open source Nubble skill for agents (`skills/nubble/`, AGPL): a web address or plain words in, this week's rival and market stories that touch the company out, each in So What, Executive summary and Original (a quote plus the link), switchable in the chat. Runs on the person's own Firecrawl key. Real run on pokpok.ai in `skills/nubble/examples/`.
+
 - [web] Connector card follows ChatGPT's inline rules: inside ChatGPT the card opens on So what only; the depth switch and Fire back live in the full-screen war room. Claude keeps the full card. Preview: nubble.me/chat-card?host=chatgpt. Card resource renamed to ui://nubble/rival-card-v2.html so ChatGPT fetches the new card.
 
 ### Added

@@ -22,6 +22,8 @@ You need a Firecrawl key (free tier at firecrawl.dev).
 
 **ChatGPT:** put the text of `SKILL.md` into a Project's instructions (or a custom GPT), and connect Firecrawl as a connector with your key.
 
+**See a real run:** [examples/pokpok-2026-12-01.md](examples/pokpok-2026-12-01.md).
+
 **Any other agent:** `SKILL.md` is plain instructions. `scripts/firecrawl.sh` does the web reading if your agent has a shell.
 
 ## License
