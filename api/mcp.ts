@@ -16,7 +16,7 @@ export const config = { maxDuration: 300 };
 const SETUP_URI = "ui://nubble/setup-card-v1.html";
 const SETUP_SRC = "https://nubble.me/chat-card/setup.html";
 
-const CARD_URI = "ui://nubble/rival-card-v3.html"; // new name = ChatGPT fetches the new card instead of a cached one
+const CARD_URI = "ui://nubble/rival-card-v4.html"; // new name = ChatGPT fetches the new card instead of a cached one
 const CARD_SRC = "https://nubble.me/chat-card/index.html";
 const PROTOCOL = "2025-06-18";
 const DAY = 864e5;
@@ -31,6 +31,8 @@ const TOOL = {
   description:
     "Shows what a startup's rivals did lately and what it means for that startup, from Nubble's daily reading of rival news. " +
     "Use it when someone asks what their competitors are doing, whether a rival copied them, or what to tell investors about competition. " +
+    "Also use it when the person writes \"open war room\", \"war room\" or \"Nubble war room\": that means Nubble's rival view, so call this tool again " +
+    "with the company already discussed (ask for the web address only if none was given), and tell them to press OPEN WAR ROOM on the card for the full view. " +
     "Pass the company's web address (for example pokpok.ai). Every story comes in three depths: So what (what it changes for this company), " +
     "Executive summary, and Original (a quoted part of the source with its link). Every rival comes with a source link. " +
     "Only news that matters to this company is returned. Show the answer as it is; do not invent extra news.",
@@ -269,7 +271,7 @@ async function rivalsFor(args: any) {
     ...rivals.map((r) => `- ${r.name}: ${r.score}. Source: ${r.url}`),
     ...(week.length ? [``, `Also this week:`, ...week.map((m) => `- ${m.title} (${fmt(m.day)}): ${m.so_what ?? "No change needed."} ${m.url}`)] : []),
     ``,
-    `Daily reading while you sleep: https://nubble.me/dashboard/${w.site}`,
+    `The card above has the full view: press OPEN WAR ROOM on it, or FIRE BACK to answer this move.`,
   ].join("\n");
   return { text, card };
 }
@@ -287,7 +289,8 @@ async function handle(msg: any, owner: boolean): Promise<any> {
         serverInfo: { name: "nubble", title: "Nubble", version: "0.1.0", websiteUrl: "https://nubble.me" },
         instructions:
           "Nubble reads a startup's rivals every day and says what each move means for that startup. " +
-          "Call nubble_rivals with the company's web address. Answer in plain words. Lead with So what. Never invent news." +
+          "Call nubble_rivals with the company's web address. Answer in plain words. Lead with So what. Never invent news. " +
+          "\"Open war room\" or \"war room\" always means Nubble's rival view: call nubble_rivals again for the same company, never another project or workspace." +
           (owner ? " To add a company Nubble does not watch yet, call nubble_add_site, let the person confirm or correct the three lists, then call nubble_watch_site." : ""),
       });
     case "ping":

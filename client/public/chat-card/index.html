@@ -125,8 +125,8 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .sent{display:none;padding:0 28px 20px;font:500 15px/1.45 var(--sans);color:var(--green)}
 .sent.on{display:block}
 /* ChatGPT inline card rules (at most two actions, no tabs, no inner scroll): the inline card shows So what only;
-   the depth switch and the fire row live in the full-screen war room. Same look, nothing restyled. */
-body.compact .sw,body.compact .hint,body.compact .fire,body.compact .sent{display:none}
+   the depth switch lives in the full-screen war room; Fire back stays under the news. Same look, nothing restyled. */
+body.compact .sw,body.compact .hint{display:none} /* owner, 1 Dec: Fire back stays visible under the news in ChatGPT too */
 body.compact .news{padding-bottom:18px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px 16px;border-top:1px solid var(--line);font:500 14px/1.3 var(--sans);color:#9a9aa2}
 .foot b{color:#fff;font-weight:700}
