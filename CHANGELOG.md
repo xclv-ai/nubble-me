@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ---
 
+## [Unreleased] — 2026-12-01
+
+### Added
+- **Nubble connector** at `https://nubble.me/api/mcp` (`api/mcp.ts`): add it to Claude or ChatGPT as a custom connector. Tool `nubble_rivals(site)` returns the rival news for a watched site in three depths (So what, Executive summary, Original = quoted part plus link), every rival with a source link, and draws the approved card (`/chat-card`) inside the chat as an MCP Apps view. Read-only, no sign-in, watched sites only (step one of the agent access plan).
+- **Original quote saved**: `nubble_moves.quote`; the daily read keeps a quote only when its words are really in the page; older stories get one on first show.
+
 ## [iOS 1.2.0 (3) — 2026-10-13] — Dr HAOS's rounds
 
 ### Added
