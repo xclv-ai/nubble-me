@@ -75,41 +75,42 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .hint{font:500 12px/1 var(--mono);color:#55555c;margin-top:16px;letter-spacing:.04em}
 
 /* fire back: the loudest thing, right under the news */
-.fire{margin-top:22px;border-top:2px dashed var(--red);padding:20px 28px 22px;background:radial-gradient(120% 120% at 50% 100%,rgba(255,59,92,.14),transparent 60%)}
+.fire{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;margin-top:18px;border-top:2px dashed var(--red);padding:16px 24px 14px;background:radial-gradient(120% 120% at 50% 100%,rgba(255,59,92,.14),transparent 60%)}
 .fire-lab{color:#fff;font:600 13px/1 var(--mono);letter-spacing:.3em;text-shadow:0 0 8px rgba(255,255,255,.5)}
-.silos{display:flex;justify-content:space-between;gap:10px;margin:14px 8px 18px}
-.silo{background:none;border:0;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
-.silo svg{width:58px;height:96px;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}
+.payload{border-left:1.5px dashed rgba(255,255,255,.25);padding-left:20px}
+.silos{display:flex;justify-content:space-between;gap:6px;margin:16px 0 0}
+.silo{background:none;border:0;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.silo svg{width:30px;height:50px;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}
 .silo .rk{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
 .silo .rk path{fill:#06100c;stroke:#fff;stroke-width:2}
 .silo .flame{opacity:0;stroke:var(--yellow);stroke-width:2;stroke-linecap:round;transition:opacity .2s}
 .silo .tube{stroke:#fff;stroke-width:2}
-.silo .num{font:600 13px/1 var(--mono);border:1.5px solid #fff;width:24px;height:24px;display:grid;place-items:center}
-.silo .nm{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-align:center;color:#cfcfd4;min-height:28px}
+.silo .num{display:none}
+.silo .nm{font:500 10px/1.25 var(--mono);letter-spacing:.08em;text-align:center;color:#cfcfd4;min-height:25px}
 .silo[aria-checked=true] svg{filter:drop-shadow(0 0 6px rgba(255,59,92,.7))}
-.silo[aria-checked=true] .rk{transform:translateY(-22px)}
+.silo[aria-checked=true] .rk{transform:translateY(-12px)}
 .silo[aria-checked=true] .rk path{fill:var(--red);stroke:var(--red)}
 .silo[aria-checked=true] .flame{opacity:1}
 .silo[aria-checked=true] .num{background:var(--red);border-color:var(--red)}
 .silo[aria-checked=true] .nm{color:var(--red)}
 .silo.gone .rk{transform:translateY(-140px);opacity:0;transition:transform .7s ease-in,opacity .7s ease-in}
 .launchrow{display:flex;align-items:center;justify-content:center;gap:0}
-.key,.fireb{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.key svg{width:118px;height:118px;overflow:visible}
+.key,.fireb{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.key svg{width:64px;height:64px;overflow:visible}
 .key1{color:#3fd0b4}.key2{color:var(--yellow)}
 .key svg *{stroke:currentColor;stroke-width:2.6}
 .key svg{filter:drop-shadow(0 0 4px currentColor)}
 .key .kb{transform-origin:60px 60px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .key[aria-pressed=true] .kb{transform:rotate(90deg)}
 .key[aria-pressed=true] .ring{fill:currentColor;fill-opacity:.12}
-.kl{font:600 14px/1 var(--mono);letter-spacing:.3em;color:inherit;text-shadow:0 0 6px currentColor}
-.ks{font:500 12px/1 var(--mono);letter-spacing:.2em;color:inherit;opacity:.85}
+.kl{font:600 12px/1 var(--mono);letter-spacing:.25em;color:inherit;text-shadow:0 0 6px currentColor}
+.ks{font:500 10px/1 var(--mono);letter-spacing:.18em;color:inherit;opacity:.85}
 .kl.red,.ks.red{color:var(--red)}
-.wire{width:34px;height:0;border-top:2.6px dashed;margin-bottom:46px;opacity:.9}
+.wire{width:22px;height:0;border-top:2.6px dashed;margin-bottom:34px;opacity:.9}
 .w1{color:#3fd0b4;border-color:#3fd0b4}.w2{border-color:var(--yellow)}
 .wire.on{border-top-style:solid;box-shadow:0 0 6px currentColor}
 .fireb{margin:0 6px}
-.fireb svg{width:150px;height:150px;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,59,92,.8))}
+.fireb svg{width:88px;height:88px;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,59,92,.8))}
 .fireb svg *{stroke:var(--red);stroke-width:3}
 .fireb .halo{stroke-width:2}
 .fireb .bolt{fill:none;stroke-linejoin:round}
@@ -163,8 +164,6 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
     </div>
 
     <div class="fire">
-      <div class="lab fire-lab">PAYLOAD</div>
-      <div class="silos" role="radiogroup" aria-label="What to fire"></div>
       <div class="launchrow">
         <button class="key key1" aria-pressed="false" aria-label="Key one"><svg viewBox="0 0 120 120" fill="none"><circle class="ring" cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="27" stroke-dasharray="2 5" opacity=".7"/><g class="kb"><rect x="38" y="53" width="44" height="14" rx="3" transform="rotate(-45 60 60)"/><path d="M76 44 L92 28 M82 38 l6 6 M86 34 l5 5"/><circle cx="98" cy="22" r="10"/><circle cx="98" cy="22" r="4"/></g></svg>
           <span class="kl">KEY ONE</span><span class="ks">TURN IT</span></button>
@@ -175,6 +174,8 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
         <button class="key key2" aria-pressed="false" aria-label="Key two"><svg viewBox="0 0 120 120" fill="none"><circle class="ring" cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="27" stroke-dasharray="2 5" opacity=".7"/><g class="kb"><rect x="38" y="53" width="44" height="14" rx="3" transform="rotate(-45 60 60)"/><path d="M76 44 L92 28 M82 38 l6 6 M86 34 l5 5"/><circle cx="98" cy="22" r="10"/><circle cx="98" cy="22" r="4"/></g></svg>
           <span class="kl">KEY TWO</span><span class="ks">TURN IT</span></button>
       </div>
+      <div class="payload"><div class="lab fire-lab">PAYLOAD</div>
+      <div class="silos" role="radiogroup" aria-label="What to fire"></div></div>
     </div>
     <div class="sent" id="sent"></div>
 
