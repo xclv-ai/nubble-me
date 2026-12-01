@@ -109,7 +109,7 @@ export async function firstQuote(url: string, hint: string) {
   let best = "", top = 0;
   for (const raw of md.split(/\n\s*\n/)) {
     const p = raw.replace(/\s+/g, " ").trim();
-    if (p.length < 100 || /^[#>!\[|*-]/.test(p) || /cookie|subscribe|sign up|newsletter|shareholder|all rights reserved/i.test(p)) continue;
+    if (p.length < 100 || /^(#|>|!\[|\||\* |- |\[[^\]]*\]\([^)]*\)$)/.test(p) || /cookie|subscribe|sign up|newsletter|shareholder|all rights reserved/i.test(p)) continue;
     const plain = p.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
     const hits = new Set(flat(plain).split(" ").filter((w) => want.has(w))).size;
     if (hits > top) { top = hits; best = plain; }
