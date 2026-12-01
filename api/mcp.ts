@@ -74,11 +74,12 @@ const fmt = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "n
 const WEIGHT: Record<string, number> = { "code-red": 80, weakened: 55, "worth-knowing": 20 };
 const NAME: Record<string, string> = { "code-red": "CODE RED", weakened: "WEAKENED A CLAIM", "worth-knowing": "Worth knowing" };
 
-/** Danger per rival: its worst move in 90 days (code red 80, weakened 55, worth knowing 20) plus 4 per move this month. */
+/** Danger per rival: its worst move in 90 days (code red 80, or 55 once older than a month; weakened 55; worth knowing 20) plus 4 per move this month. */
 function radar(w: Watch, now: number) {
   return w.rivals.map((r) => {
     const mine = w.moves.filter((m) => m.rival === r.name);
-    const worst = Math.max(10, ...mine.filter((m) => ago(m.day, now) <= 90).map((m) => WEIGHT[m.label ?? ""] ?? 10));
+    // a code red older than a month still counts, but as a weakened claim: the pressure must match the threat today
+    const worst = Math.max(10, ...mine.filter((m) => ago(m.day, now) <= 90).map((m) => Math.min(WEIGHT[m.label ?? ""] ?? 10, ago(m.day, now) <= 30 ? 100 : 55)));
     const month = mine.filter((m) => ago(m.day, now) <= 30).length;
     const url = r.url || mine.find(realLink)?.url || `https://nubble.me/dashboard/${w.site}`;
     return { name: r.name, short: r.name.split(/[ .]/)[0].toUpperCase(), score: Math.min(100, worst + 4 * month), url };
