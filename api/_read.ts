@@ -2,7 +2,16 @@
 import { ask, fc, rpc, search, type Hit } from "./_lib.js";
 
 type Rival = { name: string };
-export type Watch = { site: string; main_claim: string | null; rivals: Rival[]; last_run?: string | null };
+type Topic = { topic: string };
+type Statement = { text: string };
+export type Watch = { site: string; main_claim: string | null; rivals: Rival[]; topics?: Topic[]; statements?: Statement[]; products?: { name: string }[]; edge?: { text: string }[]; last_run?: string | null };
+
+/** Sites added with "add your site" carry their own sensitive topics and brand statements; pokpok.ai keeps the original reading. */
+const marketQuery = (w: Watch) => (w.topics?.length ? w.topics.slice(0, 3).map((t) => t.topic).join(" OR ") : MARKET_QUERY);
+const marketIs = (w: Watch) => (w.topics?.length ? w.topics.map((t) => t.topic).join(", ") : "AI search, AI visibility or how AI describes brands");
+const claims = (w: Watch) => (w.statements && w.statements.length > 1 ? ` Its other brand statements: ${w.statements.slice(1).map((s) => `"${s.text}"`).join(" ")}.` : "") +
+  (w.products?.length ? ` Its products: ${w.products.map((p) => p.name).join(", ")}.` : "") +
+  (w.edge?.length ? ` What makes it different: ${w.edge.map((e) => e.text).join(" ")}` : "");
 
 /** This week's news in the category every watched site sits in (one category today: AI search visibility and brand perception). */
 const MARKET_QUERY = "AI search visibility OR \"generative engine optimization\" OR \"brand perception\" AI";
@@ -27,7 +36,7 @@ export async function readSite(w: Watch, now: Date, key: string) {
   const found: (Hit & { rival: string })[] = [];
   const all = await Promise.all(w.rivals.map((r) => search(`"${r.name}"`, 6, "qdr:w", true).catch(() => [] as Hit[])));
   // the market itself, not only the rivals (owner, 30 Nov: "where are news?")
-  const market = await search(MARKET_QUERY, 8, "qdr:w", true).catch(() => [] as Hit[]);
+  const market = await search(marketQuery(w), 8, "qdr:w", true).catch(() => [] as Hit[]);
   for (const h of market) if (!known.has(h.url) && !found.some((f) => f.url === h.url)) found.push({ ...h, rival: "Market" });
   for (const [i, r] of w.rivals.entries()) {
     const first = r.name.toLowerCase().split(" ")[0].replace(/\.ai$/, "");
@@ -40,8 +49,8 @@ export async function readSite(w: Watch, now: Date, key: string) {
   if (!found.length) return 0;
   const pool = found.map((h, i) => `[${i}] rival: ${h.rival}\n${h.url}\n${h.title}\n${h.description}`).join("\n\n");
   const out = await ask(
-    "You are Nubble. For one startup you read its rivals' news and say what each item means for that startup. Plain words, short sentences. Use only the result text. Skip 'best tools' lists, comparison pages and reviews. A rival item must be about the rival itself; a 'Market' item must be real news about AI search, AI visibility or how AI describes brands. Never invent.",
-    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nResults:\n${pool}\n\nReturn {"items": [{"result": number, "title": string (for a rival item the rival name first; for a Market item the company or source first; under 80 characters), "label": "code-red" | "weakened" | "worth-knowing" | "none", "summary": string (executive summary: two or three plain sentences on what the rival did, from the result text only), "soWhat": string (one or two sentences: what it changes for ${w.site}, spoken to its founder as \"you\" and \"your\", never by the company name; say "No change needed." when nothing)}]}. Include every real rival move, skip the rest. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
+    `You are Nubble. For one startup you read its rivals' news and say what each item means for that startup. Plain words, short sentences. Use only the result text. Skip 'best tools' lists, comparison pages and reviews. A rival item must be about the rival itself (not a different company with a similar name); a 'Market' item must be real news about ${marketIs(w)}. Never invent.`,
+    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.${claims(w)}\n\nResults:\n${pool}\n\nReturn {"items": [{"result": number, "title": string (for a rival item the rival name first; for a Market item the company or source first; under 80 characters), "label": "code-red" | "weakened" | "worth-knowing" | "none", "summary": string (executive summary: two or three plain sentences on what the rival did, from the result text only), "soWhat": string (one or two sentences: what it changes for ${w.site}, spoken to its founder as \"you\" and \"your\", never by the company name; say "No change needed." when nothing)}]}. Include every real rival move, skip the rest. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
   );
   const rows = (Array.isArray(out.items) ? out.items : [])
     .map((x: any) => ({ x, h: found[Number(x.result)] }))
