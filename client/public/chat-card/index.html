@@ -82,25 +82,25 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .fb:not([disabled]){background:var(--red);color:#000;animation:arm 1s ease-out infinite}
 @keyframes arm{0%{box-shadow:0 0 0 0 rgba(255,59,92,.7)}100%{box-shadow:0 0 0 18px rgba(255,59,92,0)}}
 .fb:active{transform:scale(.95)}
-/* the launch button: the card's own thin-line style; mechanics of a real one (owner's references):
-   a clear safety cover that lifts, a cap with real thickness that sinks when pressed and springs back. */
-.nuke{width:104px;height:104px;border:0;padding:0;background:none;cursor:pointer;flex:none;color:var(--red)}
+/* the launch button, seen straight on like the other controls: a square plate of yellow and black hazard stripes,
+   a steel ring, a thick red cap (its side shows as a crescent below the face), a clear cover hinged at the top.
+   Mechanics of a real one: turning both keys lifts the cover; pressing sinks the cap, then it springs back. */
+.nuke{width:104px;height:104px;border:0;padding:0;background:none;cursor:pointer;flex:none}
 .nuke svg{display:block;width:104px;height:104px;overflow:visible}
-.nuke .lid{transform-origin:60px 34px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-.nuke .top{transition:transform .09s ease-out}
-.nuke .wall{transform-origin:60px 78px;transition:transform .09s ease-out}
-.nuke .face{fill:#000;transition:fill .2s}
-.nuke .word{fill:var(--red);transition:fill .2s}
+.nuke .lid{transform-origin:60px 8px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.nuke .top{transform-origin:60px 60px;transition:transform .09s ease-out}
+.nuke .side{transition:opacity .09s}
+.nuke .face{fill:#3a0710;transition:fill .2s}
+.nuke .word{fill:#ff3b5c;transition:fill .2s}
 .nuke[disabled]{cursor:not-allowed}
-.nuke[disabled] .capline{opacity:.55}
-.nuke:not([disabled]) .lid{transform:translateY(-4px) scaleY(-.32)}
+.nuke:not([disabled]) .lid{transform:scaleY(-.12)}
 .nuke:not([disabled]) .face{fill:var(--red)}
-.nuke:not([disabled]) .word{fill:#000}
+.nuke:not([disabled]) .word{fill:#fff}
 .nuke:not([disabled]) .halo{animation:halo 1s ease-out infinite}
-@keyframes halo{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.25)}}
-.nuke .halo{transform-origin:60px 70px}
-.nuke:not([disabled]):active .top{transform:translateY(9px)}
-.nuke:not([disabled]):active .wall{transform:scaleY(.45)}
+@keyframes halo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
+.nuke .halo{transform-origin:60px 60px}
+.nuke:not([disabled]):active .top{transform:translateY(4px) scale(.94)}
+.nuke:not([disabled]):active .side{opacity:0}
 .nuke-lab{font:800 11px/1 var(--mono);letter-spacing:.1em;color:var(--red);text-align:center;margin-top:8px}
 .picks{display:grid;grid-template-columns:auto auto;gap:6px}
 .p{font:700 11px/1 var(--mono);letter-spacing:.02em;padding:6px 7px;white-space:nowrap;border:1.5px solid #fff;color:#fff;background:none;cursor:pointer;text-align:left}
@@ -160,22 +160,24 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
     <div class="fire">
       <button class="fb" id="fire" disabled>FIRE BACK</button>
       <div><button class="nuke" id="nuke" disabled aria-label="Launch"><svg viewBox="0 0 120 120" fill="none">
-        <path d="M4 18V4h14M102 4h14v14M116 102v14h-14M18 116H4v-14" stroke="#ff3b5c" stroke-width="2"/>
-        <g stroke="#8a8a93" stroke-width="1.4"><ellipse cx="60" cy="80" rx="46" ry="20"/><ellipse cx="60" cy="78" rx="38" ry="15"/></g>
-        <path d="M14 80v6a46 20 0 0 0 92 0v-6" stroke="#8a8a93" stroke-width="1.4"/>
-        <ellipse class="halo" cx="60" cy="70" rx="40" ry="17" stroke="#ff3b5c" stroke-width="2" opacity="0"/>
-        <g class="capline">
-          <g class="wall"><path d="M27 54v24a33 13 0 0 0 66 0V54" stroke="#ff3b5c" stroke-width="2.4" fill="#170005"/>
-            <path d="M33 60v20M45 62v20M60 63v20M75 62v20M87 60v20" stroke="#ff3b5c" stroke-width="1" opacity=".35"/></g>
-          <g class="top"><ellipse class="face" cx="60" cy="54" rx="33" ry="13" stroke="#ff3b5c" stroke-width="2.4"/>
-            <text class="word" x="60" y="58.5" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,monospace" font-weight="700" font-size="11.5" letter-spacing="1.5">LAUNCH</text></g>
+        <defs><pattern id="haz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="14" fill="#000"/><rect width="7" height="14" fill="#ffd21f"/></pattern>
+          <clipPath id="plate"><rect x="4" y="4" width="112" height="112"/></clipPath></defs>
+        <rect x="4" y="4" width="112" height="112" fill="url(#haz)"/>
+        <rect x="4" y="4" width="112" height="112" stroke="#ffd21f" stroke-width="2"/>
+        <circle cx="60" cy="62" r="44" fill="#000"/>
+        <circle cx="60" cy="62" r="44" stroke="#8a8a93" stroke-width="1.6"/>
+        <circle cx="60" cy="62" r="38" stroke="#8a8a93" stroke-width="1.2"/>
+        <circle class="halo" cx="60" cy="60" r="34" stroke="#ff3b5c" stroke-width="2" opacity="0"/>
+        <path class="side" d="M27 58 a33 33 0 0 0 66 0 v6 a33 33 0 0 1 -66 0 z" fill="#7a0010" stroke="#ff3b5c" stroke-width="1.6"/>
+        <g class="top"><circle class="face" cx="60" cy="58" r="33" stroke="#ff3b5c" stroke-width="2.4"/>
+          <circle cx="60" cy="58" r="27" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>
+          <text class="word" x="60" y="63" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="13" letter-spacing=".5">LAUNCH</text></g>
+        <g class="lid">
+          <rect x="12" y="8" width="96" height="102" rx="10" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
+          <path d="M22 20 L44 14" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+          <rect x="50" y="104" width="20" height="8" rx="3" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".8"/>
         </g>
-        <g class="lid" stroke="#fff" stroke-width="1.4">
-          <path d="M20 66 V48 a40 16 0 0 1 80 0 V66" stroke-opacity=".85" fill="#fff" fill-opacity=".05"/>
-          <ellipse cx="60" cy="48" rx="40" ry="16" stroke-opacity=".85" fill="#fff" fill-opacity=".04"/>
-          <path d="M30 42 a32 11 0 0 1 22 -8" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
-          <path d="M54 30h12" stroke-width="3" stroke-linecap="round"/>
-        </g>
+        <rect x="40" y="4" width="40" height="6" fill="#8a8a93"/>
       </svg></button><div class="nuke-lab" id="nukelab">COVER SHUT</div></div>
       <div class="picks" role="group" aria-label="What to fire">
         <button class="p" data-s="LinkedIn post" aria-pressed="true">LINKEDIN POST</button>
