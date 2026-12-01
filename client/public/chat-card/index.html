@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nubble card</title>
+<meta name="description" content="How a Nubble story looks inside Claude or ChatGPT: radar, three depths, fire back.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Nubble in-chat card. One file: works as an MCP Apps view (data arrives as the tool result)
+   and as a stand-alone preview at nubble.me/chat-card with the sample below. */
+:root{--bg:#000;--red:#ff3b5c;--green:#22d37a;--yellow:#ffd21f;--violet:#8b7cff;--blue:#5b7cff;--sand:#c79a7a;--ink:#fff;--dim:#8a8a93;--line:#26262b;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.preview{background:#1a1a1c;min-height:100vh;padding:48px 16px 64px}
+.stage{max-width:720px;margin:0 auto}
+.pv-head{color:#9a9aa2;font-size:15px;line-height:1.5;margin:0 4px 22px}
+.pv-head b{color:#fff;font-size:22px;display:block;margin-bottom:4px}
+.ask{margin:0 0 16px auto;width:max-content;max-width:90%;background:#2b2b2f;border-radius:18px;padding:12px 18px;font-size:16px;color:#e8e8ea}
+.tool{display:flex;align-items:center;gap:10px;font-size:14px;color:#9a9aa2;margin:0 0 12px 2px}
+.icon{width:26px;height:26px;border-radius:7px;background:#000;border:1px solid #333;display:grid;place-items:center}
+body:not(.preview) .chrome{display:none}
+
+.card{background:var(--bg);border-radius:18px;border:1px solid #2c2c31;overflow:hidden;position:relative}
+body:not(.preview) .card{border-radius:0;border:0}
+a{color:inherit}
+/* radar strip */
+.scene{position:relative;height:300px;border-bottom:1px solid var(--line)}
+.scene svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.press{position:absolute;left:26px;top:22px;pointer-events:none}
+.lab{font:800 13px/1 var(--sans);letter-spacing:.06em}
+.big{font:200 68px/1 var(--sans);letter-spacing:-.02em;margin-top:6px;color:var(--red)}
+.key-legend{color:var(--sand);margin-top:16px;font:600 12px/1.5 var(--sans);letter-spacing:.02em}
+.hits{color:var(--violet);margin-top:14px}
+.hits span{color:var(--green);font-weight:300;font-size:30px;vertical-align:middle;margin-left:6px}
+.tag{font:700 12px/1 var(--mono);letter-spacing:.04em;padding:6px 8px;border:1.5px solid;display:inline-block;white-space:nowrap;text-decoration:none;cursor:pointer;background:#000;transition:transform .15s}
+.tag:hover{transform:translateY(-1px)}
+.tag .ext{font-size:10px;margin-left:4px;opacity:.8}
+.t-grey{color:#8a8a93;border-color:#3e3e45}
+.t-y{color:var(--yellow);border-color:var(--yellow)}
+.t-r{color:#000;background:var(--red);border-color:var(--red)}
+.rt .tag{position:absolute}
+.target{cursor:pointer}
+.target.dim{opacity:.35}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sweep{transform-origin:0 0;animation:spin 6s linear infinite}
+@keyframes ping{0%{r:9;opacity:.9}100%{r:34;opacity:0}}
+.ping{animation:ping 1.6s ease-out infinite;fill:none;stroke:var(--red);stroke-width:2}
+@media (prefers-reduced-motion:reduce){.sweep,.ping{animation:none}}
+
+/* the story */
+.news{padding:24px 28px 8px}
+.meta{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.code{font:700 14px/1 var(--mono);border:2px solid;padding:7px 10px;letter-spacing:.06em;text-transform:uppercase}
+.code.red{color:var(--red)}.code.weak{color:var(--yellow)}.code.know{color:#9a9aa2}
+.when{font:600 17px/1 var(--sans)}
+h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
+.sw{display:flex;gap:8px;margin-bottom:22px}
+.sw button{flex:1;background:none;border:2px solid #fff;border-radius:999px;padding:9px 0;font:500 16px/1 var(--sans);color:#fff;cursor:pointer;transition:background .15s,color .15s}
+.sw button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#000;font-weight:700}
+.sw button:focus-visible,.fb:focus-visible,.p:focus-visible,.k:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.body{touch-action:pan-y;user-select:text;min-height:80px}
+.body>div{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(var(--dx,12px))}to{opacity:1;transform:none}}
+.sowhat{font:700 31px/1.18 var(--sans);letter-spacing:-.015em}
+.sowhat em{font-style:normal;color:var(--green)}
+.summary{font:400 21px/1.5 var(--sans);color:#e9e9ec}
+.orig q{display:block;border-left:3px solid var(--sand);padding:2px 0 2px 18px;font:300 20px/1.55 var(--sans);color:#d8d8dc;font-style:italic;quotes:"“" "”"}
+.src{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font:600 15px/1 var(--mono);color:var(--sand);text-decoration:none;border-bottom:1px dashed var(--sand);padding-bottom:3px;cursor:pointer}
+.by{font:500 13px/1.4 var(--sans);color:#77777f;margin-top:8px}
+.hint{font:500 12px/1 var(--mono);color:#55555c;margin-top:16px;letter-spacing:.04em}
+
+/* fire back: the loudest thing, right under the news */
+.fire{margin-top:22px;border-top:2px dashed var(--green);padding:22px 28px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:radial-gradient(120% 140% at 0% 0%,rgba(34,211,122,.14),transparent 60%)}
+.fb{background:var(--green);color:#000;font:800 24px/1 var(--sans);letter-spacing:.06em;padding:16px 22px;white-space:nowrap;border:0;cursor:pointer;transition:filter .15s,transform .1s}
+.fb[disabled]{background:#000;color:var(--green);box-shadow:inset 0 0 0 3px var(--green);cursor:not-allowed}
+.fb:not([disabled]){box-shadow:0 0 0 0 rgba(34,211,122,.6);animation:arm 1.2s ease-out infinite}
+@keyframes arm{to{box-shadow:0 0 0 14px rgba(34,211,122,0)}}
+.fb:active{transform:scale(.97)}
+.picks{display:grid;grid-template-columns:auto auto;gap:6px}
+.p{font:700 12px/1 var(--mono);letter-spacing:.04em;padding:6px 8px;border:1.5px solid #fff;color:#fff;background:none;cursor:pointer;text-align:left}
+.p[aria-pressed=true]{background:#fff;color:#000}
+.keys{margin-left:auto;text-align:center}
+.keys .lab{color:var(--yellow);margin-bottom:8px}
+.keys .row{display:flex;align-items:center;gap:6px}
+.k{width:44px;height:44px;border-radius:50%;background:none;border:3px solid;cursor:pointer;display:grid;place-items:center;transition:transform .25s}
+.k i{display:block;width:3px;height:18px;border-radius:2px;background:currentColor;transition:transform .25s}
+.k1{color:var(--green)}.k2{color:var(--yellow)}
+.k[aria-pressed=true]{background:currentColor}
+.k[aria-pressed=true] i{background:#000;transform:rotate(90deg)}
+.fuse{width:22px;height:2px;background:#3a3a40;position:relative;overflow:hidden}
+.fuse.lit::after{content:"";position:absolute;inset:0;background:var(--yellow);animation:burn .5s linear forwards}
+@keyframes burn{from{transform:translateX(-100%)}to{transform:none}}
+.sent{display:none;padding:0 28px 20px;font:500 15px/1.45 var(--sans);color:var(--green)}
+.sent.on{display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px 16px;border-top:1px solid var(--line);font:500 14px/1.3 var(--sans);color:#9a9aa2}
+.foot b{color:#fff;font-weight:700}
+.foot a.n{color:#fff;font-weight:700;text-decoration:none;border-bottom:1px solid #555}
+.full{font:600 13px/1 var(--mono);color:#fff;border:1.5px solid #555;padding:7px 10px;background:none;cursor:pointer;text-decoration:none}
+.pv-note{color:#8a8a93;font-size:14px;line-height:1.5;margin:18px 4px 0}
+</style></head>
+<body>
+<div class="stage">
+  <div class="chrome">
+    <div class="pv-head"><b>Nubble inside the chat</b>What a founder sees after asking Claude or ChatGPT about rivals. Real data for pokpok.ai. Try the switch, swipe the text, turn both keys, fire.</div>
+    <div class="ask">Nubble, what did my rivals do this week?</div>
+    <div class="tool"><span class="icon"><svg width="18" height="18" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#22d37a" stroke-width="2.2"/><circle cx="18" cy="18" r="8" fill="none" stroke="#22d37a" stroke-width="1.6" opacity=".6"/><path d="M18 18 L28 7" stroke="#22d37a" stroke-width="2.2"/><circle cx="24" cy="21" r="3" fill="#ff3b5c"/></svg></span>Nubble &nbsp;·&nbsp; <span id="toolline">read rivals</span></div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="scene">
+      <svg viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet" id="radar" aria-label="Radar: you in the centre, rivals as targets, closer means more danger"></svg>
+      <div class="press">
+        <div class="lab" style="color:var(--blue)">PRESSURE</div>
+        <div class="big" id="pressure">0</div>
+        <div class="key-legend">CLOSER = MORE DANGER<br>BIGGER = HARDER HIT</div>
+        <div class="lab hits">HITS<span id="hits">00</span></div>
+      </div>
+      <div class="rt" id="tags"></div>
+    </div>
+
+    <div class="news">
+      <div class="meta"><span class="code" id="label"></span><span class="when" id="when"></span></div>
+      <h2 id="title"></h2>
+      <div class="sw" role="group" aria-label="Depth">
+        <button data-d="0" aria-pressed="false">Original</button>
+        <button data-d="1" aria-pressed="false">Executive summary</button>
+        <button data-d="2" aria-pressed="false">So what</button>
+      </div>
+      <div class="body" id="body" aria-live="polite"></div>
+      <div class="hint">SWIPE THE TEXT OR USE ← → TO CHANGE DEPTH</div>
+    </div>
+
+    <div class="fire">
+      <button class="fb" id="fire" disabled>FIRE BACK</button>
+      <div class="picks" role="group" aria-label="What to fire">
+        <button class="p" data-s="LinkedIn post" aria-pressed="true">LINKEDIN POST</button>
+        <button class="p" data-s="deck slide" aria-pressed="false">DECK SLIDE</button>
+        <button class="p" data-s="investor update" aria-pressed="false">INVESTOR UPDATE</button>
+        <button class="p" data-s="newsletter piece" aria-pressed="false">NEWSLETTER</button>
+      </div>
+      <div class="keys"><div class="lab" id="keylab">KEYS 0 / 2</div>
+        <div class="row"><button class="k k1" aria-pressed="false" aria-label="Key one"><i></i></button><span class="fuse" id="fuse"></span><button class="k k2" aria-pressed="false" aria-label="Key two"><i></i></button></div>
+      </div>
+    </div>
+    <div class="sent" id="sent"></div>
+
+    <div class="foot"><span id="footline"></span><a class="full" id="full" href="#">OPEN WAR ROOM ⤢</a></div>
+  </div>
+  <p class="pv-note chrome">This is the card the Nubble connector will draw inside Claude and ChatGPT. The connector itself comes next.</p>
+</div>
+
+<script>
+/* ---------- sample: real pokpok.ai data (Nubble daily read, 1 Dec 2026) ---------- */
+const SAMPLE={
+  site:"pokpok.ai", moves:56, pressure:100, hits:4,
+  rivals:[
+    {name:"Peec AI",short:"PEEC",score:100,url:"https://zapier.com/blog/best-ai-visibility-tool/"},
+    {name:"Profound",short:"PROFOUND",score:60,url:"https://www.brainlabsdigital.com/the-10-best-tools-for-tracking-ai-visibility/"},
+    {name:"Otterly.AI",short:"OTTERLY",score:55,url:"https://zapier.com/blog/best-ai-visibility-tool/"},
+    {name:"Scrunch AI",short:"SCRUNCH",score:30,url:"https://www.brainlabsdigital.com/the-10-best-tools-for-tracking-ai-visibility/"},
+    {name:"Ahrefs Brand Radar",short:"AHREFS",score:25,url:"https://visible.seranking.com/blog/best-ai-visibility-tools/"},
+    {name:"Semrush",short:"SEMRUSH",score:15,url:"https://www.semrush.com/kb/1493-ai-visibility-toolkit"}
+  ],
+  story:{
+    rival:"Peec AI", day:"2026-09-16", label:"code-red",
+    title:"Introducing brand perception",
+    original:{quote:"Showing up in AI search isn't enough. It's how AI describes you that matters. That's why we're launching brand perception in Peec AI. … And it's live today.",
+      by:"Kate Donahue, Peec AI blog, 16 September 2026", url:"https://peec.ai/blog/introducing-brand-perception"},
+    summary:"Peec launched brand perception. It shows how AI describes your brand, which sources drive that description, and which arguments run against you. Peec argues visibility alone is not enough; the description is what buyers act on.",
+    so_what:"Peec now covers the 'how AI reads it' half of your pitch. *The human-read half is still unique*, so lead with the two reads together, not the AI read alone."
+  }
+};
+
+/* ---------- host bridge (MCP Apps). Without a host, the card runs on the sample. ---------- */
+const inHost = window.parent !== window;
+let host = {displayModes:[]}, rid = 0; const waiting = {};
+function rpc(method, params){ if(!inHost) return Promise.resolve(null);
+  const id=++rid; window.parent.postMessage({jsonrpc:"2.0",id,method,params},"*");
+  return new Promise(r=>{waiting[id]=r; setTimeout(()=>{if(waiting[id]){delete waiting[id];r(null)}},8000)}); }
+function note(method, params){ if(inHost) window.parent.postMessage({jsonrpc:"2.0",method,params},"*"); }
+window.addEventListener("message", e=>{
+  const m=e.data; if(!m||m.jsonrpc!=="2.0") return;
+  if(m.id!=null && waiting[m.id]){ waiting[m.id](m.result||null); delete waiting[m.id]; return; }
+  if(m.method==="ui/notifications/tool-result"){ const d=readResult(m.params); if(d){ document.getElementById("card").style.display=""; render(d); } }
+  if(m.method==="ui/notifications/host-context-changed" && m.params){ applyHost(m.params); }
+});
+function readResult(p){ if(!p) return null;
+  if(p.structuredContent && p.structuredContent.story) return p.structuredContent;
+  if(p.result) return readResult(p.result);
+  for(const c of (p.content||[])){ if(c.type==="text"){ try{ const j=JSON.parse(c.text); if(j.story) return j; }catch(_){} } }
+  return null; }
+function applyHost(ctx){ if(ctx.availableDisplayModes) host.displayModes=ctx.availableDisplayModes; if(ctx.displayMode) host.displayMode=ctx.displayMode; }
+function openLink(url){ if(inHost) rpc("ui/open-link",{url}); else window.open(url,"_blank","noopener"); }
+function sendSize(){ note("ui/notifications/size-changed",{height:document.documentElement.scrollHeight}); }
+
+/* ---------- radar ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+const CX=470, CY=152, R=132;
+function colorOf(s){return s>=80?"red":s>=50?"y":"grey";}
+function drawRadar(d){
+  const svg=document.getElementById("radar"); svg.innerHTML="";
+  const defs=el("defs",{},svg); const g0=el("linearGradient",{id:"sw",x1:"0",y1:"0",x2:"1",y2:"-1"},defs);
+  el("stop",{offset:"0","stop-color":"#22d37a","stop-opacity":"0"},g0); el("stop",{offset:"1","stop-color":"#22d37a","stop-opacity":".3"},g0);
+  const g=el("g",{transform:`translate(${CX} ${CY})`,fill:"none"},svg);
+  el("circle",{r:R,stroke:"#22d37a","stroke-width":1.6},g);
+  el("circle",{r:96,stroke:"#22d37a","stroke-width":1.2,opacity:.5},g);
+  el("circle",{r:60,stroke:"#ffd21f","stroke-width":1.2,opacity:.6,"stroke-dasharray":"3 4"},g);
+  el("circle",{r:28,stroke:"#ff3b5c","stroke-width":1.4,opacity:.8,"stroke-dasharray":"3 3"},g);
+  el("line",{x1:-R-8,y1:0,x2:R+8,y2:0,stroke:"#2f2f35"},g); el("line",{x1:0,y1:-R-8,x2:0,y2:R+8,stroke:"#2f2f35"},g);
+  for(let a=0;a<360;a+=45){const r1=R,r2=R-8,t=a*Math.PI/180;el("line",{x1:r1*Math.cos(t),y1:r1*Math.sin(t),x2:r2*Math.cos(t),y2:r2*Math.sin(t),stroke:"#22d37a","stroke-width":1.4},g);}
+  const sw=el("g",{class:"sweep"},g);
+  el("path",{d:`M0 0 L${R} 0 A${R} ${R} 0 0 0 ${R*Math.cos(-0.95)} ${R*Math.sin(-0.95)} Z`,fill:"url(#sw)",stroke:"none"},sw);
+  el("line",{x1:0,y1:0,x2:R*Math.cos(-0.95),y2:R*Math.sin(-0.95),stroke:"#22d37a","stroke-width":2},sw);
+  // you
+  el("circle",{r:7,fill:"#fff"},g); el("circle",{r:13,stroke:"#fff","stroke-width":1.5},g);
+  const you=el("text",{x:0,y:30,fill:"#fff","font-family":"JetBrains Mono, monospace","font-weight":700,"font-size":11,"text-anchor":"middle"},g); you.textContent="YOU";
+  // targets: distance from you falls as the score rises; size grows with the score
+  const tags=document.getElementById("tags"); tags.innerHTML="";
+  const angles=[-0.3,0.95,-2.45,2.35,-1.05,-2.9,1.9,1.5];
+  d.rivals.forEach((rv,i)=>{
+    const dist=28+(1-rv.score/100)*(R-34), a=angles[i%angles.length];
+    const x=dist*Math.cos(a), y=dist*Math.sin(a), c=colorOf(rv.score);
+    const col=c==="red"?"#ff3b5c":c==="y"?"#ffd21f":"#8a8a93", size=3.5+rv.score/100*6;
+    const tg=el("g",{class:"target","data-i":i},g);
+    if(c==="red"){ el("circle",{cx:x,cy:y,r:9,class:"ping"},tg); el("line",{x1:x,y1:y,x2:0,y2:0,stroke:col,"stroke-width":2,"stroke-dasharray":"4 3"},tg); }
+    el("circle",{cx:x,cy:y,r:size,fill:col},tg);
+    if(rv.score>=50) el("circle",{cx:x,cy:y,r:size+6,stroke:col,"stroke-width":1.4},tg);
+    // label sits outside the dot, pushed away from the centre
+    const a2=document.createElement("a"); a2.className="tag t-"+(c==="red"?"r":c); a2.href=rv.url; a2.target="_blank"; a2.rel="noopener";
+    a2.innerHTML=`${rv.short} ${rv.score}${rv.when?" · "+rv.when:""}<span class="ext">↗</span>`;
+    a2.title=`${rv.name}: where Nubble found it`;
+    a2.addEventListener("click",e=>{e.preventDefault();openLink(rv.url);});
+    a2.addEventListener("mouseenter",()=>focusTarget(i)); a2.addEventListener("mouseleave",()=>focusTarget(-1));
+    tags.appendChild(a2);
+    const w=a2.offsetWidth||110, h=24, push=size+10;
+    let lx=CX+x+Math.cos(a)*push, ly=CY+y+Math.sin(a)*push;
+    if(Math.cos(a)<0) lx-=w; ly-=h/2;
+    lx=Math.max(170,Math.min(686-w,lx)); ly=Math.max(8,Math.min(300-h-8,ly));
+    a2.style.left=(lx/720*100)+"%"; a2.style.top=ly+"px";
+    tg.addEventListener("mouseenter",()=>focusTarget(i)); tg.addEventListener("mouseleave",()=>focusTarget(-1));
+    tg.addEventListener("click",()=>openLink(rv.url));
+  });
+  // threat meter on the right edge: one bar per 10 points of pressure
+  const m=el("g",{"stroke-width":3},svg);
+  for(let k=0;k<10;k++){ el("line",{x1:692,y1:200-k*12,x2:708,y2:200-k*12,stroke:k<Math.round(d.pressure/10)?(k<2?"#8b7cff":"#ff3b5c"):"#2a2a30"},m); }
+}
+function focusTarget(i){ document.querySelectorAll(".target").forEach(t=>t.classList.toggle("dim",i>=0&&+t.dataset.i!==i)); }
+
+/* ---------- story + depth switch ---------- */
+let depth=2, data=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDay(s){const [y,m,d]=s.split("-").map(Number);return d+" "+MON[m-1];}
+const LABELS={"code-red":["Code red","red","var(--red)"],"weakened":["Weakened","weak","var(--yellow)"],"worth-knowing":["Worth knowing","know","#9a9aa2"]};
+function showDepth(d,dir){
+  depth=(d+3)%3; const s=data.story, b=document.getElementById("body");
+  document.querySelectorAll(".sw button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.d===depth));
+  b.style.setProperty("--dx",(dir||0)*14+"px");
+  if(depth===2) b.innerHTML=`<div class="sowhat">${esc(s.so_what).replace(/\*(.+?)\*/g,"<em>$1</em>")}</div>`;
+  if(depth===1) b.innerHTML=`<div class="summary">${esc(s.summary)}</div>`;
+  if(depth===0) b.innerHTML=`<div class="orig"><q>${esc(s.original.quote)}</q><a class="src" href="${esc(s.original.url)}" target="_blank" rel="noopener">Read the full post at ${esc(new URL(s.original.url).hostname.replace(/^www\./,""))} ↗</a><div class="by">${esc(s.original.by)}. Quoted part only.</div></div>`;
+  const src=b.querySelector(".src"); if(src) src.addEventListener("click",e=>{e.preventDefault();openLink(s.original.url);});
+  requestAnimationFrame(sendSize);
+}
+function render(d){
+  data=d; const s=d.story, L=LABELS[s.label]||LABELS["worth-knowing"];
+  document.getElementById("pressure").textContent=d.pressure;
+  document.getElementById("hits").textContent=String(d.hits).padStart(2,"0");
+  const lab=document.getElementById("label"); lab.textContent=L[0]; lab.className="code "+L[1];
+  const w=document.getElementById("when"); w.textContent=`${s.rival} · ${fmtDay(s.day)}`; w.style.color=L[2];
+  document.getElementById("title").textContent=s.title;
+  document.getElementById("toolline").textContent="read rivals for "+d.site;
+  d.rivals.forEach(r=>{ if(r.name===s.rival) r.when=fmtDay(s.day).toUpperCase(); });
+  document.getElementById("footline").innerHTML=`${d.moves} moves read for <b>${esc(d.site)}</b> · daily reading while you sleep: <a class="n" href="https://nubble.me" target="_blank" rel="noopener">nubble.me</a>`;
+  document.getElementById("full").href="https://nubble.me/dashboard/"+encodeURIComponent(d.site);
+  drawRadar(d); showDepth(depth,0);
+}
+document.querySelectorAll(".sw button").forEach(b=>b.addEventListener("click",()=>showDepth(+b.dataset.d,+b.dataset.d>depth?1:-1)));
+document.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowLeft") showDepth(depth-1,-1); if(e.key==="ArrowRight") showDepth(depth+1,1); });
+(function swipe(){ const b=document.getElementById("body"); let x0=null,y0=null;
+  b.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;});
+  b.addEventListener("pointerup",e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){ dx<0?showDepth(depth+1,1):showDepth(depth-1,-1); } });
+})();
+
+/* ---------- fire back: pick what to fire, turn both keys, press ---------- */
+let pick="LinkedIn post";
+document.querySelectorAll(".p").forEach(p=>p.addEventListener("click",()=>{ pick=p.dataset.s;
+  document.querySelectorAll(".p").forEach(q=>q.setAttribute("aria-pressed",q===p)); }));
+const keys=[...document.querySelectorAll(".k")], fire=document.getElementById("fire");
+keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true");
+  const n=keys.filter(x=>x.getAttribute("aria-pressed")==="true").length;
+  document.getElementById("keylab").textContent=`KEYS ${n} / 2`;
+  document.getElementById("fuse").classList.toggle("lit",n===2); fire.disabled=n<2; }));
+fire.addEventListener("click",async()=>{ const s=data.story;
+  const text=`Write a ${pick} for ${data.site} that fires back at this rival move. Rival: ${s.rival}, ${fmtDay(s.day)}: "${s.title}" (${s.original.url}). What it means for us: ${s.so_what.replace(/\*/g,"")} Keep it in our voice, plain and sharp.`;
+  const out=document.getElementById("sent");
+  if(inHost){ const r=await rpc("ui/message",{role:"user",content:{type:"text",text}});
+    out.textContent=r?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
+  else { out.textContent=`Fired. In Claude or ChatGPT this asks the chat to write your ${pick} from this story.`; }
+  out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false"));
+  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); fire.disabled=true; sendSize(); });
+
+/* ---------- open war room: full screen in the chat, or the dashboard ---------- */
+document.getElementById("full").addEventListener("click",async e=>{
+  if(inHost){ e.preventDefault();
+    if(host.displayModes.includes("fullscreen")) await rpc("ui/request-display-mode",{mode:host.displayMode==="fullscreen"?"inline":"fullscreen"});
+    else openLink(e.currentTarget.href); } });
+
+/* ---------- start ---------- */
+if(inHost){
+  document.getElementById("card").style.display="none"; // waits for the tool result: never show another site's data
+  rpc("ui/initialize",{appCapabilities:{availableDisplayModes:["inline","fullscreen"]},clientInfo:{name:"nubble-card",version:"1.0.0"},protocolVersion:"2026-01-26"})
+    .then(r=>{ if(r&&r.hostContext) applyHost(r.hostContext); note("ui/notifications/initialized",{}); sendSize(); });
+} else {
+  document.body.classList.add("preview"); render(SAMPLE);
+}
+window.addEventListener("resize",()=>{ if(data) drawRadar(data); });
+</script>
+</body></html>
