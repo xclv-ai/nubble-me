@@ -124,6 +124,10 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .fireb:focus-visible,.key:focus-visible,.silo:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .sent{display:none;padding:0 28px 20px;font:500 15px/1.45 var(--sans);color:var(--green)}
 .sent.on{display:block}
+/* ChatGPT inline card rules (at most two actions, no tabs, no inner scroll): the inline card shows So what only;
+   the depth switch and the fire row live in the full-screen war room. Same look, nothing restyled. */
+body.compact .sw,body.compact .hint,body.compact .fire,body.compact .sent{display:none}
+body.compact .news{padding-bottom:18px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px 16px;border-top:1px solid var(--line);font:500 14px/1.3 var(--sans);color:#9a9aa2}
 .foot b{color:#fff;font-weight:700}
 .foot a.n{color:#fff;font-weight:700;text-decoration:none;border-bottom:1px solid #555}
@@ -224,9 +228,15 @@ function readResult(p){ if(!p) return null;
   if(p.result) return readResult(p.result);
   for(const c of (p.content||[])){ if(c.type==="text"){ try{ const j=JSON.parse(c.text); if(j.story) return j; }catch(_){} } }
   return null; }
-function applyHost(ctx){ if(ctx.availableDisplayModes) host.displayModes=ctx.availableDisplayModes; if(ctx.displayMode) host.displayMode=ctx.displayMode; }
+function applyHost(ctx){ if(ctx.availableDisplayModes) host.displayModes=ctx.availableDisplayModes; if(ctx.displayMode) host.displayMode=ctx.displayMode; setCompact(); }
+/* ChatGPT: inline card = So what only; full screen = the whole war room. Claude keeps the full card inline. */
+const forceChatGPT = /[?&]host=chatgpt\b/.test(location.search);
+function isChatGPT(){ return forceChatGPT || !!window.openai || /chatgpt|openai/i.test((host.info&&host.info.name)||""); }
+function setCompact(){ const on=isChatGPT() && host.displayMode!=="fullscreen";
+  document.body.classList.toggle("compact",on); if(on && data && depth!==2) showDepth(2,0);
+  const f=document.getElementById("full"); if(f) f.textContent=host.displayMode==="fullscreen"?"CLOSE WAR ROOM ⤡":"OPEN WAR ROOM ⤢"; requestAnimationFrame(sendSize); }
 function openLink(url){ if(inHost) rpc("ui/open-link",{url}); else window.open(url,"_blank","noopener"); }
-function sendSize(){ note("ui/notifications/size-changed",{height:document.documentElement.scrollHeight}); }
+function sendSize(){ note("ui/notifications/size-changed",{height:Math.ceil(document.body.getBoundingClientRect().height)}); } /* content height, so the card shrinks back after the war room */
 
 /* ---------- radar ---------- */
 const NS="http://www.w3.org/2000/svg";
@@ -310,6 +320,7 @@ const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 function fmtDay(s){const [y,m,d]=s.split("-").map(Number);return d+" "+MON[m-1];}
 const LABELS={"code-red":["Code red","red","var(--red)"],"weakened":["Weakened","weak","var(--yellow)"],"worth-knowing":["Worth knowing","know","#9a9aa2"]};
 function showDepth(d,dir){
+  if(document.body.classList.contains("compact")) d=2;
   depth=(d+3)%3; const s=data.story, b=document.getElementById("body");
   document.querySelectorAll(".sw button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.d===depth));
   b.style.setProperty("--dx",(dir||0)*14+"px");
@@ -372,16 +383,18 @@ nuke.addEventListener("click",launch);
 /* ---------- open war room: full screen in the chat, or the dashboard ---------- */
 document.getElementById("full").addEventListener("click",async e=>{
   if(inHost){ e.preventDefault();
-    if(host.displayModes.includes("fullscreen")) await rpc("ui/request-display-mode",{mode:host.displayMode==="fullscreen"?"inline":"fullscreen"});
-    else openLink(e.currentTarget.href); } });
+    if(host.displayModes.includes("fullscreen")){ const r=await rpc("ui/request-display-mode",{mode:host.displayMode==="fullscreen"?"inline":"fullscreen"});
+      if(r&&r.mode){ host.displayMode=r.mode; setCompact(); } }
+    else openLink(e.currentTarget.href); }
+  else if(forceChatGPT){ e.preventDefault(); host.displayMode=host.displayMode==="fullscreen"?"inline":"fullscreen"; setCompact(); } });
 
 /* ---------- start ---------- */
 if(inHost){
   document.getElementById("card").style.display="none"; // waits for the tool result: never show another site's data
   rpc("ui/initialize",{appCapabilities:{availableDisplayModes:["inline","fullscreen"]},clientInfo:{name:"nubble-card",version:"1.0.0"},protocolVersion:"2026-01-26"})
-    .then(r=>{ if(r&&r.hostContext) applyHost(r.hostContext); note("ui/notifications/initialized",{}); sendSize(); });
+    .then(r=>{ if(r&&r.hostInfo) host.info=r.hostInfo; if(r&&r.hostContext) applyHost(r.hostContext); else setCompact(); note("ui/notifications/initialized",{}); sendSize(); });
 } else {
-  document.body.classList.add("preview"); render(SAMPLE);
+  document.body.classList.add("preview"); render(SAMPLE); setCompact();
 }
 window.addEventListener("resize",()=>{ if(data) drawRadar(data); });
 </script>
