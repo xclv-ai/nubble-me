@@ -81,15 +81,19 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .fb[disabled]{cursor:not-allowed}
 .fb:not([disabled]){background:var(--red);color:#000;animation:arm 1s ease-out infinite}
 @keyframes arm{0%{box-shadow:0 0 0 0 rgba(255,59,92,.7)}100%{box-shadow:0 0 0 18px rgba(255,59,92,0)}}
-.fb:active,.nuke:active .dome{transform:scale(.95)}
-/* the launch button: red dome in a hazard ring */
-.nuke{width:78px;height:78px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none;
-  background:repeating-conic-gradient(var(--yellow) 0 15deg,#000 15deg 30deg);box-shadow:0 0 0 2px var(--red),0 0 0 6px #000,0 0 0 8px var(--red)}
-.nuke .dome{position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa9 0,#ff3b5c 34%,#a3001b 78%,#5a000f 100%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.55),0 3px 0 #3a0009;transition:transform .1s,filter .2s}
+.fb:active{transform:scale(.95)}
+/* the launch button: thin-line drawn, like the radar and gauge. A square guard plate with four screws,
+   a bezel of ticks, a flat red cap. Off: lines only. Armed: cap fills red, outer ring pulses. */
+.nuke{width:80px;height:80px;border:0;padding:0;background:none;cursor:pointer;flex:none;color:var(--red)}
+.nuke svg{display:block;width:80px;height:80px;overflow:visible}
+.nuke .cap{fill:none;transition:fill .2s}
+.nuke .press{transition:transform .08s;transform-origin:40px 40px}
 .nuke[disabled]{cursor:not-allowed}
-.nuke[disabled] .dome{filter:saturate(.45) brightness(.6)}
-.nuke:not([disabled]) .dome{animation:glow 1s ease-in-out infinite alternate}
-@keyframes glow{to{filter:brightness(1.25) drop-shadow(0 0 10px #ff3b5c)}}
+.nuke[disabled] .plate,.nuke[disabled] .tick{stroke:#5a2a33}
+.nuke:not([disabled]) .cap{fill:var(--red)}
+.nuke:not([disabled]) .halo{animation:halo 1s ease-out infinite}
+@keyframes halo{from{opacity:.9;r:30}to{opacity:0;r:42}}
+.nuke:active .press{transform:scale(.9)}
 .nuke-lab{font:800 11px/1 var(--mono);letter-spacing:.1em;color:var(--red);text-align:center;margin-top:8px}
 .picks{display:grid;grid-template-columns:auto auto;gap:6px}
 .p{font:700 12px/1 var(--mono);letter-spacing:.04em;padding:6px 8px;border:1.5px solid #fff;color:#fff;background:none;cursor:pointer;text-align:left}
@@ -148,7 +152,14 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 
     <div class="fire">
       <button class="fb" id="fire" disabled>FIRE BACK</button>
-      <div><button class="nuke" id="nuke" disabled aria-label="Launch"><span class="dome"></span></button><div class="nuke-lab">LAUNCH</div></div>
+      <div><button class="nuke" id="nuke" disabled aria-label="Launch"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor">
+        <rect class="plate" x="2" y="2" width="76" height="76" stroke-width="2"/>
+        <g class="plate" stroke-width="1.5"><circle cx="9" cy="9" r="2.5"/><circle cx="71" cy="9" r="2.5"/><circle cx="9" cy="71" r="2.5"/><circle cx="71" cy="71" r="2.5"/></g>
+        <g class="tick" stroke-width="2" stroke-linecap="round"><path d="M40 7v5M40 68v5M7 40h5M68 40h5M16.7 16.7l3.5 3.5M59.8 59.8l3.5 3.5M63.3 16.7l-3.5 3.5M20.2 59.8l-3.5 3.5"/></g>
+        <circle class="halo" cx="40" cy="40" r="30" stroke-width="2" opacity="0"/>
+        <circle cx="40" cy="40" r="26" stroke-width="2"/>
+        <g class="press"><circle class="cap" cx="40" cy="40" r="19" stroke-width="3"/><circle cx="40" cy="40" r="12" stroke="#000" stroke-width="1.5" opacity=".5"/></g>
+      </svg></button><div class="nuke-lab">LAUNCH</div></div>
       <div class="picks" role="group" aria-label="What to fire">
         <button class="p" data-s="LinkedIn post" aria-pressed="true">LINKEDIN POST</button>
         <button class="p" data-s="deck slide" aria-pressed="false">DECK SLIDE</button>
