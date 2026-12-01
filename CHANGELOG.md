@@ -4,6 +4,14 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ---
 
+## [Unreleased] — 2026-12-01
+
+- [web] Connector card follows ChatGPT's inline rules: inside ChatGPT the card opens on So what only; the depth switch and Fire back live in the full-screen war room. Claude keeps the full card. Preview: nubble.me/chat-card?host=chatgpt. Card resource renamed to ui://nubble/rival-card-v2.html so ChatGPT fetches the new card.
+
+### Added
+- **Nubble connector** at `https://nubble.me/api/mcp` (`api/mcp.ts`): add it to Claude or ChatGPT as a custom connector. Tool `nubble_rivals(site)` returns the rival news for a watched site in three depths (So what, Executive summary, Original = quoted part plus link), every rival with a source link, and draws the approved card (`/chat-card`) inside the chat as an MCP Apps view. Read-only, no sign-in, watched sites only (step one of the agent access plan).
+- **Original quote saved**: `nubble_moves.quote`; the daily read keeps a quote only when its words are really in the page; older stories get one on first show.
+
 ## [iOS 1.2.0 (3) — 2026-10-13] — Dr HAOS's rounds
 
 ### Added

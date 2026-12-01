@@ -41,7 +41,7 @@ export async function readSite(w: Watch, now: Date, key: string) {
   const pool = found.map((h, i) => `[${i}] rival: ${h.rival}\n${h.url}\n${h.title}\n${h.description}`).join("\n\n");
   const out = await ask(
     "You are Nubble. For one startup you read its rivals' news and say what each item means for that startup. Plain words, short sentences. Use only the result text. Skip 'best tools' lists, comparison pages and reviews. A rival item must be about the rival itself; a 'Market' item must be real news about AI search, AI visibility or how AI describes brands. Never invent.",
-    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nResults:\n${pool}\n\nReturn {"items": [{"result": number, "title": string (for a rival item the rival name first; for a Market item the company or source first; under 80 characters), "label": "code-red" | "weakened" | "worth-knowing" | "none", "summary": string (executive summary: two or three plain sentences on what the rival did, from the result text only), "soWhat": string (one or two sentences: what it changes for ${w.site}; say "No change needed." when nothing)}]}. Include every real rival move, skip the rest. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
+    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nResults:\n${pool}\n\nReturn {"items": [{"result": number, "title": string (for a rival item the rival name first; for a Market item the company or source first; under 80 characters), "label": "code-red" | "weakened" | "worth-knowing" | "none", "summary": string (executive summary: two or three plain sentences on what the rival did, from the result text only), "soWhat": string (one or two sentences: what it changes for ${w.site}, spoken to its founder as \"you\" and \"your\", never by the company name; say "No change needed." when nothing)}]}. Include every real rival move, skip the rest. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
   );
   const rows = (Array.isArray(out.items) ? out.items : [])
     .map((x: any) => ({ x, h: found[Number(x.result)] }))
@@ -75,7 +75,7 @@ export async function annotate(w: Watch, key: string) {
   const pool = todo.map((m, i) => `[${i}] rival: ${m.rival}\ntitle: ${m.title}\n${m.url}\n${pages[i] || "(page could not be read; use the title only)"}`).join("\n\n");
   const out = await ask(
     "You are Nubble. For one startup you explain each rival move in plain words, short sentences. Use only the given text. Never invent numbers or facts.",
-    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nMoves:\n${pool}\n\nReturn {"items": [{"move": number, "summary": string (executive summary: two or three plain sentences on what the rival did), "label": "code-red" | "weakened" | "worth-knowing" | "none", "soWhat": string (one or two sentences: what it changes for ${w.site}; say "No change needed." when nothing)}]} with one item per move. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
+    `Startup: ${w.site}. Its main claim: ${w.main_claim ?? "unknown"}.\n\nMoves:\n${pool}\n\nReturn {"items": [{"move": number, "summary": string (executive summary: two or three plain sentences on what the rival did), "label": "code-red" | "weakened" | "worth-knowing" | "none", "soWhat": string (one or two sentences: what it changes for ${w.site}, spoken to its founder as \"you\" and \"your\", never by the company name; say "No change needed." when nothing), "quote": string (the one to three sentences of the page that carry the news, copied word for word from the given text, under 300 characters; empty when the page could not be read)}]} with one item per move. "code-red" only when the rival now makes the same main claim or ships the same product; "weakened" when it takes away part of what makes ${w.site} different.`,
   );
   const rows = (Array.isArray(out.items) ? out.items : [])
     .map((x: any) => ({ x, m: todo[Number(x.move)] }))
@@ -85,6 +85,38 @@ export async function annotate(w: Watch, key: string) {
       summary: x.summary ? String(x.summary).slice(0, 800) : null,
       so_what: x.soWhat ? String(x.soWhat).slice(0, 600) : "No change needed.",
       label: ["code-red", "weakened", "worth-knowing"].includes(x.label) ? x.label : null,
+      // Original = a quoted part plus the link (owner, 1 Dec). Kept only when it really is in the page text.
+      quote: realQuote(x.quote, pages[todo.indexOf(m)]),
     }));
   return rows.length ? Number(await rpc("nubble_job", { p_secret: key, p_action: "annotate", p_site: w.site, p_rows: rows })) : 0;
+}
+
+const flat = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** A model's quote counts only when its words appear in the page text as they are. */
+export function realQuote(q: unknown, page: string | undefined) {
+  const s = String(q ?? "").replace(/\s+/g, " ").trim();
+  if (s.length < 30 || !page) return null;
+  return flat(page).includes(flat(s)) ? s.slice(0, 600) : null;
+}
+
+/** The paragraph of a page that carries the story (most words shared with its title and summary), cut to whole
+ * sentences under 320 characters: the Original's quoted part. Null when no paragraph clearly matches. */
+export async function firstQuote(url: string, hint: string) {
+  const j: any = await fc("scrape", { url, formats: ["markdown"], onlyMainContent: true, timeout: 20000 });
+  const md = String(j?.data?.markdown ?? "");
+  const want = new Set(flat(hint).split(" ").filter((w) => w.length > 4));
+  let best = "", top = 0;
+  for (const raw of md.split(/\n\s*\n/)) {
+    const p = raw.replace(/\s+/g, " ").trim();
+    if (p.length < 100 || /^(#|>|!\[|\||\* |- |\[[^\]]*\]\([^)]*\)$)/.test(p) || /cookie|subscribe|sign up|newsletter|shareholder|all rights reserved/i.test(p)) continue;
+    const plain = p.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
+    const hits = new Set(flat(plain).split(" ").filter((w) => want.has(w))).size;
+    if (hits > top) { top = hits; best = plain; }
+  }
+  if (top < 3) return null;
+  const sentences = best.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [best];
+  let out = "";
+  for (const x of sentences) { if ((out + x).length > 320) break; out += x; }
+  return (out || best.slice(0, 300)).trim();
 }
