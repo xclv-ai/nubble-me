@@ -29,11 +29,13 @@ a{color:inherit}
 /* radar strip */
 .scene{position:relative;height:300px;border-bottom:1px solid var(--line)}
 .scene svg{position:absolute;left:0;top:0;width:100%;height:100%}
-.press{position:absolute;left:26px;top:22px;pointer-events:none}
+.press{position:absolute;left:22px;top:16px;cursor:pointer}
 .lab{font:800 13px/1 var(--sans);letter-spacing:.06em}
-.big{font:200 68px/1 var(--sans);letter-spacing:-.02em;margin-top:6px;color:var(--red)}
-.key-legend{color:var(--sand);margin-top:16px;font:600 12px/1.5 var(--sans);letter-spacing:.02em}
-.hits{color:var(--violet);margin-top:14px}
+.big{font:200 44px/1 var(--sans);letter-spacing:-.02em;margin-top:2px;width:150px;text-align:center;color:var(--red)}
+.scene svg.gauge{position:static;display:block;width:150px;height:96px;margin-top:8px;overflow:visible}
+.needle{transition:transform 1.2s cubic-bezier(.2,1.4,.4,1);transform-origin:75px 82px}
+.key-legend{color:var(--sand);margin-top:10px;font:600 12px/1.5 var(--sans);letter-spacing:.02em}
+.hits{color:var(--violet);margin-top:8px}
 .hits span{color:var(--green);font-weight:300;font-size:30px;vertical-align:middle;margin-left:6px}
 .tag{font:700 12px/1 var(--mono);letter-spacing:.04em;padding:6px 8px;border:1.5px solid;display:inline-block;white-space:nowrap;text-decoration:none;cursor:pointer;background:#000;transition:transform .15s}
 .tag:hover{transform:translateY(-1px)}
@@ -60,7 +62,7 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .sw{display:flex;gap:8px;margin-bottom:22px}
 .sw button{flex:1;background:none;border:2px solid #fff;border-radius:999px;padding:9px 0;font:500 16px/1 var(--sans);color:#fff;cursor:pointer;transition:background .15s,color .15s}
 .sw button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#000;font-weight:700}
-.sw button:focus-visible,.fb:focus-visible,.p:focus-visible,.k:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.sw button:focus-visible,.fb:focus-visible,.nuke:focus-visible,.p:focus-visible,.k:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .body{touch-action:pan-y;user-select:text;min-height:80px}
 .body>div{animation:in .22s ease-out}
 @keyframes in{from{opacity:0;transform:translateX(var(--dx,12px))}to{opacity:1;transform:none}}
@@ -73,12 +75,22 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 .hint{font:500 12px/1 var(--mono);color:#55555c;margin-top:16px;letter-spacing:.04em}
 
 /* fire back: the loudest thing, right under the news */
-.fire{margin-top:22px;border-top:2px dashed var(--green);padding:22px 28px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:radial-gradient(120% 140% at 0% 0%,rgba(34,211,122,.14),transparent 60%)}
-.fb{background:var(--green);color:#000;font:800 24px/1 var(--sans);letter-spacing:.06em;padding:16px 22px;white-space:nowrap;border:0;cursor:pointer;transition:filter .15s,transform .1s}
-.fb[disabled]{background:#000;color:var(--green);box-shadow:inset 0 0 0 3px var(--green);cursor:not-allowed}
-.fb:not([disabled]){box-shadow:0 0 0 0 rgba(34,211,122,.6);animation:arm 1.2s ease-out infinite}
-@keyframes arm{to{box-shadow:0 0 0 14px rgba(34,211,122,0)}}
-.fb:active{transform:scale(.97)}
+.fire{margin-top:22px;border-top:2px dashed var(--red);padding:22px 28px 24px;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;background:radial-gradient(120% 160% at 0% 0%,rgba(255,59,92,.22),transparent 62%)}
+/* FIRE BACK: aggressive red, double stroke; armed = solid red that throbs */
+.fb{background:#000;color:var(--red);font:900 22px/1 var(--sans);letter-spacing:.07em;padding:14px 16px;white-space:nowrap;border:3px solid var(--red);outline:2px solid var(--red);outline-offset:4px;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.fb[disabled]{cursor:not-allowed}
+.fb:not([disabled]){background:var(--red);color:#000;animation:arm 1s ease-out infinite}
+@keyframes arm{0%{box-shadow:0 0 0 0 rgba(255,59,92,.7)}100%{box-shadow:0 0 0 18px rgba(255,59,92,0)}}
+.fb:active,.nuke:active .dome{transform:scale(.95)}
+/* the launch button: red dome in a hazard ring */
+.nuke{width:78px;height:78px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none;
+  background:repeating-conic-gradient(var(--yellow) 0 15deg,#000 15deg 30deg);box-shadow:0 0 0 2px var(--red),0 0 0 6px #000,0 0 0 8px var(--red)}
+.nuke .dome{position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa9 0,#ff3b5c 34%,#a3001b 78%,#5a000f 100%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.55),0 3px 0 #3a0009;transition:transform .1s,filter .2s}
+.nuke[disabled]{cursor:not-allowed}
+.nuke[disabled] .dome{filter:saturate(.45) brightness(.6)}
+.nuke:not([disabled]) .dome{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{filter:brightness(1.25) drop-shadow(0 0 10px #ff3b5c)}}
+.nuke-lab{font:800 11px/1 var(--mono);letter-spacing:.1em;color:var(--red);text-align:center;margin-top:8px}
 .picks{display:grid;grid-template-columns:auto auto;gap:6px}
 .p{font:700 12px/1 var(--mono);letter-spacing:.04em;padding:6px 8px;border:1.5px solid #fff;color:#fff;background:none;cursor:pointer;text-align:left}
 .p[aria-pressed=true]{background:#fff;color:#000}
@@ -114,6 +126,7 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
       <svg viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet" id="radar" aria-label="Radar: you in the centre, rivals as targets, closer means more danger"></svg>
       <div class="press">
         <div class="lab" style="color:var(--blue)">PRESSURE</div>
+        <svg class="gauge" id="gauge" viewBox="0 0 150 96" width="150" height="96" aria-hidden="true"></svg>
         <div class="big" id="pressure">0</div>
         <div class="key-legend">CLOSER = MORE DANGER<br>BIGGER = HARDER HIT</div>
         <div class="lab hits">HITS<span id="hits">00</span></div>
@@ -135,6 +148,7 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 
     <div class="fire">
       <button class="fb" id="fire" disabled>FIRE BACK</button>
+      <div><button class="nuke" id="nuke" disabled aria-label="Launch"><span class="dome"></span></button><div class="nuke-lab">LAUNCH</div></div>
       <div class="picks" role="group" aria-label="What to fire">
         <button class="p" data-s="LinkedIn post" aria-pressed="true">LINKEDIN POST</button>
         <button class="p" data-s="deck slide" aria-pressed="false">DECK SLIDE</button>
@@ -250,6 +264,27 @@ function drawRadar(d){
 }
 function focusTarget(i){ document.querySelectorAll(".target").forEach(t=>t.classList.toggle("dim",i>=0&&+t.dataset.i!==i)); }
 
+
+/* ---------- pressure gauge: thin line dial, needle sweeps to the score; tap to replay ---------- */
+function drawGauge(v){
+  const g=document.getElementById("gauge"); g.innerHTML=""; const cx=75, cy=82, r=62;
+  const ang=s=>Math.PI*(1-s/100); // 0 = left, 100 = right
+  const pt=(s,rr)=>[cx+rr*Math.cos(ang(s)), cy-rr*Math.sin(ang(s))];
+  const arc=(a,b,col,w)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);el("path",{d:`M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`,stroke:col,"stroke-width":w,fill:"none"},g);};
+  arc(0,50,"#3a3a40",1.5); arc(50,80,"#ffd21f",2); arc(80,100,"#ff3b5c",3);
+  for(let s=0;s<=100;s+=10){const big=s%50===0, [x1,y1]=pt(s,r+4), [x2,y2]=pt(s,r+(big?14:10));
+    el("line",{x1,y1,x2,y2,stroke:s>=80?"#ff3b5c":s>=50?"#ffd21f":"#77777f","stroke-width":big?2.4:1.4,"stroke-linecap":"round"},g);}
+  const n=el("g",{class:"needle"},g);
+  el("line",{x1:cx,y1:cy,x2:cx-r+8,y2:cy,stroke:"#ff3b5c","stroke-width":3,"stroke-linecap":"round"},n);
+  el("circle",{cx,cy,r:5,fill:"#ff3b5c"},g);
+  n.style.transform="rotate(0deg)";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ n.style.transform=`rotate(${v/100*180}deg)`; }));
+  // count the number up with the needle
+  const out=document.getElementById("pressure"), t0=performance.now();
+  (function tick(now){const k=Math.min(1,(now-t0)/1100); out.textContent=Math.round(v*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(tick);})(t0);
+}
+document.querySelector(".press").addEventListener("click",()=>{ if(data) drawGauge(data.pressure); });
+
 /* ---------- story + depth switch ---------- */
 let depth=2, data=null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -268,7 +303,7 @@ function showDepth(d,dir){
 }
 function render(d){
   data=d; const s=d.story, L=LABELS[s.label]||LABELS["worth-knowing"];
-  document.getElementById("pressure").textContent=d.pressure;
+  drawGauge(d.pressure);
   document.getElementById("hits").textContent=String(d.hits).padStart(2,"0");
   const lab=document.getElementById("label"); lab.textContent=L[0]; lab.className="code "+L[1];
   const w=document.getElementById("when"); w.textContent=`${s.rival} · ${fmtDay(s.day)}`; w.style.color=L[2];
@@ -292,19 +327,20 @@ document.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest("
 let pick="LinkedIn post";
 document.querySelectorAll(".p").forEach(p=>p.addEventListener("click",()=>{ pick=p.dataset.s;
   document.querySelectorAll(".p").forEach(q=>q.setAttribute("aria-pressed",q===p)); }));
-const keys=[...document.querySelectorAll(".k")], fire=document.getElementById("fire");
+const keys=[...document.querySelectorAll(".k")], fire=document.getElementById("fire"), nuke=document.getElementById("nuke");
 keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true");
   const n=keys.filter(x=>x.getAttribute("aria-pressed")==="true").length;
   document.getElementById("keylab").textContent=`KEYS ${n} / 2`;
-  document.getElementById("fuse").classList.toggle("lit",n===2); fire.disabled=n<2; }));
-fire.addEventListener("click",async()=>{ const s=data.story;
+  document.getElementById("fuse").classList.toggle("lit",n===2); fire.disabled=nuke.disabled=n<2; }));
+async function launch(){ const s=data.story;
   const text=`Write a ${pick} for ${data.site} that fires back at this rival move. Rival: ${s.rival}, ${fmtDay(s.day)}: "${s.title}" (${s.original.url}). What it means for us: ${s.so_what.replace(/\*/g,"")} Keep it in our voice, plain and sharp.`;
   const out=document.getElementById("sent");
   if(inHost){ const r=await rpc("ui/message",{role:"user",content:{type:"text",text}});
     out.textContent=r?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
   else { out.textContent=`Fired. In Claude or ChatGPT this asks the chat to write your ${pick} from this story.`; }
   out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false"));
-  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); fire.disabled=true; sendSize(); });
+  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); fire.disabled=nuke.disabled=true; sendSize(); }
+fire.addEventListener("click",launch); nuke.addEventListener("click",launch);
 
 /* ---------- open war room: full screen in the chat, or the dashboard ---------- */
 document.getElementById("full").addEventListener("click",async e=>{
