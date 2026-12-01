@@ -63,6 +63,8 @@ Drop any rival you cannot link.
 For each rival (up to six), search news from the last seven days for `"<rival name>"`. With Firecrawl search use `tbs: "qdr:w"` and `sources: ["news"]`; if that returns nothing, search the web with the same time limit.
 Also run one market search for this week: the company's market in a few words plus "news".
 Keep a result only if its title or text really names that rival (or, for the market search, is real news about this market). Drop duplicates.
+Watch for name twins: a different company with the same or a similar name (a kids' game called "Pok Pok" is not the brand tool POKPOK). Drop those.
+Sponsored listings ("Brand Connect", "partner content"), award lists and "top 10 tools" press releases are not moves. Drop them.
 
 ## Step 4. Keep only what touches this company
 
@@ -71,7 +73,7 @@ Keep at most ten stories, most dangerous first.
 
 ## Step 5. Read each kept story
 
-Scrape each story's page (markdown, main content only). If a page cannot be read, use the search result text and say "(page could not be read)" under its Original.
+Scrape each story's page (markdown, main content only). News sites often append other articles below the story: quote only from the story itself. If a page cannot be read, use the search result text and say "(page could not be read)" under its Original.
 From that text only, write:
 
 - **Label**, one of:
@@ -88,7 +90,7 @@ Default view is **So What**. Show all stories like this, in this order:
 
 ```
 Your market this week: <company>  ·  <date range>
-Rivals watched: <Rival A> (<link>) · <Rival B> (<link>) · ...
+Rivals watched: <Rival A> (<link>) · <Rival B> (<link>, quiet this week) · ...
 
 1. CODE RED · <Rival> · <headline, under 80 characters>
    <So What>
