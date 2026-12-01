@@ -63,14 +63,14 @@ const ADD_TOOL = {
     "its rivals (found by a live web search, each with the link where it was found), its sensitive topics (where a rival's move would hurt most), " +
     "and its brand statements (claims copied word for word from its own site). Use it when someone says 'add my site', 'watch my company', or gives a web address Nubble does not watch yet. " +
     "Show the three lists as they are and ask the person to confirm or correct them. Never add rivals, topics or statements of your own. " +
-    "When they confirm (or give corrections), call nubble_watch_site.",
+    "When they confirm (or give corrections), call nubble_watch_site. " +
+    "If the person has not said their web address, call it without site: Nubble shows a field to type it in.",
   inputSchema: {
     type: "object",
     properties: {
-      site: { type: "string", description: "The company's web address, for example notion.so" },
+      site: { type: "string", description: "The company's web address, for example notion.so. Leave out when the person has not given it." },
       about: { type: "string", description: "Optional: the person's own words about what the company sells and who its rivals are." },
     },
-    required: ["site"],
     additionalProperties: false,
   },
   annotations: { title: "Nubble: add my site", readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
@@ -98,6 +98,8 @@ const WATCH_TOOL = {
       rivals: { type: "array", items: { type: "string" }, description: "Optional: the rival names to watch, after the person's corrections." },
       topics: { type: "array", items: { type: "string" }, description: "Optional: the sensitive topics to watch, after the person's corrections." },
       statements: { type: "array", items: { type: "string" }, description: "Optional: the brand statements to defend, after the person's corrections." },
+      products: { type: "array", items: { type: "string" }, description: "Optional: the product names to protect, after the person's corrections." },
+      edge: { type: "array", items: { type: "string" }, description: "Optional: what makes the company different, after the person's corrections." },
     },
     required: ["site"],
     additionalProperties: false,
@@ -125,6 +127,7 @@ async function isOwner(key: string | undefined) {
 }
 
 async function addSite(args: any) {
+  if (!String(args?.site ?? "").trim()) return { text: "Nubble needs the company's web address. A field to type it in is shown in the card; or just say it in the chat.", card: { kind: "ask" } };
   const site = siteOf(args?.site);
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return { text: "Which company? Give me its web address, for example notion.so.", error: true };
   const key = process.env.CRON_SECRET!;
@@ -136,6 +139,12 @@ async function addSite(args: any) {
   const text = [
     `Nubble read ${site}${d.name && d.name !== site ? ` (${d.name})` : ""}. It sells: ${d.sells}`,
     ``,
+    `Your products (what Nubble protects):`,
+    ...(d.products.length ? d.products.map((x, i) => `${i + 1}. ${x.name}: ${x.what}`) : ["None named on the homepage."]),
+    ``,
+    `Your edge (what makes you different, as your site shows it):`,
+    ...(d.edge.length ? d.edge.map((x, i) => `${i + 1}. ${x.text}`) : ["Nothing clear on the homepage. Tell me in one sentence."]),
+    ``,
     `Rivals, found by a live web search (each with the page that names it):`,
     ...(d.rivals.length ? d.rivals.map((r, i) => `${i + 1}. ${r.name}. Found at: ${r.url}`) : ["None found. Name two or three rivals and Nubble will find their links."]),
     ``,
@@ -145,7 +154,7 @@ async function addSite(args: any) {
     `Brand statements (copied word for word from ${site}; a rival copying one is code red):`,
     ...(d.statements.length ? d.statements.map((s, i) => `${i + 1}. "${s.text}"`) : ["None could be quoted from the homepage. Give me the one sentence you lead with."]),
     ``,
-    `Ask the person to confirm or correct these three lists. Then call nubble_watch_site with site "${site}" and only what they changed.`,
+    `Ask the person to confirm or correct these lists. Then call nubble_watch_site with site "${site}" and only what they changed.`,
   ].join("\n");
   return { text, card: { kind: "setup", ...d } };
 }
@@ -154,11 +163,11 @@ async function watchSite(args: any) {
   const site = siteOf(args?.site);
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return { text: "Which company? Give me its web address.", error: true };
   const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : undefined);
-  const r: any = await confirmSite(site, { rivals: list(args?.rivals), topics: list(args?.topics), statements: list(args?.statements) }, process.env.CRON_SECRET!);
+  const r: any = await confirmSite(site, { rivals: list(args?.rivals), topics: list(args?.topics), statements: list(args?.statements), products: list(args?.products), edge: list(args?.edge) }, process.env.CRON_SECRET!);
   if (r.error) return { text: r.error, error: true };
   const head = [
     `Nubble now watches ${site} every morning: ${r.rivals.map((x: any) => x.name).join(", ")}.`,
-    `Topics: ${r.topics.map((t: any) => t.topic).join(", ") || "none"}.`,
+    `Protecting: ${r.products.map((x: any) => x.name).join(", ") || "your company"}. Topics: ${r.topics.map((t: any) => t.topic).join(", ") || "none"}.`,
     ...(r.dropped.length ? [`Dropped, because no page found names them: ${r.dropped.join(", ")}.`] : []),
     ``,
   ].join("\n");

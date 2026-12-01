@@ -10,7 +10,9 @@ import { readSite, realQuote, type Watch } from "./_read.js";
 export type Rival = { name: string; url: string; foundAt: string };
 export type Topic = { topic: string; why: string };
 export type Statement = { text: string; url: string };
-export type Draft = { site: string; name: string; sells: string; whoBuys: string; rivals: Rival[]; topics: Topic[]; statements: Statement[]; read_at: string };
+export type Product = { name: string; what: string };
+export type Edge = { text: string };
+export type Draft = { site: string; name: string; sells: string; whoBuys: string; products: Product[]; edge: Edge[]; rivals: Rival[]; topics: Topic[]; statements: Statement[]; read_at: string };
 
 const first = (name: string) => name.toLowerCase().split(/[\s.]/)[0];
 const names = (h: Hit, name: string) => `${h.title} ${h.description}`.toLowerCase().includes(first(name));
@@ -29,6 +31,8 @@ export async function draftSite(site: string, about?: string): Promise<Draft> {
       `"name": string (the company or product name as the page writes it), ` +
       `"sells": string (what the product does, one plain line), ` +
       `"whoBuys": string (the buyer), ` +
+      `"products": [{"name": string (the product or plan name as the page writes it), "what": string (one plain line: what it does)}] (1 to 5 products the page names; one entry for the whole company when it sells one thing), ` +
+      `"edge": string[] (2 to 4 short plain sentences: what makes this company different from others in its market, as the page shows it: what it does that others do not, proof it gives, numbers it cites. Your words, the page's facts. Nothing the page does not say), ` +
       `"statements": string[] (3 to 5 claims the company makes about itself: what it promises, what makes it different. Copy each one word for word from the page, one full sentence or headline each, the strongest first), ` +
       `"topics": [{"topic": string (2 to 5 words, a subject someone would search news for), "why": string (one plain sentence: why a rival's move here would hurt ${site}, tied to what the page says)}] (3 to 5 topics: where a rival's launch, price cut or copied claim would hurt this company most), ` +
       `"searchQuery": string (a web search phrase that finds lists of this product's competitors, for example "best AI meeting note taker tools")}`,
@@ -43,6 +47,15 @@ export async function draftSite(site: string, about?: string): Promise<Draft> {
     .slice(0, 5)
     .map((t: any) => ({ topic: String(t.topic).slice(0, 60), why: String(t.why ?? "").slice(0, 240) }));
   const name = String(p.name || site).trim();
+  const products: Product[] = (Array.isArray(p.products) ? p.products : [])
+    .filter((x: any) => x?.name)
+    .slice(0, 5)
+    .map((x: any) => ({ name: String(x.name).slice(0, 80), what: String(x.what ?? "").slice(0, 200) }));
+  const edge: Edge[] = (Array.isArray(p.edge) ? p.edge : [])
+    .map((x: unknown) => String(x ?? "").trim())
+    .filter((x: string) => x.length > 10)
+    .slice(0, 4)
+    .map((text: string) => ({ text: text.slice(0, 240) }));
 
   // 3. rivals: direct rivals and major players, only companies named in a live search, each with its link
   const both = await Promise.all([
@@ -66,7 +79,7 @@ export async function draftSite(site: string, about?: string): Promise<Draft> {
       .slice(0, 7)
       .map((r: any) => ({ name: r.name, url: r.hit.url, foundAt: hostOf(r.hit.url) }));
   }
-  return { site, name, sells: String(p.sells ?? ""), whoBuys: String(p.whoBuys ?? ""), rivals, topics, statements, read_at: new Date().toISOString() };
+  return { site, name, sells: String(p.sells ?? ""), whoBuys: String(p.whoBuys ?? ""), products, edge, rivals, topics, statements, read_at: new Date().toISOString() };
 }
 
 /** A rival the person added by name: find a page that names it, live. Dropped when nothing names it. */
@@ -76,7 +89,7 @@ async function linkFor(name: string): Promise<Rival | null> {
   return h ? { name, url: h.url, foundAt: hostOf(h.url) } : null;
 }
 
-export type Fix = { rivals?: (string | { name: string; url?: string })[]; topics?: string[]; statements?: string[] };
+export type Fix = { rivals?: (string | { name: string; url?: string })[]; topics?: string[]; statements?: string[]; products?: string[]; edge?: string[] };
 
 /** Save the confirmed lists (the draft, with the person's corrections), switch the daily reading on, read once now. */
 export async function confirmSite(site: string, fix: Fix, key: string) {
@@ -103,10 +116,15 @@ export async function confirmSite(site: string, fix: Fix, key: string) {
   const statements: Statement[] = fix.statements?.length
     ? fix.statements.slice(0, 6).map((t) => ({ text: String(t).slice(0, 400), url: draft?.statements.find((s) => s.text === t)?.url ?? "added by you" }))
     : draft?.statements ?? [];
+  const whatOf = new Map((draft?.products ?? []).map((x) => [x.name.toLowerCase(), x.what]));
+  const products: Product[] = fix.products?.length
+    ? fix.products.slice(0, 6).map((n) => ({ name: String(n).slice(0, 80), what: whatOf.get(String(n).toLowerCase()) ?? "Added by you." }))
+    : draft?.products ?? [];
+  const edge: Edge[] = fix.edge?.length ? fix.edge.slice(0, 5).map((t) => ({ text: String(t).slice(0, 240) })) : draft?.edge ?? [];
   if (!rivals.length) return { error: `No rival with a source link is left for ${site}, so there is nothing to watch. Name one or two rivals.` };
-  await rpc("nubble_job", { p_secret: key, p_action: "confirm", p_site: site, p_rows: { rivals, topics, statements, main_claim: statements[0]?.text ?? null } });
-  const w: Watch = { site, main_claim: statements[0]?.text ?? null, rivals, topics, statements };
+  await rpc("nubble_job", { p_secret: key, p_action: "confirm", p_site: site, p_rows: { rivals, topics, statements, products, edge, main_claim: statements[0]?.text ?? null } });
+  const w: Watch = { site, main_claim: statements[0]?.text ?? null, rivals, topics, statements, products, edge };
   const added = await readSite(w, new Date(), key);
   await rpc("nubble_job", { p_secret: key, p_action: "stamp", p_site: site });
-  return { added, rivals, topics, statements, dropped };
+  return { added, rivals, topics, statements, products, edge, dropped };
 }

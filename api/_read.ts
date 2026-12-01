@@ -4,12 +4,14 @@ import { ask, fc, rpc, search, type Hit } from "./_lib.js";
 type Rival = { name: string };
 type Topic = { topic: string };
 type Statement = { text: string };
-export type Watch = { site: string; main_claim: string | null; rivals: Rival[]; topics?: Topic[]; statements?: Statement[]; last_run?: string | null };
+export type Watch = { site: string; main_claim: string | null; rivals: Rival[]; topics?: Topic[]; statements?: Statement[]; products?: { name: string }[]; edge?: { text: string }[]; last_run?: string | null };
 
 /** Sites added with "add your site" carry their own sensitive topics and brand statements; pokpok.ai keeps the original reading. */
 const marketQuery = (w: Watch) => (w.topics?.length ? w.topics.slice(0, 3).map((t) => t.topic).join(" OR ") : MARKET_QUERY);
 const marketIs = (w: Watch) => (w.topics?.length ? w.topics.map((t) => t.topic).join(", ") : "AI search, AI visibility or how AI describes brands");
-const claims = (w: Watch) => (w.statements && w.statements.length > 1 ? ` Its other brand statements: ${w.statements.slice(1).map((s) => `"${s.text}"`).join(" ")}.` : "");
+const claims = (w: Watch) => (w.statements && w.statements.length > 1 ? ` Its other brand statements: ${w.statements.slice(1).map((s) => `"${s.text}"`).join(" ")}.` : "") +
+  (w.products?.length ? ` Its products: ${w.products.map((p) => p.name).join(", ")}.` : "") +
+  (w.edge?.length ? ` What makes it different: ${w.edge.map((e) => e.text).join(" ")}` : "");
 
 /** This week's news in the category every watched site sits in (one category today: AI search visibility and brand perception). */
 const MARKET_QUERY = "AI search visibility OR \"generative engine optimization\" OR \"brand perception\" AI";

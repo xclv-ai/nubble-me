@@ -26,7 +26,7 @@ body.preview .card{border:1px solid #2c2c31;border-radius:18px}
 .h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .h b{font:700 13px/1 var(--mono);letter-spacing:.14em}
 .h span{color:var(--dim);font:400 13px/1.3 var(--sans)}
-.rv .h b{color:var(--red)}.tp .h b{color:var(--yellow)}.st .h b{color:var(--green)}
+.pr .h b,.ed .h b{color:#fff}.rv .h b{color:var(--red)}.tp .h b{color:var(--yellow)}.st .h b{color:var(--green)}
 ul{list-style:none;display:grid;gap:8px}
 li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid #2a2a30;border-radius:10px;cursor:pointer;transition:opacity .15s,border-color .15s}
 li:hover{border-color:#44444c}
@@ -45,6 +45,16 @@ li[aria-checked=false] .main{text-decoration:line-through}
 .go button:disabled{opacity:.5;cursor:default}
 .go button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .go p{color:var(--dim);font:400 14px/1.4 var(--sans);flex:1;min-width:200px}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input,.ask input{flex:1;min-width:0;background:#0d0d10;border:1px solid #3a3a42;border-radius:10px;color:#fff;font:500 16px/1 var(--sans);padding:12px 14px}
+.add input:focus,.ask input:focus{outline:2px solid var(--yellow);outline-offset:1px}
+.add button,.ask button{background:none;border:2px solid #fff;border-radius:999px;color:#fff;font:700 13px/1 var(--mono);letter-spacing:.08em;padding:0 16px;cursor:pointer}
+.ask{display:none;padding:22px 0 6px}
+.ask .row{display:flex;gap:10px;margin-top:12px}
+.ask button{background:var(--green);border-color:var(--green);color:#000;padding:0 22px;font-size:14px}
+.ask p{color:#cfcfd4;font:400 16px/1.45 var(--sans)}
+body.asking .ask{display:block}body.asking .lists,body.asking .step{display:none}
+.new .sub{color:var(--yellow)}
 .sent{color:var(--green);font:600 14px/1.4 var(--sans);margin-top:10px;min-height:1em}
 @media (max-width:520px){.card{padding:18px 16px}.site{font-size:22px}}
 </style></head>
@@ -54,10 +64,17 @@ li[aria-checked=false] .main{text-decoration:line-through}
     <div><div class="brand">NUBBLE · ADD YOUR SITE</div><div class="site" id="site">Nubble</div><div class="sells" id="sells">This card opens inside Claude or ChatGPT when you ask Nubble to add your site.</div></div>
     <div class="step">CONFIRM OR CORRECT</div>
   </div>
-  <div class="block rv"><div class="h"><b>RIVALS</b><span>found by a live web search, each with the page that names it</span></div><ul id="rivals"></ul></div>
+  <div class="ask"><p>Paste your website. Nubble reads it and works out your products, your edge and your rivals. You only correct.</p>
+    <form class="row" id="askf"><input id="askin" type="text" inputmode="url" autocomplete="url" placeholder="yourcompany.com" aria-label="Your website"><button>READ IT</button></form></div>
+  <div class="lists">
+  <div class="block pr"><div class="h"><b>YOUR PRODUCTS</b><span>what Nubble protects</span></div><ul id="products"></ul></div>
+  <div class="block ed"><div class="h"><b>YOUR EDGE</b><span>what makes you different, as your site shows it</span></div><ul id="edge"></ul></div>
+  <div class="block rv"><div class="h"><b>RIVALS</b><span>found by a live web search, each with the page that names it</span></div><ul id="rivals"></ul>
+    <form class="add" id="addf"><input id="addin" type="text" placeholder="Add a rival: name or website" aria-label="Add a rival"><button>ADD</button></form></div>
   <div class="block tp"><div class="h"><b>SENSITIVE TOPICS</b><span>where a rival's move hurts most: watched hardest</span></div><ul id="topics"></ul></div>
   <div class="block st"><div class="h"><b>BRAND STATEMENTS</b><span>your claims, word for word from your site: a rival copying one is code red</span></div><ul id="statements"></ul></div>
-  <div class="go"><button id="ok" disabled>LOOKS RIGHT · START WATCHING</button><p>Tap anything wrong to drop it. To add a rival or fix a line, just say it in the chat.</p></div>
+  </div>
+  <div class="go lists"><button id="ok" disabled>LOOKS RIGHT · START WATCHING</button><p>Tap anything wrong to drop it. To fix a line, just say it in the chat.</p></div>
   <div class="sent" id="sent" role="status"></div>
 </div>
 <script>
@@ -70,8 +87,8 @@ function sendSize(){ note("ui/notifications/size-changed",{height:Math.ceil(docu
 function openLink(url){ if(inHost) rpc("ui/open-link",{url}); else window.open(url,"_blank","noopener"); }
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function readResult(p){ if(!p) return null;
-  if(p.structuredContent && p.structuredContent.kind==="setup") return p.structuredContent;
-  if(p.kind==="setup") return p;
+  if(p.structuredContent && /^(setup|ask)$/.test(p.structuredContent.kind)) return p.structuredContent;
+  if(/^(setup|ask)$/.test(p.kind)) return p;
   if(p.result) return readResult(p.result);
   return null; }
 
@@ -83,11 +100,24 @@ function item(ul, main, sub, url){
   li.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); flip(); } });
   ul.appendChild(li); return li;
 }
-function render(d){ data=d;
+function ask(){ document.body.classList.add("asking"); document.getElementById("site").textContent="Add your site"; document.getElementById("sells").textContent=""; sendSize(); }
+async function say(text){ let r=inHost?await rpc("ui/message",{role:"user",content:{type:"text",text}}):null;
+  if(!r && window.openai && window.openai.sendFollowUpMessage){ try{ await window.openai.sendFollowUpMessage({prompt:text}); r=true; }catch(_){ r=null; } } return r; }
+document.getElementById("askf").addEventListener("submit",async e=>{ e.preventDefault();
+  const v=document.getElementById("askin").value.trim(); const out=document.getElementById("sent"); if(!/\.[a-z]{2,}/i.test(v)){ out.textContent="That does not look like a web address."; return; }
+  const r=await say(`Add ${v} to Nubble.`); out.textContent=r?"Reading your site. It takes about half a minute.":inHost?`The chat did not take it. Say: "add ${v} to Nubble".`:"In Claude or ChatGPT this reads your site."; sendSize(); });
+document.getElementById("addf").addEventListener("submit",e=>{ e.preventDefault();
+  const i=document.getElementById("addin"); const v=i.value.trim(); if(!v) return;
+  const li=item(document.getElementById("rivals"),v,"Added by you. Nubble finds its link live when you confirm. No link, no watch."); li.dataset.v=v; li.classList.add("new"); i.value=""; sendSize(); });
+function render(d){ if(d.kind==="ask"){ ask(); return; } document.body.classList.remove("asking"); data=d;
   document.getElementById("site").textContent=d.name&&d.name!==d.site?`${d.name} · ${d.site}`:d.site;
   document.getElementById("sells").textContent=d.sells||"";
-  const R=document.getElementById("rivals"), T=document.getElementById("topics"), S=document.getElementById("statements");
-  R.innerHTML=T.innerHTML=S.innerHTML="";
+  const R=document.getElementById("rivals"), T=document.getElementById("topics"), S=document.getElementById("statements"), P=document.getElementById("products"), E=document.getElementById("edge");
+  R.innerHTML=T.innerHTML=S.innerHTML=P.innerHTML=E.innerHTML="";
+  (d.products||[]).forEach(x=>item(P,x.name,x.what).dataset.v=x.name);
+  (d.edge||[]).forEach(x=>item(E,x.text).dataset.v=x.text);
+  if(!(d.products||[]).length) P.innerHTML=`<div class="none">No product named on the homepage. Name them in the chat.</div>`;
+  if(!(d.edge||[]).length) E.innerHTML=`<div class="none">Nothing clear on the homepage. Say in one sentence what makes you different.</div>`;
   d.rivals.forEach(r=>item(R,r.name,null,r.url).dataset.v=r.name);
   d.topics.forEach(t=>item(T,t.topic,t.why).dataset.v=t.topic);
   d.statements.forEach(s=>item(S,`“${s.text}”`).dataset.v=s.text);
@@ -98,11 +128,11 @@ function render(d){ data=d;
 const kept=id=>[...document.querySelectorAll(`#${id} li[aria-checked=true]`)].map(li=>li.dataset.v);
 const dropped=id=>[...document.querySelectorAll(`#${id} li[aria-checked=false]`)].map(li=>li.dataset.v);
 document.getElementById("ok").addEventListener("click",async()=>{ if(!data) return;
-  const drop=[...dropped("rivals"),...dropped("topics"),...dropped("statements")];
-  const text=`Start watching ${data.site} with Nubble.` + (drop.length?` Call nubble_watch_site with site "${data.site}", rivals ${JSON.stringify(kept("rivals"))}, topics ${JSON.stringify(kept("topics"))}, statements ${JSON.stringify(kept("statements"))}. I dropped: ${drop.join("; ")}.`:` The three lists look right: call nubble_watch_site with site "${data.site}".`);
+  const L=["products","edge","rivals","topics","statements"];
+  const drop=L.flatMap(dropped), added=[...document.querySelectorAll("#rivals li.new[aria-checked=true]")].map(li=>li.dataset.v);
+  const text=`Start watching ${data.site} with Nubble.` + (drop.length||added.length?` Call nubble_watch_site with site "${data.site}", `+L.map(k=>`${k} ${JSON.stringify(kept(k))}`).join(", ")+`.${drop.length?` I dropped: ${drop.join("; ")}.`:""}${added.length?` I added rivals: ${added.join(", ")}.`:""}`:` The lists look right: call nubble_watch_site with site "${data.site}".`);
   const out=document.getElementById("sent"); const b=document.getElementById("ok"); b.disabled=true;
-  let r=inHost?await rpc("ui/message",{role:"user",content:{type:"text",text}}):null;
-  if(!r && window.openai && window.openai.sendFollowUpMessage){ try{ await window.openai.sendFollowUpMessage({prompt:text}); r=true; }catch(_){ r=null; } }
+  const r=await say(text);
   out.textContent=r?"Sent. Nubble is reading this week's rival news now; it takes about a minute.":inHost?`The chat did not take it. Say: "looks right, start watching ${data.site}".`:"In Claude or ChatGPT this starts the daily reading.";
   if(!r) b.disabled=false; sendSize(); });
 
