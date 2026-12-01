@@ -82,11 +82,18 @@ export async function draftSite(site: string, about?: string): Promise<Draft> {
   return { site, name, sells: String(p.sells ?? ""), whoBuys: String(p.whoBuys ?? ""), products, edge, rivals, topics, statements, read_at: new Date().toISOString() };
 }
 
-/** A rival the person added by name: find a page that names it, live. Dropped when nothing names it. */
-async function linkFor(name: string): Promise<Rival | null> {
-  const hits = await search(`"${name}" official site`, 3).catch(() => [] as Hit[]);
-  const h = hits.find((x) => hostOf(x.url).includes(first(name))) ?? hits.find((x) => names(x, name));
-  return h ? { name, url: h.url, foundAt: hostOf(h.url) } : null;
+/** A rival the person added: a web address is used as it is; a name is found with a live search tied to this
+ * market, so a name twin (the Pok Pok kids' game for POKPOK) is not picked. Dropped when nothing names it. */
+async function linkFor(raw: string, market: string): Promise<Rival | null> {
+  if (/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(raw)) {
+    const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return { name: hostOf(url) || raw, url, foundAt: hostOf(url) };
+  }
+  const words = market.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+  const hits = await search(`"${raw}" ${market}`, 5).catch(() => [] as Hit[]);
+  const fits = (h: Hit) => names(h, raw) && words.some((w) => `${h.title} ${h.description}`.toLowerCase().includes(w));
+  const h = hits.find((x) => fits(x) && hostOf(x.url).includes(first(raw))) ?? hits.find(fits);
+  return h ? { name: raw, url: h.url, foundAt: hostOf(h.url) } : null;
 }
 
 export type Fix = { rivals?: (string | { name: string; url?: string })[]; topics?: string[]; statements?: string[]; products?: string[]; edge?: string[] };
@@ -95,6 +102,7 @@ export type Fix = { rivals?: (string | { name: string; url?: string })[]; topics
 export async function confirmSite(site: string, fix: Fix, key: string) {
   const draft: Draft | null = await rpc("nubble_job", { p_secret: key, p_action: "get_draft", p_site: site });
   if (!draft) return { error: `Nubble has no lists for ${site} yet. Add the site first.` };
+  const market = draft?.topics?.[0]?.topic ?? draft?.sells?.split(" ").slice(0, 6).join(" ") ?? "";
   const byName = new Map((draft?.rivals ?? []).map((r) => [r.name.toLowerCase(), r]));
   let rivals: Rival[] = draft?.rivals ?? [];
   const dropped: string[] = [];
@@ -105,7 +113,7 @@ export async function confirmSite(site: string, fix: Fix, key: string) {
       if (!nm) continue;
       const url = typeof raw === "string" ? undefined : raw.url;
       const known = byName.get(nm.toLowerCase());
-      const r = known ?? (url && /^https?:\/\//.test(url) ? { name: nm, url, foundAt: hostOf(url) } : await linkFor(nm));
+      const r = known ?? (url && /^https?:\/\//.test(url) ? { name: nm, url, foundAt: hostOf(url) } : await linkFor(nm, market));
       if (r) rivals.push(r); else dropped.push(nm);
     }
   }
