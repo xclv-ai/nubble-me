@@ -100,18 +100,23 @@ export function realQuote(q: unknown, page: string | undefined) {
   return flat(page).includes(flat(s)) ? s.slice(0, 600) : null;
 }
 
-/** The first real paragraph of a page, cut to whole sentences under 320 characters: the Original's quoted part. */
-export async function firstQuote(url: string) {
+/** The paragraph of a page that carries the story (most words shared with its title and summary), cut to whole
+ * sentences under 320 characters: the Original's quoted part. Null when no paragraph clearly matches. */
+export async function firstQuote(url: string, hint: string) {
   const j: any = await fc("scrape", { url, formats: ["markdown"], onlyMainContent: true, timeout: 20000 });
   const md = String(j?.data?.markdown ?? "");
+  const want = new Set(flat(hint).split(" ").filter((w) => w.length > 4));
+  let best = "", top = 0;
   for (const raw of md.split(/\n\s*\n/)) {
     const p = raw.replace(/\s+/g, " ").trim();
-    if (p.length < 120 || /^[#>!\[|*-]/.test(p) || /cookie|subscribe|sign up|newsletter/i.test(p)) continue;
+    if (p.length < 100 || /^(#|>|!\[|\||\* |- |\[[^\]]*\]\([^)]*\)$)/.test(p) || /cookie|subscribe|sign up|newsletter|shareholder|all rights reserved/i.test(p)) continue;
     const plain = p.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
-    const sentences = plain.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [plain];
-    let out = "";
-    for (const x of sentences) { if ((out + x).length > 320) break; out += x; }
-    return (out || plain.slice(0, 300)).trim();
+    const hits = new Set(flat(plain).split(" ").filter((w) => want.has(w))).size;
+    if (hits > top) { top = hits; best = plain; }
   }
-  return null;
+  if (top < 3) return null;
+  const sentences = best.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [best];
+  let out = "";
+  for (const x of sentences) { if ((out + x).length > 320) break; out += x; }
+  return (out || best.slice(0, 300)).trim();
 }

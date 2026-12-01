@@ -111,7 +111,7 @@ async function rivalsFor(args: any) {
   let quote = s.quote ?? null;
   if (!quote && process.env.FIRECRAWL_API_KEY) {
     // the daily read saves quotes from now on; older stories get theirs once, on first show, and keep it
-    quote = await firstQuote(s.url).catch(() => null);
+    quote = await firstQuote(s.url, `${s.title} ${s.summary ?? ""}`).catch(() => null);
     const key = process.env.CRON_SECRET;
     if (quote && key) await rpc("nubble_job", { p_secret: key, p_action: "quote", p_site: site, p_rows: [{ url: s.url, quote }] }).catch(() => 0);
   }
