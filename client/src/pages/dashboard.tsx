@@ -21,6 +21,8 @@ import { LUCE_3D_CSS, Luce3DCtx } from "./founders-luce-3d";
 import { Luce3DLayerV17 } from "./founders-luce-3d-v17";
 import { IntelFolder, Sendables } from "./founders-v5-parts";
 import { InvestorAnswers, LINE, MUTE, RED } from "./founders-v3";
+import Cockpit from "./cockpit";
+import { LiveBrief, LiveInvestor } from "./cockpit-live";
 
 const PressureGauge = lazy(() => import("./founders-gauge").then((m) => ({ default: () => <m.PressureV2Ctx.Provider value><m.PressureGauge /></m.PressureV2Ctx.Provider> })));
 
@@ -303,7 +305,7 @@ function Section({ id, title, sub, children }: { id?: string; title: string; sub
 
 type TrayLine = { key: string; kind: "update" | "slide"; text: string };
 
-export default function Dashboard({ site }: { site: string }) {
+export default function Dashboard({ site, cockpit = false }: { site: string; cockpit?: boolean }) {
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -429,7 +431,7 @@ export default function Dashboard({ site }: { site: string }) {
           ".nb-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;border-radius:7px;background:linear-gradient(180deg,#F2F3F3,#9EA4A8);box-shadow:0 2px 6px #000,inset 0 1px 0 #fff;cursor:grab}" +
           ".nb-scrub::-moz-range-thumb{width:22px;height:30px;border-radius:7px;background:linear-gradient(180deg,#F2F3F3,#9EA4A8);border:0;cursor:grab}"}
       </style>
-      <header className="sticky top-0 z-20 border-b bg-[#050607]/95 backdrop-blur" style={{ borderColor: LINE }}>
+      <header className={`${cockpit ? "hidden" : "sticky"} top-0 z-20 border-b bg-[#050607]/95 backdrop-blur`} style={{ borderColor: LINE }}>
         <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-5 md:px-10">
           <a href="/" className="text-[18px] font-semibold tracking-[-0.03em] text-white">nubble</a>
           <span className="font-mono text-[12px]" style={{ color: MUTE }}>
@@ -450,7 +452,7 @@ export default function Dashboard({ site }: { site: string }) {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-[1600px] px-5 pb-40 pt-10 md:px-16 md:pt-16">
+      <main className={cockpit ? "mx-auto max-w-[1600px] px-4 pb-40 pt-4 md:px-6" : "mx-auto max-w-[1600px] px-5 pb-40 pt-10 md:px-16 md:pt-16"}>
         {err && <p className="text-[15px]" style={{ color: RED }}>{err}</p>}
         {!err && !data && <p className="font-mono text-[13px]" style={{ color: MUTE }}>Reading the war room…</p>}
         {data && (
@@ -460,6 +462,33 @@ export default function Dashboard({ site }: { site: string }) {
                 <LuceCtx.Provider value>
                   <LuceBoldCtx.Provider value>
                     <MovesCtx.Provider value={moves}>
+                        {cockpit ? (
+                          <>
+                            <Cockpit
+                              site={site}
+                              claim={data.main_claim}
+                              lastRead={data.last_run ? new Date(data.last_run).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }) : "--:--"}
+                              moves={upto}
+                              busy={busy}
+                              note={note}
+                              readNow={readNow}
+                              depth={global}
+                              setDepth={setGlobal}
+                              lock={lock}
+                              setLock={(r) => setLock(r as FxRival)}
+                              addTray={addTray}
+                              inTray={(m, k) => tray.some((x) => x.key === m.url + k)}
+                              trayCount={tray.length}
+                              threat={threatOf(upto, end)}
+                              weekCount={thisWeek.length}
+                              gaugeKey={wi}
+                            />
+                            <div className="mx-auto mt-10 max-w-[1520px]">
+                              <Scrubber weeks={weeks} at={wi} setAt={setAt} counts={counts} />
+                            </div>
+                          </>
+                        ) : (
+                        <>
                         <div className="flex flex-col gap-6">
                           {note && <p className="font-mono text-[13px] text-white">{note}</p>}
                           <ThreatBar moves={upto} end={end} week={thisWeek.length} scrubbed={scrubbed} />
@@ -547,12 +576,17 @@ export default function Dashboard({ site }: { site: string }) {
                           </Section>
                         </div>
 
+                        </>
+                        )}
+
                         <Section title="Pressure" sub={`How hard your rivals pushed, week by week, ${moves.period}. The replay above moves the needle.`}>
                           <Luce3DLayerV17>
-                          <div data-l="bezel" className="grid grid-cols-1 items-start gap-8 p-5 md:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+                          <div data-l="bezel" className={`grid grid-cols-1 items-start gap-8 p-5 md:p-8 lg:gap-10 ${cockpit ? "" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
+                            {!cockpit && (
                             <Suspense fallback={<div className="mx-auto aspect-square w-full max-w-[380px] rounded-xl bg-[#050505]" />}>
                               <PressureGauge key={wi} />
                             </Suspense>
+                            )}
                             <HeatFxCtx.Provider value>
                               <Heatmap key={wi} />
                             </HeatFxCtx.Provider>
@@ -561,13 +595,17 @@ export default function Dashboard({ site }: { site: string }) {
                         </Section>
 
                         <Section title="The brief" sub="Top secret, for you only: the moves that changed your position.">
+                          {cockpit ? (
+                            <LiveBrief site={site} moves={upto} />
+                          ) : (
                           <div data-l="bezel" className="p-4 md:p-6">
                             <IntelFolder />
                           </div>
+                          )}
                         </Section>
 
                         <Section title="When an investor asks" sub="Protection, moat, where the market is going: answered from your dated record.">
-                          <InvestorAnswers />
+                          {cockpit ? <LiveInvestor site={site} claim={data.main_claim} moves={upto} weekCount={thisWeek.length} /> : <InvestorAnswers />}
                         </Section>
 
                         <Section id="send" title="Send it" sub="Lines you added from the news, dated and sourced, ready to paste. Below, the full pieces.">

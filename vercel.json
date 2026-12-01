@@ -9,6 +9,10 @@
       "destination": "/assets/:file*"
     },
     {
+      "source": "/cockpit/assets/:file*",
+      "destination": "/assets/:file*"
+    },
+    {
       "source": "/dashboard/assets/:file*",
       "destination": "/assets/:file*"
     },

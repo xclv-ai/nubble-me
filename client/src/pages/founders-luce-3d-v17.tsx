@@ -201,6 +201,7 @@ function makeMats() {
     graphite: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1c, metalness: 0.2, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
     well: new THREE.MeshPhysicalMaterial({ color: 0x040404, metalness: 0, roughness: 0.7 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0b0b0b, metalness: 0, roughness: 0.18, clearcoat: 0.7, clearcoatRoughness: 0.08, reflectivity: 0.35, envMapIntensity: 0.22 }),
+    screenGlass: new THREE.MeshPhysicalMaterial({ color: 0x06080a, metalness: 0, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.05, reflectivity: 0.4, envMapIntensity: 0.1 }),
     keyGlass: new THREE.MeshPhysicalMaterial({ color: 0x0c0d0e, metalness: 0, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.62 }),
     red: new THREE.MeshPhysicalMaterial({ color: 0xb3102c, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.4, sheenColor: new THREE.Color(0xff4060) }),
     black: new THREE.MeshBasicMaterial({ color: 0x020202 }),
@@ -861,6 +862,33 @@ function build(kind: string, w: number, h: number, el: HTMLElement, M: Mats): It
     lit.visible = false;
     g.add(lit);
     parts.lit = lit;
+  } else if (kind === "console") {
+    // cockpit (30 Nov): the whole panel as one body: a polished aluminium lip round a graphite plate
+    const rad = parseFloat(el.dataset.radius || "38");
+    add(slab(w + 22, h + 22, 8, 6, rad + 11), M.lip, -40, undefined, false);
+    add(slab(w + 6, h + 6, 6, 3, rad + 3), M.graphite, -34, undefined, false);
+    add(slab(w - 6, h - 6, 4, 3, rad - 3), M.panel, -30, undefined, false);
+  } else if (kind === "screen") {
+    // cockpit (30 Nov): a glass screen set into the panel: aluminium lip, dark step, black glass that
+    // reflects the studio, and the Luce diagonal sheen, which slides with the pointer
+    const rad = parseFloat(el.dataset.radius || "26");
+    add(slab(w + 16, h + 16, 5, 4, rad + 8), M.lip, -12, undefined, false);
+    add(slab(w + 7, h + 7, 4, 2.5, rad + 3.5), M.well, -9, undefined, false);
+    add(slab(w, h, 2, 1.5, rad), M.screenGlass, -6, undefined, false);
+    const sg = fitUV(slab(w - 3, h - 3, 0.2, 0.1, rad - 1.5), w - 3, h - 3);
+    const sm = new THREE.MeshBasicMaterial({ map: sheenTex(), transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
+    own.push(sg, sm);
+    const sh = new THREE.Mesh(sg, sm);
+    sh.position.z = -3;
+    g.add(sh);
+    parts.sheen = sh;
+    if (el.dataset.color) {
+      const lit = new THREE.Mesh(slab(w + 22, h + 22, 0.5, 0.5, rad + 11), led(el.dataset.color));
+      own.push(lit.geometry, lit.material as THREE.Material);
+      ((lit.material as THREE.MeshBasicMaterial).opacity = 0.55);
+      lit.position.z = -13;
+      g.add(lit);
+    }
   } else if (kind === "track") {
     add(slab(w + 6, h + 6, 2, 2), M.graphite, 1, undefined, false);
     add(slab(w, h, 2, 2), M.well, 2.5, undefined, false);
@@ -977,6 +1005,15 @@ export function Luce3DLayerV17({ children, className = "" }: { children: ReactNo
     let H = 0;
     let dirty = true;
     let visible = false;
+    // cockpit: the pointer moves the light, so shadows lean and the glass sheen slides (only where a screen exists)
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, live: false };
+    const onPtr = (e: PointerEvent) => {
+      if (!ptr.live) return;
+      const r = box.getBoundingClientRect();
+      ptr.tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
+      ptr.ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
+    };
+    window.addEventListener("pointermove", onPtr, { passive: true });
 
     const resize = () => {
       const r = box.getBoundingClientRect();
@@ -1031,6 +1068,11 @@ export function Luce3DLayerV17({ children, className = "" }: { children: ReactNo
         if (kind === "lever") { it.tgt.flip = on ? 1 : 0; it.cur.travel = it.tgt.travel = h * 0.24; }
         if (kind === "rotary") it.tgt.rot = (-(parseFloat(el.dataset.angle || "0")) * Math.PI) / 180;
         if (kind === "glass") it.parts.lit.visible = on;
+        if (kind === "screen") {
+          ptr.live = true;
+          it.parts.sheen.position.x = -ptr.x * w * 0.05;
+          it.parts.sheen.position.y = ptr.y * h * 0.05;
+        }
         if (kind === "key") {
           const ledOn = !!el.dataset.color;
           it.parts.led.visible = ledOn;
@@ -1102,6 +1144,12 @@ export function Luce3DLayerV17({ children, className = "" }: { children: ReactNo
       raf = requestAnimationFrame(loop);
       if (!visible) return;
       resize();
+      if (ptr.live && (Math.abs(ptr.tx - ptr.x) > 0.002 || Math.abs(ptr.ty - ptr.y) > 0.002)) {
+        ptr.x += (ptr.tx - ptr.x) * 0.12;
+        ptr.y += (ptr.ty - ptr.y) * 0.12;
+        key.position.set(W / 2 - 400 + ptr.x * 520, -H / 2 + 700 - ptr.y * 360, 900);
+        dirty = true;
+      }
       sync();
       if (animate()) dirty = true;
       if (dirty && envReady) {
@@ -1118,6 +1166,7 @@ export function Luce3DLayerV17({ children, className = "" }: { children: ReactNo
       disposed = true;
       cancelAnimationFrame(raf);
       io.disconnect();
+      window.removeEventListener("pointermove", onPtr);
       items.forEach((it) => it.dispose());
       Object.values(M).forEach((m) => m.dispose());
       pm.dispose();

@@ -71,6 +71,7 @@ function AppRouter() {
       <Route path="/founders-v23">{() => <FoundersLandingV23 rectLogo />}</Route>
       <Route path="/founders-v24">{() => <FoundersLandingV24 rectLogo />}</Route>
       <Route path="/dashboard/:site">{(p) => <Dashboard site={p.site} />}</Route>
+      <Route path="/cockpit/:site">{(p) => <Dashboard site={p.site} cockpit />}</Route>
       <Route path="/dashboard-v1/:site">{(p) => <DashboardV1 site={p.site} />}</Route>
       <Route path="/ai-branding" component={Home} />
       <Route path="/ai-ecommerce" component={Home} />
