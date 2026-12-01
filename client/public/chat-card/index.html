@@ -85,8 +85,8 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
 /* the launch button, seen straight on like the other controls: a square plate of yellow and black hazard stripes,
    a steel ring, a thick red cap (its side shows as a crescent below the face), a clear cover hinged at the top.
    Mechanics of a real one: turning both keys lifts the cover; pressing sinks the cap, then it springs back. */
-.nuke{width:104px;height:104px;border:0;padding:0;background:none;cursor:pointer;flex:none}
-.nuke svg{display:block;width:104px;height:104px;overflow:visible}
+.nuke{width:132px;height:132px;border:0;padding:0;background:none;cursor:pointer;flex:none}
+.nuke svg{display:block;width:132px;height:132px;overflow:visible}
 .nuke .lid{transform-origin:60px 8px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 .nuke .top{transform-origin:60px 60px;transition:transform .09s ease-out}
 .nuke .side{transition:opacity .09s}
@@ -158,8 +158,7 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
     </div>
 
     <div class="fire">
-      <button class="fb" id="fire" disabled>FIRE BACK</button>
-      <div><button class="nuke" id="nuke" disabled aria-label="Launch"><svg viewBox="0 0 120 120" fill="none">
+            <div><button class="nuke" id="nuke" disabled aria-label="Fire back"><svg viewBox="0 0 120 120" fill="none">
         <defs><pattern id="haz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="14" fill="#000"/><rect width="7" height="14" fill="#ffd21f"/></pattern>
           <clipPath id="plate"><rect x="4" y="4" width="112" height="112"/></clipPath></defs>
         <rect x="4" y="4" width="112" height="112" fill="url(#haz)"/>
@@ -171,7 +170,7 @@ h2{font:700 27px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:16px}
         <path class="side" d="M27 58 a33 33 0 0 0 66 0 v6 a33 33 0 0 1 -66 0 z" fill="#7a0010" stroke="#ff3b5c" stroke-width="1.6"/>
         <g class="top"><circle class="face" cx="60" cy="58" r="33" stroke="#ff3b5c" stroke-width="2.4"/>
           <circle cx="60" cy="58" r="27" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>
-          <text class="word" x="60" y="63" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="13" letter-spacing=".5">LAUNCH</text></g>
+          <text class="word" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="14" letter-spacing=".8"><tspan x="60" y="55">FIRE</tspan><tspan x="60" y="71">BACK</tspan></text></g>
         <g class="lid">
           <rect x="12" y="8" width="96" height="102" rx="10" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
           <path d="M22 20 L44 14" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
@@ -357,11 +356,11 @@ document.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest("
 let pick="LinkedIn post";
 document.querySelectorAll(".p").forEach(p=>p.addEventListener("click",()=>{ pick=p.dataset.s;
   document.querySelectorAll(".p").forEach(q=>q.setAttribute("aria-pressed",q===p)); }));
-const keys=[...document.querySelectorAll(".k")], fire=document.getElementById("fire"), nuke=document.getElementById("nuke");
+const keys=[...document.querySelectorAll(".k")], nuke=document.getElementById("nuke"), fire=nuke;
 keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true");
   const n=keys.filter(x=>x.getAttribute("aria-pressed")==="true").length;
   document.getElementById("keylab").textContent=`KEYS ${n} / 2`;
-  document.getElementById("fuse").classList.toggle("lit",n===2); fire.disabled=nuke.disabled=n<2; document.getElementById("nukelab").textContent=n<2?"COVER SHUT":"COVER UP"; }));
+  document.getElementById("fuse").classList.toggle("lit",n===2); nuke.disabled=n<2; document.getElementById("nukelab").textContent=n<2?"COVER SHUT":"COVER UP"; }));
 async function launch(){ const s=data.story;
   const text=`Write a ${pick} for ${data.site} that fires back at this rival move. Rival: ${s.rival}, ${fmtDay(s.day)}: "${s.title}" (${s.original.url}). What it means for us: ${s.so_what.replace(/\*/g,"")} Keep it in our voice, plain and sharp.`;
   const out=document.getElementById("sent");
@@ -369,8 +368,8 @@ async function launch(){ const s=data.story;
     out.textContent=r?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
   else { out.textContent=`Fired. In Claude or ChatGPT this asks the chat to write your ${pick} from this story.`; }
   out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false"));
-  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); fire.disabled=nuke.disabled=true; sendSize(); }
-fire.addEventListener("click",launch); nuke.addEventListener("click",launch);
+  document.getElementById("keylab").textContent="KEYS 0 / 2"; document.getElementById("fuse").classList.remove("lit"); nuke.disabled=true; sendSize(); }
+nuke.addEventListener("click",launch);
 
 /* ---------- open war room: full screen in the chat, or the dashboard ---------- */
 document.getElementById("full").addEventListener("click",async e=>{
