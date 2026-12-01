@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nubble: confirm your lists</title>
+<meta name="description" content="Nubble read your site. Confirm or correct three lists: rivals with source links, sensitive topics, brand statements.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Nubble "add your site" card (1 Dec 2026). An MCP Apps view: the lists arrive as the tool result of nubble_add_site.
+   Tap an item to drop it, then "Looks right". Anything to add or fix: say it in the chat. */
+:root{--bg:#000;--red:#ff3b5c;--green:#22d37a;--yellow:#ffd21f;--sand:#c79a7a;--ink:#fff;--dim:#8a8a93;--line:#26262b;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.preview{background:#1a1a1c;min-height:100vh;padding:48px 16px 64px}
+.card{background:var(--bg);max-width:760px;margin:0 auto;padding:22px 24px 20px}
+body.preview .card{border:1px solid #2c2c31;border-radius:18px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{font:700 12px/1 var(--mono);letter-spacing:.3em;color:var(--dim)}
+.site{font:800 26px/1.1 var(--sans);letter-spacing:-.01em;margin-top:8px}
+.sells{color:#cfcfd4;font:400 16px/1.45 var(--sans);margin-top:6px;max-width:60ch}
+.step{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--yellow);border:1.5px solid var(--yellow);padding:6px 8px}
+.block{padding:18px 0 4px}
+.h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.h b{font:700 13px/1 var(--mono);letter-spacing:.14em}
+.h span{color:var(--dim);font:400 13px/1.3 var(--sans)}
+.rv .h b{color:var(--red)}.tp .h b{color:var(--yellow)}.st .h b{color:var(--green)}
+ul{list-style:none;display:grid;gap:8px}
+li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid #2a2a30;border-radius:10px;cursor:pointer;transition:opacity .15s,border-color .15s}
+li:hover{border-color:#44444c}
+li:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.box{width:20px;height:20px;border:2px solid #fff;border-radius:5px;display:grid;place-items:center;font:700 13px/1 var(--mono);margin-top:1px}
+li[aria-checked=true] .box{background:var(--green);border-color:var(--green);color:#000}
+li[aria-checked=false]{opacity:.38}
+li[aria-checked=false] .main{text-decoration:line-through}
+.main{font:600 16px/1.35 var(--sans)}
+.st .main{font:300 17px/1.45 var(--sans);font-style:italic;color:#e2e2e6}
+.sub{font:400 14px/1.4 var(--sans);color:#a0a0a8;margin-top:3px}
+.link{font:600 12px/1 var(--mono);color:var(--sand);text-decoration:none;border-bottom:1px dashed var(--sand);padding-bottom:2px;display:inline-block;margin-top:6px}
+.none{color:var(--dim);font:400 14px/1.4 var(--sans);padding:6px 2px}
+.go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:2px dashed var(--green)}
+.go button{background:var(--green);color:#000;border:0;border-radius:999px;padding:13px 22px;font:800 15px/1 var(--sans);letter-spacing:.02em;cursor:pointer}
+.go button:disabled{opacity:.5;cursor:default}
+.go button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.go p{color:var(--dim);font:400 14px/1.4 var(--sans);flex:1;min-width:200px}
+.sent{color:var(--green);font:600 14px/1.4 var(--sans);margin-top:10px;min-height:1em}
+@media (max-width:520px){.card{padding:18px 16px}.site{font-size:22px}}
+</style></head>
+<body>
+<div class="card" id="card">
+  <div class="top">
+    <div><div class="brand">NUBBLE · ADD YOUR SITE</div><div class="site" id="site">Nubble</div><div class="sells" id="sells">This card opens inside Claude or ChatGPT when you ask Nubble to add your site.</div></div>
+    <div class="step">CONFIRM OR CORRECT</div>
+  </div>
+  <div class="block rv"><div class="h"><b>RIVALS</b><span>found by a live web search, each with the page that names it</span></div><ul id="rivals"></ul></div>
+  <div class="block tp"><div class="h"><b>SENSITIVE TOPICS</b><span>where a rival's move hurts most: watched hardest</span></div><ul id="topics"></ul></div>
+  <div class="block st"><div class="h"><b>BRAND STATEMENTS</b><span>your claims, word for word from your site: a rival copying one is code red</span></div><ul id="statements"></ul></div>
+  <div class="go"><button id="ok" disabled>LOOKS RIGHT · START WATCHING</button><p>Tap anything wrong to drop it. To add a rival or fix a line, just say it in the chat.</p></div>
+  <div class="sent" id="sent" role="status"></div>
+</div>
+<script>
+const inHost = window.parent !== window; let rid = 0; const waiting = {}; let data = null;
+function rpc(method, params){ if(!inHost) return Promise.resolve(null);
+  const id=++rid; window.parent.postMessage({jsonrpc:"2.0",id,method,params},"*");
+  return new Promise(r=>{waiting[id]=r; setTimeout(()=>{if(waiting[id]){delete waiting[id];r(null)}},8000)}); }
+function note(method, params){ if(inHost) window.parent.postMessage({jsonrpc:"2.0",method,params},"*"); }
+function sendSize(){ note("ui/notifications/size-changed",{height:Math.ceil(document.body.getBoundingClientRect().height)}); }
+function openLink(url){ if(inHost) rpc("ui/open-link",{url}); else window.open(url,"_blank","noopener"); }
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function readResult(p){ if(!p) return null;
+  if(p.structuredContent && p.structuredContent.kind==="setup") return p.structuredContent;
+  if(p.kind==="setup") return p;
+  if(p.result) return readResult(p.result);
+  return null; }
+
+function item(ul, main, sub, url){
+  const li=document.createElement("li"); li.tabIndex=0; li.setAttribute("role","checkbox"); li.setAttribute("aria-checked","true");
+  li.innerHTML=`<span class="box">✓</span><div><div class="main">${esc(main)}</div>${sub?`<div class="sub">${esc(sub)}</div>`:""}${url?`<a class="link" href="${esc(url)}" target="_blank" rel="noopener">${esc(new URL(url).hostname.replace(/^www\./,""))} ↗</a>`:""}</div>`;
+  const flip=()=>{ const on=li.getAttribute("aria-checked")!=="true"; li.setAttribute("aria-checked",on); li.querySelector(".box").textContent=on?"✓":""; };
+  li.addEventListener("click",e=>{ const a=e.target.closest("a"); if(a){ e.preventDefault(); openLink(a.href); return; } flip(); });
+  li.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); flip(); } });
+  ul.appendChild(li); return li;
+}
+function render(d){ data=d;
+  document.getElementById("site").textContent=d.name&&d.name!==d.site?`${d.name} · ${d.site}`:d.site;
+  document.getElementById("sells").textContent=d.sells||"";
+  const R=document.getElementById("rivals"), T=document.getElementById("topics"), S=document.getElementById("statements");
+  R.innerHTML=T.innerHTML=S.innerHTML="";
+  d.rivals.forEach(r=>item(R,r.name,null,r.url).dataset.v=r.name);
+  d.topics.forEach(t=>item(T,t.topic,t.why).dataset.v=t.topic);
+  d.statements.forEach(s=>item(S,`“${s.text}”`).dataset.v=s.text);
+  if(!d.rivals.length) R.innerHTML=`<div class="none">No rival found with a source link. Name two or three in the chat.</div>`;
+  if(!d.statements.length) S.innerHTML=`<div class="none">Nothing could be quoted from the homepage. Give the one sentence you lead with in the chat.</div>`;
+  document.getElementById("ok").disabled=false; sendSize(); }
+
+const kept=id=>[...document.querySelectorAll(`#${id} li[aria-checked=true]`)].map(li=>li.dataset.v);
+const dropped=id=>[...document.querySelectorAll(`#${id} li[aria-checked=false]`)].map(li=>li.dataset.v);
+document.getElementById("ok").addEventListener("click",async()=>{ if(!data) return;
+  const drop=[...dropped("rivals"),...dropped("topics"),...dropped("statements")];
+  const text=`Start watching ${data.site} with Nubble.` + (drop.length?` Call nubble_watch_site with site "${data.site}", rivals ${JSON.stringify(kept("rivals"))}, topics ${JSON.stringify(kept("topics"))}, statements ${JSON.stringify(kept("statements"))}. I dropped: ${drop.join("; ")}.`:` The three lists look right: call nubble_watch_site with site "${data.site}".`);
+  const out=document.getElementById("sent"); const b=document.getElementById("ok"); b.disabled=true;
+  let r=inHost?await rpc("ui/message",{role:"user",content:{type:"text",text}}):null;
+  if(!r && window.openai && window.openai.sendFollowUpMessage){ try{ await window.openai.sendFollowUpMessage({prompt:text}); r=true; }catch(_){ r=null; } }
+  out.textContent=r?"Sent. Nubble is reading this week's rival news now; it takes about a minute.":inHost?`The chat did not take it. Say: "looks right, start watching ${data.site}".`:"In Claude or ChatGPT this starts the daily reading.";
+  if(!r) b.disabled=false; sendSize(); });
+
+window.addEventListener("message", e=>{ const m=e.data; if(!m||m.jsonrpc!=="2.0") return;
+  if(m.id!=null && waiting[m.id]){ waiting[m.id](m.result||null); delete waiting[m.id]; return; }
+  if(m.method==="ui/notifications/tool-result"){ const d=readResult(m.params); if(d) render(d); } });
+if(inHost){
+  rpc("ui/initialize",{appCapabilities:{availableDisplayModes:["inline"]},clientInfo:{name:"nubble-setup-card",version:"1.0.0"},protocolVersion:"2026-01-26"})
+    .then(()=>{ note("ui/notifications/initialized",{}); sendSize(); });
+  // ChatGPT also hands the result over as window.openai.toolOutput
+  const tryOpenAI=()=>{ const d=readResult(window.openai&&window.openai.toolOutput); if(d&&!data) render(d); };
+  tryOpenAI(); window.addEventListener("openai:set_globals",tryOpenAI);
+} else document.body.classList.add("preview");
+window.addEventListener("resize",sendSize);
+</script>
+</body></html>

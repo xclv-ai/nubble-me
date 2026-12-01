@@ -6,8 +6,15 @@
  * Step one reads only sites Nubble already watches: no sign-in, no new spend. Fresh scans come with sign-in. */
 import { hostOf, rpc } from "./_lib.js";
 import { firstQuote } from "./_read.js";
+import { confirmSite, draftSite, type Draft } from "./_setup.js";
 
-export const config = { maxDuration: 60 };
+/* Add your site (1 Dec 2026): two more tools, nubble_add_site and nubble_watch_site, shown only on the owner's
+ * private connector address (…/api/mcp?key=…), because every fresh read spends Firecrawl and z.ai credits.
+ * Capped per day in nubble_config (fresh_cap_per_day). Sign-in with three free reads per account comes next. */
+export const config = { maxDuration: 300 };
+
+const SETUP_URI = "ui://nubble/setup-card-v1.html";
+const SETUP_SRC = "https://nubble.me/chat-card/setup.html";
 
 const CARD_URI = "ui://nubble/rival-card-v3.html"; // new name = ChatGPT fetches the new card instead of a cached one
 const CARD_SRC = "https://nubble.me/chat-card/index.html";
@@ -46,13 +53,115 @@ const TOOL = {
   },
 };
 
-let cardCache: { html: string; at: number } | null = null;
-async function cardHtml() {
-  if (cardCache && Date.now() - cardCache.at < 10 * 60e3) return cardCache.html;
-  const r = await fetch(CARD_SRC);
+const ADD_TOOL = {
+  name: "nubble_add_site",
+  title: "Nubble: add my site",
+  description:
+    "Adds a company to Nubble. Reads its homepage and works out three lists for the person to confirm or correct: " +
+    "its rivals (found by a live web search, each with the link where it was found), its sensitive topics (where a rival's move would hurt most), " +
+    "and its brand statements (claims copied word for word from its own site). Use it when someone says 'add my site', 'watch my company', or gives a web address Nubble does not watch yet. " +
+    "Show the three lists as they are and ask the person to confirm or correct them. Never add rivals, topics or statements of your own. " +
+    "When they confirm (or give corrections), call nubble_watch_site.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      site: { type: "string", description: "The company's web address, for example notion.so" },
+      about: { type: "string", description: "Optional: the person's own words about what the company sells and who its rivals are." },
+    },
+    required: ["site"],
+    additionalProperties: false,
+  },
+  annotations: { title: "Nubble: add my site", readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
+  _meta: {
+    ui: { resourceUri: SETUP_URI },
+    "ui/resourceUri": SETUP_URI,
+    "openai/outputTemplate": SETUP_URI,
+    "openai/toolInvocation/invoking": "Reading the site and searching for rivals…",
+    "openai/toolInvocation/invoked": "Lists ready to confirm",
+  },
+};
+
+const WATCH_TOOL = {
+  name: "nubble_watch_site",
+  title: "Nubble: start watching",
+  description:
+    "Confirms the lists from nubble_add_site, with the person's corrections, switches on Nubble's daily reading for that company, " +
+    "reads this week's rival news once now, and shows the stories in three depths. Pass only what the person changed: " +
+    "the full list of rivals to keep (names, plus any they added; added names get a source link from a live search or are dropped), " +
+    "topics to keep or add, statements to keep or add. Leave a list out to keep it as Nubble found it.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      site: { type: "string", description: "The company's web address, as given to nubble_add_site" },
+      rivals: { type: "array", items: { type: "string" }, description: "Optional: the rival names to watch, after the person's corrections." },
+      topics: { type: "array", items: { type: "string" }, description: "Optional: the sensitive topics to watch, after the person's corrections." },
+      statements: { type: "array", items: { type: "string" }, description: "Optional: the brand statements to defend, after the person's corrections." },
+    },
+    required: ["site"],
+    additionalProperties: false,
+  },
+  annotations: { title: "Nubble: start watching", readOnlyHint: false, openWorldHint: true, destructiveHint: false, idempotentHint: false },
+  _meta: TOOL._meta,
+};
+
+const cache: Record<string, { html: string; at: number }> = {};
+async function cardHtml(src = CARD_SRC) {
+  const c = cache[src];
+  if (c && Date.now() - c.at < 10 * 60e3) return c.html;
+  const r = await fetch(src);
   if (!r.ok) throw new Error(`card ${r.status}`);
-  cardCache = { html: await r.text(), at: Date.now() };
-  return cardCache.html;
+  cache[src] = { html: await r.text(), at: Date.now() };
+  return cache[src].html;
+}
+
+/** The owner's private connector address carries ?key=…; its sha256 is checked in the database, never stored in code. */
+const ownerSeen = new Map<string, boolean>();
+async function isOwner(key: string | undefined) {
+  if (!key || !process.env.CRON_SECRET) return false;
+  if (!ownerSeen.has(key)) ownerSeen.set(key, Boolean(await rpc("nubble_job", { p_secret: process.env.CRON_SECRET, p_action: "owner", p_rows: { key } }).catch(() => false)));
+  return ownerSeen.get(key)!;
+}
+
+async function addSite(args: any) {
+  const site = siteOf(args?.site);
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return { text: "Which company? Give me its web address, for example notion.so.", error: true };
+  const key = process.env.CRON_SECRET!;
+  const spend = await rpc("nubble_job", { p_secret: key, p_action: "spend" });
+  if (spend.used > spend.cap) return { text: `Nubble already made ${spend.cap} fresh reads today, the daily limit. Try again tomorrow.`, error: true };
+  const about = args?.about ? String(args.about).slice(0, 1500) : undefined;
+  const d: Draft = await draftSite(site, about);
+  await rpc("nubble_job", { p_secret: key, p_action: "draft", p_site: site, p_rows: d });
+  const text = [
+    `Nubble read ${site}${d.name && d.name !== site ? ` (${d.name})` : ""}. It sells: ${d.sells}`,
+    ``,
+    `Rivals, found by a live web search (each with the page that names it):`,
+    ...(d.rivals.length ? d.rivals.map((r, i) => `${i + 1}. ${r.name}. Found at: ${r.url}`) : ["None found. Name two or three rivals and Nubble will find their links."]),
+    ``,
+    `Sensitive topics (where a rival's move would hurt most, so Nubble watches them hardest):`,
+    ...d.topics.map((t, i) => `${i + 1}. ${t.topic}: ${t.why}`),
+    ``,
+    `Brand statements (copied word for word from ${site}; a rival copying one is code red):`,
+    ...(d.statements.length ? d.statements.map((s, i) => `${i + 1}. "${s.text}"`) : ["None could be quoted from the homepage. Give me the one sentence you lead with."]),
+    ``,
+    `Ask the person to confirm or correct these three lists. Then call nubble_watch_site with site "${site}" and only what they changed.`,
+  ].join("\n");
+  return { text, card: { kind: "setup", ...d } };
+}
+
+async function watchSite(args: any) {
+  const site = siteOf(args?.site);
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return { text: "Which company? Give me its web address.", error: true };
+  const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : undefined);
+  const r: any = await confirmSite(site, { rivals: list(args?.rivals), topics: list(args?.topics), statements: list(args?.statements) }, process.env.CRON_SECRET!);
+  if (r.error) return { text: r.error, error: true };
+  const head = [
+    `Nubble now watches ${site} every morning: ${r.rivals.map((x: any) => x.name).join(", ")}.`,
+    `Topics: ${r.topics.map((t: any) => t.topic).join(", ") || "none"}.`,
+    ...(r.dropped.length ? [`Dropped, because no page found names them: ${r.dropped.join(", ")}.`] : []),
+    ``,
+  ].join("\n");
+  const out: any = await rivalsFor({ site });
+  return { ...out, text: head + out.text };
 }
 
 const CARD_META = {
@@ -63,6 +172,11 @@ const CARD_META = {
   "openai/widgetDescription": "Nubble's rival radar for one company: rivals as targets (closer and bigger = more danger) and the top story in three depths.",
   "openai/widgetCSP": { connect_domains: [] as string[], resource_domains: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"] },
   "openai/widgetPrefersBorder": false,
+};
+
+const SETUP_META = {
+  ...CARD_META,
+  "openai/widgetDescription": "Nubble's three lists for one company, to confirm or correct: rivals with source links, sensitive topics, brand statements.",
 };
 
 const siteOf = (raw: string) => {
@@ -98,6 +212,13 @@ async function rivalsFor(args: any) {
   const site = siteOf(args?.site);
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return { text: "Which company? Give me its web address, for example pokpok.ai.", error: true };
   const w: Watch | null = await rpc("nubble_read", { p_site: site });
+  if (w && (w as any).active && !w.moves?.length) {
+    return {
+      text:
+        `Quiet week for ${site}: none of its rivals (${w.rivals.map((r) => r.name).join(", ")}) did anything this week that Nubble could find. ` +
+        `Nubble reads again every morning at 7:00 Warsaw time. Dashboard: https://nubble.me/dashboard/${site}`,
+    };
+  }
   if (!w || !w.moves?.length) {
     return {
       text:
@@ -153,7 +274,7 @@ async function rivalsFor(args: any) {
   return { text, card };
 }
 
-async function handle(msg: any): Promise<any> {
+async function handle(msg: any, owner: boolean): Promise<any> {
   const { id, method, params } = msg ?? {};
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id, result });
   const fail = (code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
@@ -166,32 +287,40 @@ async function handle(msg: any): Promise<any> {
         serverInfo: { name: "nubble", title: "Nubble", version: "0.1.0", websiteUrl: "https://nubble.me" },
         instructions:
           "Nubble reads a startup's rivals every day and says what each move means for that startup. " +
-          "Call nubble_rivals with the company's web address. Answer in plain words. Lead with So what. Never invent news.",
+          "Call nubble_rivals with the company's web address. Answer in plain words. Lead with So what. Never invent news." +
+          (owner ? " To add a company Nubble does not watch yet, call nubble_add_site, let the person confirm or correct the three lists, then call nubble_watch_site." : ""),
       });
     case "ping":
       return ok({});
     case "tools/list":
-      return ok({ tools: [TOOL] });
+      return ok({ tools: owner ? [TOOL, ADD_TOOL, WATCH_TOOL] : [TOOL] });
     case "resources/list":
-      return ok({ resources: [{ uri: CARD_URI, name: "nubble-rival-card", title: "Nubble rival card", mimeType: "text/html;profile=mcp-app", _meta: CARD_META }] });
+      return ok({
+        resources: [
+          { uri: CARD_URI, name: "nubble-rival-card", title: "Nubble rival card", mimeType: "text/html;profile=mcp-app", _meta: CARD_META },
+          ...(owner ? [{ uri: SETUP_URI, name: "nubble-setup-card", title: "Nubble: confirm your lists", mimeType: "text/html;profile=mcp-app", _meta: SETUP_META }] : []),
+        ],
+      });
     case "resources/templates/list":
       return ok({ resourceTemplates: [] });
     case "prompts/list":
       return ok({ prompts: [] });
     case "resources/read":
+      if (params?.uri === SETUP_URI) return ok({ contents: [{ uri: SETUP_URI, mimeType: "text/html;profile=mcp-app", text: await cardHtml(SETUP_SRC), _meta: SETUP_META }] });
       if (params?.uri !== CARD_URI) return fail(-32602, "Unknown resource");
       return ok({ contents: [{ uri: CARD_URI, mimeType: "text/html;profile=mcp-app", text: await cardHtml(), _meta: CARD_META }] });
     case "tools/call": {
-      if (params?.name !== TOOL.name) return fail(-32602, "Unknown tool");
+      const run = params?.name === TOOL.name ? rivalsFor : owner && params?.name === ADD_TOOL.name ? addSite : owner && params?.name === WATCH_TOOL.name ? watchSite : null;
+      if (!run) return fail(-32602, "Unknown tool");
       try {
-        const r: any = await rivalsFor(params?.arguments ?? {});
+        const r: any = await run(params?.arguments ?? {});
         return ok({
           content: [{ type: "text", text: r.text }],
           ...(r.card ? { structuredContent: r.card } : {}),
           ...(r.error ? { isError: true } : {}),
         });
       } catch (e: any) {
-        return ok({ content: [{ type: "text", text: `Nubble could not read rivals right now (${String(e?.message ?? e)}). Try again in a minute.` }], isError: true });
+        return ok({ content: [{ type: "text", text: `Nubble could not finish this right now (${String(e?.message ?? e)}). Try again in a minute.` }], isError: true });
       }
     }
     default:
@@ -213,7 +342,8 @@ export default async function handler(req: any, res: any) {
     try { body = JSON.parse(body); } catch { return res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }); }
   }
   const batch = Array.isArray(body);
-  const answers = (await Promise.all((batch ? body : [body]).map(handle))).filter(Boolean);
+  const owner = await isOwner(typeof req.query?.key === "string" ? req.query.key : undefined);
+  const answers = (await Promise.all((batch ? body : [body]).map((m: any) => handle(m, owner)))).filter(Boolean);
   if (!answers.length) return res.status(202).end();
   return res.status(200).json(batch ? answers : answers[0]);
 }
