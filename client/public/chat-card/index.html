@@ -219,7 +219,7 @@ function rpc(method, params){ if(!inHost) return Promise.resolve(null);
 function note(method, params){ if(inHost) window.parent.postMessage({jsonrpc:"2.0",method,params},"*"); }
 window.addEventListener("message", e=>{
   const m=e.data; if(!m||m.jsonrpc!=="2.0") return;
-  if(m.id!=null && waiting[m.id]){ waiting[m.id](m.result||null); delete waiting[m.id]; return; }
+  if(m.id!=null && waiting[m.id]){ waiting[m.id](m.error?null:(m.result||{})); delete waiting[m.id]; return; }
   if(m.method==="ui/notifications/tool-result"){ const d=readResult(m.params); if(d){ document.getElementById("card").style.display=""; render(d); } }
   if(m.method==="ui/notifications/host-context-changed" && m.params){ applyHost(m.params); }
 });
@@ -370,12 +370,17 @@ function syncKeys(){ const on=keys.map(k=>k.getAttribute("aria-pressed")==="true
   wires.forEach((w,i)=>w.classList.toggle("on",on[i]));
   nuke.disabled=!(on[0]&&on[1]); document.getElementById("firestate").textContent=nuke.disabled?"TURN BOTH KEYS":"ARMED: PRESS"; }
 keys.forEach(k=>k.addEventListener("click",()=>{ k.setAttribute("aria-pressed",k.getAttribute("aria-pressed")!=="true"); syncKeys(); }));
+/* Hand the request to the chat. ChatGPT takes window.openai.sendFollowUpMessage; MCP Apps hosts take ui/message with a content list. */
+async function askChat(text){
+  if(window.openai && window.openai.sendFollowUpMessage){ try{ await window.openai.sendFollowUpMessage({prompt:text}); return true; }catch(_){} }
+  if(await rpc("ui/message",{role:"user",content:[{type:"text",text}]})) return true;
+  return !!(await rpc("ui/message",{role:"user",content:{type:"text",text}})); }
 async function launch(){ const s=data.story;
   const text=`Write a ${pick} for ${data.site} that fires back at this rival move. Rival: ${s.rival}, ${fmtDay(s.day)}: "${s.title}" (${s.original.url}). What it means for us: ${s.so_what.replace(/\*/g,"")} Keep it in our voice, plain and sharp.`;
   const silo=document.querySelector('.silo[aria-checked="true"]'); silo.classList.add("gone"); setTimeout(()=>silo.classList.remove("gone"),1600);
   const out=document.getElementById("sent");
-  if(inHost){ const r=await rpc("ui/message",{role:"user",content:{type:"text",text}});
-    out.textContent=r?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
+  if(inHost){ const ok=await askChat(text);
+    out.textContent=ok?`Fired. The chat is writing your ${pick} now.`:`The chat did not take it. Ask: "write a ${pick} that fires back at ${s.rival}".`; }
   else { out.textContent=`Fired. In Claude or ChatGPT this asks the chat to write your ${pick} from this story.`; }
   out.classList.add("on"); keys.forEach(k=>k.setAttribute("aria-pressed","false")); syncKeys(); sendSize(); }
 nuke.addEventListener("click",launch);
