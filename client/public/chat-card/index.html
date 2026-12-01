@@ -383,9 +383,14 @@ nuke.addEventListener("click",launch);
 /* ---------- open war room: full screen in the chat, or the dashboard ---------- */
 document.getElementById("full").addEventListener("click",async e=>{
   if(inHost){ e.preventDefault();
-    if(host.displayModes.includes("fullscreen")){ const r=await rpc("ui/request-display-mode",{mode:host.displayMode==="fullscreen"?"inline":"fullscreen"});
-      if(r&&r.mode){ host.displayMode=r.mode; setCompact(); } }
-    else openLink(e.currentTarget.href); }
+    const want=host.displayMode==="fullscreen"?"inline":"fullscreen";
+    // ChatGPT may not list its display modes, so ask anyway: the shared bridge first, then ChatGPT's own call
+    if(host.displayModes.includes("fullscreen") || isChatGPT()){
+      let r=await rpc("ui/request-display-mode",{mode:want});
+      if(!(r&&r.mode) && window.openai && window.openai.requestDisplayMode){ try{ r=await window.openai.requestDisplayMode({mode:want}); }catch(_){ r=null; } }
+      if(r&&r.mode){ host.displayMode=r.mode; setCompact(); return; }
+    }
+    openLink(e.currentTarget.href); }
   else if(forceChatGPT){ e.preventDefault(); host.displayMode=host.displayMode==="fullscreen"?"inline":"fullscreen"; setCompact(); } });
 
 /* ---------- start ---------- */
@@ -396,6 +401,6 @@ if(inHost){
 } else {
   document.body.classList.add("preview"); render(SAMPLE); setCompact();
 }
-window.addEventListener("resize",()=>{ if(data) drawRadar(data); });
+window.addEventListener("resize",()=>{ if(data) drawRadar(data); if(window.openai&&window.openai.displayMode&&window.openai.displayMode!==host.displayMode){ host.displayMode=window.openai.displayMode; setCompact(); } });
 </script>
 </body></html>
