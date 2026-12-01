@@ -9,7 +9,7 @@ import { firstQuote } from "./_read.js";
 
 export const config = { maxDuration: 60 };
 
-const CARD_URI = "ui://nubble/rival-card-v4.html"; // new name = ChatGPT fetches the new card instead of a cached one
+const CARD_URI = "ui://nubble/rival-card-v5.html"; // new name = ChatGPT fetches the new card instead of a cached one
 const CARD_SRC = "https://nubble.me/chat-card/index.html";
 const PROTOCOL = "2025-06-18";
 const DAY = 864e5;
