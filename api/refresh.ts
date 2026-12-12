@@ -3,6 +3,7 @@
  * when the last read is older than 15 minutes. The cron secret stays on the server. */
 import { rpc } from "./_lib.js";
 import { annotate, readSite, type Watch } from "./_read.js";
+import { refuse } from "./_limit.js";
 
 export const config = { maxDuration: 300 };
 
@@ -11,6 +12,8 @@ export default async function handler(req: any, res: any) {
   const site = String(req.query?.site ?? "").toLowerCase().replace(/^www\./, "");
   const key = process.env.CRON_SECRET;
   if (!key || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(site)) return res.status(400).json({ error: "Which site?" });
+  const no = refuse(req, "refresh");
+  if (no) return res.status(429).json({ error: no });
   try {
     const [w]: Watch[] = (await rpc("nubble_job", { p_secret: key, p_action: "watches", p_site: site })) ?? [];
     if (!w) return res.status(404).json({ error: "This site is not watched yet." });
