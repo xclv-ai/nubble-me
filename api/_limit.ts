@@ -36,8 +36,11 @@ export function refuse(req: any, door: "scan" | "refresh"): string | null {
   const perDay = num(process.env[`NUBBLE_${door.toUpperCase()}_PER_PERSON`], door === "scan" ? 1 : 6);
   const allDay = num(process.env[`NUBBLE_${door.toUpperCase()}_PER_DAY`], door === "scan" ? 100 : 300);
   if (perPerson.size > 50000) perPerson.clear();
+  // the day's total is looked at first, so a person turned away by it keeps their own look
+  const d = perDoor.get(door);
+  if (d && d.day === today() && d.n >= allDay) return "Nubble reached its free limit for today. Come back tomorrow.";
   if (!bump(perPerson, `${door}:${personOf(req)}`, perDay))
     return door === "scan" ? "You already had your free look today. Come back tomorrow." : "That is enough fresh reads for today. Come back tomorrow.";
-  if (!bump(perDoor, door, allDay)) return "Nubble reached its free limit for today. Come back tomorrow.";
+  bump(perDoor, door, allDay);
   return null;
 }
