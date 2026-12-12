@@ -1,6 +1,6 @@
 ---
 name: nubble
-description: Read a startup's market once and give back only the rival and market news that touches that company, each story in three depths (So What, Executive summary, Original) the person can switch between in the chat. Use when someone asks "what are my rivals doing", "what happened in my market this week", "read my market", "any news on my competitors", or gives a company web address and wants competitor news. Runs on the person's own Firecrawl key.
+description: Read a startup's market once and give back only the rival and market news that touches that company, each story in three depths (So What, Executive summary, Original) the person can switch between in the chat. Use when someone asks "what are my rivals doing", "what happened in my market this week", "read my market", "any news on my competitors", or gives a company web address and wants competitor news. Runs on the assistant's own web search and page reading; no key from any supplier is needed.
 license: AGPL-3.0-only
 ---
 
@@ -23,11 +23,14 @@ Made by Viktor Konovalov, PokPok.ai. Open source under AGPL 3.0. The daily versi
 
 ## What you need
 
-**Firecrawl**, on the person's own key (free tier at firecrawl.dev is enough for a few runs). Use whichever you have:
-- Firecrawl tools in the chat (the Firecrawl connector or MCP server): `firecrawl_scrape` and `firecrawl_search`.
-- A shell with `FIRECRAWL_API_KEY` set: `scripts/firecrawl.sh` in this folder (see the top of the file).
+**A way to search the web and to open a page.** Nothing else, and no key. Use the first that you have:
+- Your own web search and page reading (every current assistant has them). This is the default. It costs the person nothing beyond their own plan.
+- Any search or page-reading connector the person has already added. If it can limit a search to the last seven days, use that.
+- A shell with `FIRECRAWL_API_KEY` already set: `scripts/firecrawl.sh` in this folder. Only if the person set it up themselves; never ask for it.
 
-If you have neither, stop and tell the person, in two lines, to add the Firecrawl connector with their own key, then ask again. Do not fall back to memory.
+If you cannot search the web at all, stop and say so in one line. Do not fall back to memory.
+
+If your search cannot be limited to the last seven days: add the month and year to the search, open each story you mean to keep, and read its date on the page. A story with no date you can read, or older than seven days, is dropped.
 
 ## Step 0. What does the person give you?
 
@@ -60,7 +63,7 @@ Drop any rival you cannot link.
 
 ## Step 3. Find this week's news
 
-For each rival (up to six), search news from the last seven days for `"<rival name>"`. With Firecrawl search use `tbs: "qdr:w"` and `sources: ["news"]`; if that returns nothing, search the web with the same time limit.
+For each rival (up to six), search news from the last seven days for `"<rival name>"`. If your search tool takes a time limit, set it to the past week and ask for news; if that returns nothing, search the web with the same time limit.
 Also run one market search for this week: the company's market in a few words plus "news".
 Keep a result only if its title or text really names that rival (or, for the market search, is real news about this market). Drop duplicates.
 Watch for name twins: a different company with the same or a similar name (a kids' game called "Pok Pok" is not the brand tool POKPOK). Drop those.

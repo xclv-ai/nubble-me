@@ -7,6 +7,8 @@
  *    results only, each with its source link.
  * Keys come from Vercel env: FIRECRAWL_API_KEY, ZAI_API_KEY (optional ZAI_MODEL). */
 
+import { refuse } from "./_limit.js";
+
 const FC = "https://api.firecrawl.dev/v2";
 const ZAI = "https://api.z.ai/api/paas/v4/chat/completions";
 
@@ -66,6 +68,9 @@ export default async function handler(req: any, res: any) {
   const url = /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
   const site = hostOf(url);
   if (!site || !site.includes(".")) return res.status(400).json({ error: "That does not look like a website." });
+  // two locks before the first paid call: one free look per person a day, and a daily total for everybody
+  const no = refuse(req, "scan");
+  if (no) return res.status(429).json({ error: no });
 
   try {
     // 1. read the homepage
