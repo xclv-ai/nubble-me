@@ -22,13 +22,13 @@ Two words come up often. A **language model** is the kind of AI that reads and w
 
 ## Abstract
 
-Founders of small companies get plenty of market news and little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. Nubble finds the company's rivals in this week's news, keeps at most three stories that may change something for this one company, and gives each a label (Code red, Weakened or Worth knowing), one move, and a link to its source. It is built in two forms: a free open-source look that runs once, on the reader's own machine or inside their own AI assistant, and a hosted daily watch. We report six small measurements. Three look at the quality of what the system shows, all on one company, the author's own. A link-and-date audit found that all 24 linked items of a hand-assembled example run still returned a page a month later, and all 20 readable publication dates matched. A repeat test sent the same 12 items five times to each of two language models: within each model, 5 of the 12 items changed label between runs, and one went from Worth knowing to Code red. An on-device model named a company's partners as its rivals. One more measurement audits an earlier prototype: its 50 archived records had every text depth and no usable source link. The last two test the new free look. On 13 December 2026 it ran once on each of ten company websites, the author's and nine others: all ten finished, in 34 to 79 seconds, at 2.18 cents a look as the system's own cost record counts it (1.70 to 2.91). Of the 28 stories it picked, 20 carry a quote that the code found on the story's own page. Its 34 automatic tests pass. So the free look runs, cheaply, on companies other than the author's. Whether it reads those companies' markets correctly has not been measured. Nothing here shows that Nubble improves a decision; we give the study design that would test it, starting with the cheapest.
+Founders of small companies get plenty of market news and little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. Nubble finds the company's rivals in this week's news, keeps at most three stories that may change something for this one company, and gives each a label (Code red, Weakened or Worth knowing), one move, and a link to its source. It is built in two forms: a free open-source look that runs once, on the reader's own machine or inside their own AI assistant, and a hosted daily watch. We report six small measurements. Three look at the quality of what the system shows, all on one company, the author's own. A link-and-date audit found that all 24 linked items of a hand-assembled example run still returned a page a month later, and all 20 readable publication dates matched. A repeat test sent the same 12 items five times to each of two language models: within each model, 5 of the 12 items changed label between runs, and one went from Worth knowing to Code red. An on-device model named a company's partners as its rivals. One more measurement audits an earlier prototype: its 50 archived records had every text depth and no usable source link. The last two test the new free look. On 13 December 2026 it ran once on each of ten company websites, the author's and nine others: all ten finished, in 34 to 79 seconds, at 2.18 cents a look as the system's own cost record counts it (1.70 to 2.91). Of the 28 stories it picked, 20 carry a quote that the code found on the story's own page. Its 44 automatic tests pass. So the free look runs, cheaply, on companies other than the author's. Whether it reads those companies' markets correctly has not been measured. Nothing here shows that Nubble improves a decision; we give the study design that would test it, starting with the cheapest.
 
 ## What exists today, 14 December 2026
 
 | Part | State |
 |---|---|
-| The free look: code, rule checker, 34 tests, the skill for AI assistants | Built and tested. In the repository `pokpok-ai/nubble`, which is private until the maker releases it. |
+| The free look: code, rule checker, 44 tests, the skill for AI assistants | Built and tested. In the repository `pokpok-ai/nubble`, which is private until the maker releases it. |
 | The hosted free look, run on the maker's servers for strangers | Built, **not switched on**. It waits for a search supplier the maker has an agreement with, and for a lasting place to keep its spending counts (Section 8). The ten looks of Section 6.5 ran on the maker's own machine with the same settings. |
 | The hosted daily watch | Built in the service's own code (repository `xclv-ai/nubble-me`), with a reader-corrected profile and connectors for Claude and ChatGPT. Today only the maker can start a watch. It is not open to buyers yet and is not measured in this paper. |
 | The example run of Section 6.2 | Assembled by hand with an AI assistant, not produced by the hosted watch. |
@@ -141,16 +141,16 @@ A So-what text is written so that the reader can reuse it: a paragraph for an in
 The open-source part of Nubble (repository `pokpok-ai/nubble`) runs the idea once, when asked, with no account. Its code is under the AGPL-3.0-only licence: anyone may use and change it, and whoever runs a changed version for others must share the changes. It can run three ways: inside the reader's own AI assistant as a skill, on the reader's own machine with the reader's own model key, or on the maker's servers as a capped free look (built, not switched on). Each step below is **designed**: it is what the code does. Which steps were measured is said in Sections 6.5 and 6.6.
 
 1. **Read the site.** One page is read. A model call names what the company sells, up to three of its claims, and up to six rivals.
-2. **Find this week's news for each rival.** A search runs for each rival's name over the past seven days. A story counts if its title contains the first word of the rival's name, or if the rival's name is in the story's publisher or web address.
+2. **Find this week's news for each rival.** A search runs for each rival's name over the past seven days. A story counts if its title names the rival as a whole word (the first word of the name that is a real name: short scraps, "The" and words like "AI" are skipped), if the publisher is the rival, or if the story's web address is the rival's own.
 3. **Pick at most three stories.** A second model call sees the numbered list of found stories and may only point at numbers on that list. The code then takes each story's web address from the search, never from the model. For each pick the model gives a label, one sentence on what changes, and one move. It also gives each rival a pressure number from 0 to 100.
 4. **Three depths per story.** Each picked story's page is read. A third model call writes a two-sentence summary and copies a quote. The quote is kept only if the first 2,500 characters of the page hold it, after curly quote marks and runs of spaces are evened out. If the page cannot be read, or this call fails, the story keeps its headline and its move, and the result says the page could not be read.
 5. **Check the shape before showing.** A rule checker runs on every result and refuses it if its shape breaks a rule: a rival on the radar with no story, a story about someone not on the radar, a story dated more than eight days before the result, a story with no move, more than three stories, a headline whose count does not match the stories, or a pressure number outside 0 to 100.
 
-What the checker does not do matters as much. It does not compare a result with the search results or with the story pages. The promises "the address comes from the search" and "the quote is on the page" hold because the code builds the look that way, in steps 3 and 4. A result written by an AI assistant through the skill gets the shape check only.
+The shape check alone does not prove the sources. Two more steps do. When the code builds the look, it takes each story from the search's own finds by number, so its address cannot come from the model, and it keeps a quote only if the page holds it (steps 3 and 4). When an AI assistant writes the result through the skill, nobody watched it being made, so before the result is drawn the code opens every story's address and refuses the result if a page does not open or does not name the rival. That proof can be skipped only on purpose, and the result then says it was drawn without proof. Neither step checks that the quote supports the move built on it.
 
-Three weak points follow, and this paper states them as open, not solved.
+Two weak points remain open, and one was fixed after the measurements of Section 6.5.
 
-**The rival match is loose.** Step 2 matches the first word of a rival's name as plain letters inside a title. A rival whose name starts with a common word ("The …") or a short one ("Cal" inside "local") will match stories that are not about it. "A rival with no news is not shown" holds only as well as this match does.
+**The rival match was loose, and is now fixed.** Until 14 December 2026, step 2 matched the first word of a rival's name as plain letters inside a title, so a name starting with "The" matched almost any title and "Cal" matched "local". It now matches a whole word and skips such words, with tests for both cases (**measured**: the tests pass). The ten looks of Section 6.5 ran on 13 December, with the old match.
 
 **There is no correction step.** The reader does not correct the rival list before the look runs. Section 6.4 shows the risk: a model read a company's own page and named its partners as rivals. That was a different model and a different prompt, so it does not measure the free look; it shows what can go wrong. Step 2 narrows the damage, because a wrongly named rival is shown only if it appears in this week's news, but a partner in the news would still be shown as a rival.
 
@@ -333,9 +333,9 @@ The content showed two problems no timing can catch. The on-device profile liste
 
 ### 6.6 What the tests check
 
-The free look's code ships with 34 automatic tests, all passing on 14 December 2026 (**measured**, by running the repository's test command). On prepared inputs they show that: a story's address is taken from the search, never from the model; a rival with no story is refused; a quote not found on its page is dropped; a result whose shape breaks a rule is refused; a page that cannot be read leaves the story with its headline and move; and each of the three spending limits (one free look a person a day, one hundred a day in total, forty dollars a month) stops spending once reached. A made-up address in the request does not buy a second free look.
+The free look's code ships with 44 automatic tests, all passing on 14 December 2026 (**measured**, by running the repository's test command). On prepared inputs they show that: a rival is matched as a whole word, so "Cal" is not found inside "local"; a story's address is taken from the search, never from the model; a rival with no story is refused; a quote not found on its page is dropped; a result whose shape breaks a rule is refused; a page that cannot be read leaves the story with its headline and move; and each of the three spending limits (one free look a person a day, one hundred a day in total, forty dollars a month) stops spending once reached. A made-up address in the request does not buy a second free look.
 
-These tests prove the floor on prepared inputs, not the reading on real ones. A result can pass every rule and still pick the wrong three stories, name a partner as a rival, or give a story the wrong label. And as Section 3.8 says, a result written by an AI assistant through the skill is checked for its shape only.
+These tests prove the floor on prepared inputs, not the reading on real ones. A result can pass every rule and still pick the wrong three stories, name a partner as a rival, or give a story the wrong label. The proof against the pages (Section 3.8) shows that a page opens and names the rival, not that the story matters.
 
 ## 7. Study design for the open claims
 
@@ -402,7 +402,7 @@ POKPOK builds a family of tools, each carrying out one part of that vision, and 
 
 **What links, quotes and tests prove.** A link that loads shows that a page exists, not that its claims are true or that the summary of it is faithful. A quote found on the page shows that the page says those words, not that the move built on them is right. A list article shows that a rival exists in a category, not that it competes for the same buyers. Passing tests shows the floor holds on prepared inputs.
 
-**Weak points in the shipped code that this paper found.** A loose rival match, no step where the reader corrects the rival list, a label from one model run, and a rule checker that checks a result's shape but not its sources (Section 3.8).
+**Weak points in the code that this paper found.** Still open: no step where the reader corrects the rival list, and a label from one model run. Fixed on 14 December 2026, after the ten looks of Section 6.5 had run: a loose rival match, and no proof against the pages for a result written by an assistant (Section 3.8).
 
 **Risks of the design.** A filter that hides items can hide the one that mattered, and readers cannot see what they were not shown. A confident So-what text may make readers trust it more than the evidence supports. A gauge that reads differently on two runs teaches readers to ignore it. A page we fetch could contain text that tries to give the system orders; the system treats it as text to read, never as an order. If a founder shares private plans, they need to control who sees them, how long they are kept, and how to delete them.
 
@@ -437,8 +437,8 @@ In the public repository `xclv-ai/nubble-me`, folder `GPT Nubble`:
 
 In the repository `pokpok-ai/nubble` (private until release):
 
-- `src/engine.js`: the free look and its rule checker (Section 3.8);
-- `test/`: the 34 tests of Section 6.6;
+- `src/engine.js`: the free look, its rule checker and the proof against the pages (Section 3.8);
+- `test/`: the 44 tests of Section 6.6;
 - `docs/money.md`: the cost summary of the ten looks of Section 6.5 and the price list used;
 - `paper/`: a copy of this manuscript.
 
@@ -477,7 +477,7 @@ The script that sent it (`judge2.py`) and the per-run scores, labels and token c
 | 28 stories picked; 20 with a quote found on the page; 8 headline only | 6.5 | measured; per-look results not kept |
 | 9 search credits, 0.9 cent, for one look inside an assistant | 6.5 | measured credits, sourced price |
 | About 2.3 cents a look, the estimate made before the run | 6.5 | estimate on guessed token counts |
-| 34 of 34 tests pass | 6.6 | measured, 14 December 2026 |
+| 44 of 44 tests pass | 6.6 | measured, 14 December 2026 |
 | 0.4 to 1.3 cents of model use for a look on the reader's own key | 8 | calculated |
 | 9.99 a month for the daily watch | 8 | designed; currency not yet confirmed |
 | 119 dollars a month fixed; about 1.00 payment fee per payer | 8 | sourced |
