@@ -61,3 +61,5 @@ Generated from the curated source ledgers; version and access limits remain in t
 29. Joshua Harris. 2026. **Frontier Financial Judgement: Can agents tell what might move a stock?**. arXiv preprint arXiv:2607.20645. [Canonical record](https://arxiv.org/abs/2607.20645).
 
 30. Ming Ze Tang, David Cutting, Boyd Carson, Vasiliki Carson. 2026. **DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital Deal Triage**. arXiv preprint arXiv:2610.32380. [Canonical record](https://arxiv.org/abs/2610.32380).
+
+31. Viktor Konovalov. 2026. **Branding 2030: A brand becomes a living signal**. Working paper, draft, December 2026. [Canonical record](https://hq.pokpok.ai/branding2030.html).

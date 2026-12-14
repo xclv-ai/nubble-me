@@ -1,14 +1,37 @@
 # Reading the Market for One Company: Nubble
 
-## Type your website. Get your market's news, told for your company.
+## Type your website. Get your rivals' news, told for your company.
 
-**Methods manuscript with pilot measurements - November 30, 2026**
+**Methods manuscript with pilot measurements. Version 0.5, 14 December 2026.** Not peer reviewed. Not submitted anywhere.
+
+Viktor Konovalov, Independent Researcher.
+
+## How to read this paper
+
+Every number in this paper carries one of five marks, so you always know how much weight it holds.
+
+| Mark | What it means |
+|---|---|
+| **measured** | We ran it and read the result. Where the record is kept, we say where. Where it was not kept, we say that too. |
+| **sourced** | Someone else published it. The source is cited. |
+| **calculated** | Arithmetic on measured or sourced numbers. |
+| **designed** | What the system is built to do, or a choice the maker made. Not proof that it works. |
+| **not measured** | A number we need and do not have. We say so instead of guessing. |
+
+Two words come up often. A **language model** is the kind of AI that reads and writes text, such as the one behind ChatGPT. A **token** is a piece of a word, about three quarters of a word on average; model suppliers charge by the token. Appendix C lists the numbers that carry the argument, each with its mark.
 
 ## Abstract
 
-Founders of small technology companies get plenty of market news but little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. The system drafts a profile of the company and a list of rivals, each backed by a source link, and the reader corrects both. It is then designed to read rival blogs, posts and industry news, drop items that do not touch the company, and show each kept item at three depths: the Original, an Executive summary, and a So-what reading for this one company, labeled from Code red to Worth knowing. We describe each step and prove two simple facts about what a summary, and an interpretation, can and cannot add. Our main contributions are two small measurement methods, with first results. A link-and-date audit of a hand-assembled example run for one company found that all 24 linked items and all 3 rival source pages (covering 6 rivals) still returned a page a month later, and all 20 readable publication dates matched the recorded ones. A repeat test sent the same 12 items five times each to two language models that assign the pressure label; within each model, 5 of the 12 items changed label between runs, and one item went from Worth knowing to Code red. Two further checks: 50 archived records of an earlier prototype had every text depth but no usable source link, and Apple's on-device model on a Mac wrote the So-what sections for a story in under 7 seconds but failed two of five website-reading requests until answers were capped, and named partners as rivals. All results come from one company, the author's own. They are not evidence that Nubble improves decisions; we give the study design that would test that.
+Founders of small companies get plenty of market news and little help deciding what it means for their own company. Nubble is a reading system built for that gap. The reader types one website address. Nubble finds the company's rivals in this week's news, keeps at most three stories that may change something for this one company, and gives each a label (Code red, Weakened or Worth knowing), one move, and a link to its source. It is built in two forms: a free open-source look that runs once, on the reader's own machine or inside their own AI assistant, and a hosted daily watch. We report six small measurements. Three look at the quality of what the system shows, all on one company, the author's own. A link-and-date audit found that all 24 linked items of a hand-assembled example run still returned a page a month later, and all 20 readable publication dates matched. A repeat test sent the same 12 items five times to each of two language models: within each model, 5 of the 12 items changed label between runs, and one went from Worth knowing to Code red. An on-device model named a company's partners as its rivals. One more measurement audits an earlier prototype: its 50 archived records had every text depth and no usable source link. The last two test the new free look. On 13 December 2026 it ran once on each of ten company websites, the author's and nine others: all ten finished, in 34 to 79 seconds, at 2.18 cents a look as the system's own cost record counts it (1.70 to 2.91). Of the 28 stories it picked, 20 carry a quote that the code found on the story's own page. Its 34 automatic tests pass. So the free look runs, cheaply, on companies other than the author's. Whether it reads those companies' markets correctly has not been measured. Nothing here shows that Nubble improves a decision; we give the study design that would test it, starting with the cheapest.
 
-**Keywords:** personalized news; competitor monitoring; decision-focused summarization; source traceability; reliability of language-model judges; human-AI decision support.
+## What exists today, 14 December 2026
+
+| Part | State |
+|---|---|
+| The free look: code, rule checker, 34 tests, the skill for AI assistants | Built and tested. In the repository `pokpok-ai/nubble`, which is private until the maker releases it. |
+| The hosted free look, run on the maker's servers for strangers | Built, **not switched on**. It waits for a search supplier the maker has an agreement with, and for a lasting place to keep its spending counts (Section 8). The ten looks of Section 6.5 ran on the maker's own machine with the same settings. |
+| The hosted daily watch | Built in the service's own code (repository `xclv-ai/nubble-me`), with a reader-corrected profile and connectors for Claude and ChatGPT. Today only the maker can start a watch. It is not open to buyers yet and is not measured in this paper. |
+| The example run of Section 6.2 | Assembled by hand with an AI assistant, not produced by the hosted watch. |
 
 ## 1. Introduction
 
@@ -16,17 +39,19 @@ A founder of a small AI company reads the same market news as everyone else: lab
 
 Here is a real case from the example run used in this paper. On 16 September 2026 Peec AI published a post titled "Introducing brand perception". For most readers it is one more product launch. For PokPok.ai, the author's own company, whose homepage says "Every brand is now read twice. By people and by AI", the author judged it a rival moving onto that main claim. The useful output is not a shorter version of the post. It is a sentence like: a rival now claims your main idea, here is the source, here is what to say. The same post may need no action at all for a company in another market.
 
+**Why this matters now.** The working paper *Branding 2030*, by the same author, argues that five forces (society, economy, media, rules and technology, with AI the fastest) push competing brands toward the same safe answer, and tells a brand to "watch your rivals continuously, not once a year" (rule 4 of its seven rules) [@konovalov2026branding2030]. That paper is a hypothesis and a draft, not a result. Nubble is one of the tools POKPOK builds to carry out that vision, one step at a time. Section 9 says exactly which part it carries out, which part it does not, and how it sits beside the other tools.
+
 Simon described attention as the scarce resource in a world rich in information, and Horvitz and Barry tied the value of showing a piece of information to the decision it supports and the time it costs to review [@simon1971attention; @horvitz1995display]. Nubble starts from that view. The goal is not more reading. The goal is a decision the reader can defend, inside the time the reading takes, with the source one tap away.
 
-**What Nubble does.** The reader types the company's website address. The system reads the site and drafts a profile: what the company sells, to whom, and its main claim. It searches the live web for rivals and attaches a source link to each one. The reader corrects the profile and the rival list; they never fill in a form. From then on the system reads what rivals and the wider market publish, drops items that do not touch the company, and shows each kept item at three depths. **Original** is the item as published, with its link. **Executive summary** is meant to be a short, faithful account of it. **So what** is the reading for this one company: what changed for it, and whether a move is needed. Each kept item also carries a pressure label: **Code red** when a rival copies the company's main claim or ships what it sells, **Weakened** when one of the company's claims becomes less true, and **Worth knowing** when nothing needs to change. Items that are not relevant are not shown at all.
+**What Nubble does.** The reader types the company's website address. Nubble reads the site and learns what the company sells and what it claims. It finds the company's rivals and searches this week's news for each of them. It keeps only stories that may touch the company's products, buyers or claims, and gives each a pressure label: **Code red** when a rival now claims the company's main claim or ships what it sells, **Weakened** when one of the company's claims becomes less true, and **Worth knowing** when nothing needs to change. Each kept story comes with one move and the link to its source. In the hosted daily watch, the reader also corrects the company profile and the rival list, and every story can be read at three depths (Section 3).
 
-**What this paper contributes.** Two measurement methods that other builders of such systems can reuse, each with a first result. (1) A repeat test of the language model that assigns the pressure label: the same request, sent several times, and how often the label changes (Section 6.3). (2) A link-and-date audit: does every item still lead to its source a month later, and does the date match (Section 6.2). Around them we give a stage-by-stage description of the flow with the reader's corrections made explicit (Section 3), the rule that keeps source statements apart from guesses (Section 4), two simple facts about what a summary and an interpretation can add (Section 5), two smaller checks (Sections 6.1 and 6.4), and a study design for the claims we cannot yet make (Section 7).
+**What this paper contributes.** Two measurement methods that other builders of such systems can reuse, each with a first result: a repeat test of the language model that assigns the label (Section 6.3), and a link-and-date audit (Section 6.2). New in this version: the first runs of the free open-source look on ten companies, with their cost and time (Section 6.5); an honest account of what its rule checker does and does not check (Section 6.6); what it costs to run and who pays (Section 8); and where Nubble sits in the *Branding 2030* vision and beside POKPOK's other tools (Section 9). Around them we describe the flow (Section 3), the rule that keeps source statements apart from guesses (Section 4), two simple facts about what a summary and an interpretation can add (Section 5), and a study design for the claims we cannot yet make (Section 7).
 
-We do not claim that personalized summaries or competitor monitoring are new; both have substantial prior work and commercial products (Section 2). We do not report that Nubble improves any decision. The example company is the author's own, the example run was assembled by hand, and the hand labels are the author's. These limits are stated where each result appears.
+We do not claim that personalized summaries or competitor monitoring are new; both have substantial prior work and commercial products (Section 2). We do not report that Nubble improves any decision. The quality measurements come from one company, the author's own; the example run was assembled by hand; the hand labels are the author's. These limits are stated where each result appears.
 
 ![Nubble product flow](../figures/nubble-product-flow.png)
 
-**Figure 1.** The Nubble flow. One typed input, two drafts the reader corrects, then a daily loop that filters, writes three depths and labels pressure. The diagram describes the design; Section 6 states which stages were measured and how.
+**Figure 1.** The Nubble flow of the hosted daily watch. One typed input, two drafts the reader corrects, then a daily loop that filters, writes three depths and labels pressure. The free look (Section 3.8) runs the same idea once, without the correction step. The diagram describes the design; Section 6 states which stages were measured and how.
 
 ## 2. Related work
 
@@ -70,7 +95,7 @@ Explanations can make people accept AI advice more often without making their jo
 
 ## 3. The Nubble flow
 
-This section describes each stage: what goes in, what comes out, and what the reader does. Section 6 says which stages were measured.
+This section describes each stage: what goes in, what comes out, and what the reader does. Sections 3.1 to 3.7 describe the hosted daily watch, and Section 3.8 the free open-source look. Section 6 says which stages were measured.
 
 ### 3.1 Website address in
 
@@ -111,6 +136,26 @@ The label is meant to be a gauge the reader can trust: the same item and the sam
 
 A So-what text is written so that the reader can reuse it: a paragraph for an investor update, a line on a slide, a post. This paper does not evaluate those texts.
 
+### 3.8 The free look: the same idea, run once
+
+The open-source part of Nubble (repository `pokpok-ai/nubble`) runs the idea once, when asked, with no account. Its code is under the AGPL-3.0-only licence: anyone may use and change it, and whoever runs a changed version for others must share the changes. It can run three ways: inside the reader's own AI assistant as a skill, on the reader's own machine with the reader's own model key, or on the maker's servers as a capped free look (built, not switched on). Each step below is **designed**: it is what the code does. Which steps were measured is said in Sections 6.5 and 6.6.
+
+1. **Read the site.** One page is read. A model call names what the company sells, up to three of its claims, and up to six rivals.
+2. **Find this week's news for each rival.** A search runs for each rival's name over the past seven days. A story counts if its title contains the first word of the rival's name, or if the rival's name is in the story's publisher or web address.
+3. **Pick at most three stories.** A second model call sees the numbered list of found stories and may only point at numbers on that list. The code then takes each story's web address from the search, never from the model. For each pick the model gives a label, one sentence on what changes, and one move. It also gives each rival a pressure number from 0 to 100.
+4. **Three depths per story.** Each picked story's page is read. A third model call writes a two-sentence summary and copies a quote. The quote is kept only if the first 2,500 characters of the page hold it, after curly quote marks and runs of spaces are evened out. If the page cannot be read, or this call fails, the story keeps its headline and its move, and the result says the page could not be read.
+5. **Check the shape before showing.** A rule checker runs on every result and refuses it if its shape breaks a rule: a rival on the radar with no story, a story about someone not on the radar, a story dated more than eight days before the result, a story with no move, more than three stories, a headline whose count does not match the stories, or a pressure number outside 0 to 100.
+
+What the checker does not do matters as much. It does not compare a result with the search results or with the story pages. The promises "the address comes from the search" and "the quote is on the page" hold because the code builds the look that way, in steps 3 and 4. A result written by an AI assistant through the skill gets the shape check only.
+
+Three weak points follow, and this paper states them as open, not solved.
+
+**The rival match is loose.** Step 2 matches the first word of a rival's name as plain letters inside a title. A rival whose name starts with a common word ("The …") or a short one ("Cal" inside "local") will match stories that are not about it. "A rival with no news is not shown" holds only as well as this match does.
+
+**There is no correction step.** The reader does not correct the rival list before the look runs. Section 6.4 shows the risk: a model read a company's own page and named its partners as rivals. That was a different model and a different prompt, so it does not measure the free look; it shows what can go wrong. Step 2 narrows the damage, because a wrongly named rival is shown only if it appears in this week's news, but a partner in the news would still be shown as a rival.
+
+**The label comes from one run.** Section 6.3 found that one run of a label judge did not give the same label every time. That test used a different prompt and scoring from the free look's own label call, and the free look's label has never been run twice on the same stories (**not measured**). So 6.3 is a warning about the free look, not a measurement of it. The free look shows the source and the reason beside every label, so the reader can see why; it does not yet take the majority of three runs.
+
 ## 4. Keeping sources apart from guesses
 
 An earlier draft of this paper (version 0.3, kept in the repository) set a rule for the So-what layer, with a schema, examples and a checker in the public toolkit. We keep the rule and shorten it here.
@@ -133,7 +178,7 @@ A So-what text has five kinds of parts, kept apart.
 
 ## 5. What a summary and an interpretation can and cannot add
 
-The two facts below are simple. We state them because they set the limits of what the three depths can promise.
+The two facts below are simple. We state them because they set the limits of what the three depths can promise. Each is said first in plain words. The formal statement and proof after it are for researchers and say the same thing.
 
 **When a summary is safe, in plain words.** A summary is safe when every version of the story it could stand for calls for the same move. Here is a way to break it. "Available to all customers" and "pilot for a few existing customers" can both become the same short sentence, "Rival launches X". That sentence reads well, but the right move differs between the two stories. This is why the Original stays one swipe away and why the time spent opening it counts in the reading budget.
 
@@ -179,7 +224,9 @@ So the So-what layer cannot create information by relabeling it. Any benefit mus
 
 ## 6. Pilot measurements
 
-All four measurements are small and descriptive. Each uses real material and states its own limits. None measures whether readers decide better. No human participants took part; the only judgments of people in this paper are the author's own labels.
+All six measurements are small and descriptive. Each uses real material and states its own limits. None measures whether readers decide better. No human participants took part; the only judgments of people in this paper are the author's own labels.
+
+The first four (6.1 to 6.4) come from version 0.4 and are unchanged. Section 6.1 audits an earlier prototype's records. Sections 6.2 to 6.4 test the quality of what the system shows, all on one company, the author's own. The last two (6.5 and 6.6) are new: they test whether the free look runs, what it costs and what its rules check, and 6.5 does so on ten companies.
 
 ### 6.1 Audit of an earlier prototype feed
 
@@ -254,9 +301,47 @@ Reading the company website was the hard part. The page text was 5,225 tokens, t
 
 The content showed two problems no timing can catch. The on-device profile listed Perplexity, n8n, ElevenLabs and Vercel as competitors; none sells what PokPok sells. They appear on PokPok's own page as tools or partners, so the model misread the page, the failure discussed in Section 3.3. And one So-what text said a story had "no impact on PokPok products" in one section and that its main product "may face pressure" in the next. A small model can be fast enough for the depths and still not be trusted with the profile or the label.
 
+### 6.5 Ten companies, one free look each
+
+**What was run.** On 13 December 2026 the free look (Section 3.8) ran once on each of ten company websites: pokpok.ai (the author's own), linear.app, plausible.io, cal.com, posthog.com, supabase.com, resend.com, framer.com, n8n.io and firecrawl.dev. The builder chose them; no rule for the choice was recorded beyond the list. Most are well-known software companies, not small ones. The looks ran on the maker's own machine, with the maker's own search and model keys and the settings the hosted free look would use, not on a public server. The model was the run script's default, GLM-5.3-FlashX, the cheaper model of Section 6.3. Every page read, search and model call was written to the system's own cost record. The run script, `run-hosted-test.sh`, is in the project's working files.
+
+**A first attempt failed, and why.** The same ten looks, run earlier that day, all failed (**measured**: 10 of 10). The model spent its whole reply allowance on thinking before it answered, so every answer came back cut off. The cost record counted 9.95 cents for these ten failures. The fix gives every call extra room to think, and asks once more, with double the room, if an answer still comes back cut. The ten looks below ran with that fix.
+
+**Result.** All counts below are **measured** and recorded in the cost summary of the repository (`docs/money.md`). The per-look results themselves (which stories, which labels) were not kept, so they cannot be re-read now.
+
+| What was counted | Result |
+|---|---|
+| Looks that finished with a result | 10 of 10 |
+| Time per look | 34 to 79 seconds |
+| Cost per look, as the cost record counts it | 2.18 cents on average, 1.70 to 2.91 |
+| Pages read per look | 1 to 4 |
+| Searches per look | 6 |
+| Model calls per look | 2 to 5 |
+| Tokens per look | 2,500 to 7,300 in, 2,200 to 8,500 out |
+| Stories picked, across the ten looks | 28 |
+| Of those, with a summary and a quote the code found on the story's page | 20 |
+| Of those, with headline and move only, because the page could not be read | 8 |
+| An eleventh look by the same person that day | refused by the per-person limit, set to ten for this run |
+
+**How the cost is counted.** The cost record prices every page, search and model call with the price list that ships with the code: the search supplier's 99-dollar plan and the model supplier's public prices, both read on 12 December 2026 (**sourced**). The suppliers' own bills were not read, so 2.18 cents is what the record counts, not what the bills say. Before the run, an estimate put a look at about 2.3 cents; that estimate used guessed token counts. The average came in under it; the dearest look, at 2.91 cents, did not. The part the estimate missed was the model's thinking: it used two to eight times more tokens than the answer needed, and the two dearest looks were the two where an answer came back cut and was asked again.
+
+**One look inside an assistant.** A day earlier, on 12 December 2026, one look on pokpok.ai was run the skill's way, inside an AI assistant, using the maker's paid search as a test: 1 page read and 5 searches over the past week, 9 search credits, 0.9 cent on the 99-dollar plan (**measured** credits, **sourced** price). It picked three stories, about Scrunch and OtterlyAI; the result is kept in the project's working files. The assistant did the thinking, so that part of the cost was not measured.
+
+**What this shows.** The free look finishes on companies other than the author's, every time in this run, in about a minute, for about two cents as its own record counts it.
+
+**What this does not show.** Nobody checked whether the stories picked for each company were the ones that mattered, whether the rivals named were real rivals, or whether the labels would stay the same on a second run. Because the per-look results were not kept, nobody can check now. Those quality questions are still answered for one company only (Sections 6.2 to 6.4). Ten looks are ten readings, not an average for all companies. From the next run on, every result must be kept.
+
+### 6.6 What the tests check
+
+The free look's code ships with 34 automatic tests, all passing on 14 December 2026 (**measured**, by running the repository's test command). On prepared inputs they show that: a story's address is taken from the search, never from the model; a rival with no story is refused; a quote not found on its page is dropped; a result whose shape breaks a rule is refused; a page that cannot be read leaves the story with its headline and move; and each of the three spending limits (one free look a person a day, one hundred a day in total, forty dollars a month) stops spending once reached. A made-up address in the request does not buy a second free look.
+
+These tests prove the floor on prepared inputs, not the reading on real ones. A result can pass every rule and still pick the wrong three stories, name a partner as a rival, or give a story the wrong label. And as Section 3.8 says, a result written by an AI assistant through the skill is checked for its shape only.
+
 ## 7. Study design for the open claims
 
-The pilots leave the main question open: do founders make better calls with Nubble, inside the time it costs them? We propose three studies, each answerable on its own.
+The pilots leave the main question open: do founders make better calls with Nubble, inside the time it costs them? We propose four studies, each answerable on its own. The first is the cheapest and closes the weakest point of this paper.
+
+**Study 0: the quality checks on more than one company.** Run the free look on at least ten companies that are not the author's, and keep every result. For each company, check every link and date (as in Section 6.2), ask the free look's own label call five times on the same stories (as in Section 6.3), and ask a founder or someone who knows that company to mark which picked stories mattered and which named rivals are real rivals. At the measured 2.18 cents a look, the looks cost about 22 cents; the repeated label calls add a few dollars at most (**calculated** from the costs in Sections 6.3 and 6.5). The real cost is the founders' time. It answers the question this version cannot: does the reading hold up for companies other than the author's?
 
 **Study A: finding rivals and the profile.** Recruit founders of early-stage AI companies. Before they see any output, each writes their own list of direct rivals. Then run the first steps on their website. Measure how many of the founder's rivals the system found, how many of the system's rivals the founder accepts, how many rivals have a source page that loads and names them, and how many profile fields the founder changed. Report each company separately, since one company's market can dominate a pooled number.
 
@@ -268,44 +353,98 @@ The pilots leave the main question open: do founders make better calls with Nubb
 
 **Figure 5.** The decision study design from version 0.3, used here as Study C. It is a plan, not a result.
 
-## 8. Limitations, ethics and conflicts
+## 8. What it costs, and who pays
 
-**One company, the author's own.** The example run, its rivals and its hand labels come from PokPok.ai, a company the author leads. The labels are one person's judgment and may favor the author's view of their own market. The stability result in Section 6.3 does not depend on that judgment; its comparison with the hand labels does.
+A reading tool that is too dear to run gets switched off, so the cost belongs in the method. The rule Nubble follows: what runs on the reader's own machine or own subscription is free forever; what runs on the maker's servers every day is paid (**designed**: the maker's decision of 12 December 2026).
 
-**Small numbers.** Twelve items, five runs per model on two models from one company, three on-device stories and 50 archived records cannot estimate error rates for other companies or models. Model behavior also changes between versions; results are tied to the model names and dates given.
+| Way to run | Who pays | Cost of one look | Mark |
+|---|---|---|---|
+| The skill, inside the reader's own AI assistant | the reader, inside the subscription they already have; the assistant's own search and thinking | nothing for the maker | designed |
+| On the reader's own machine, with their own model key | the reader | about 0.4 to 1.3 cents of model use; the search is a free public news feed | calculated from the token counts of Section 6.5 and the model's public prices |
+| The capped free look on the maker's servers (not switched on) | the maker | 2.18 cents | measured, as the cost record counts it |
+| The daily watch on the maker's servers | the buyer | not measured: the watch reads more each day than one free look does | not measured |
 
-**What links prove.** A link that loads shows that a page exists, not that its claims are true or that the system's summary of it is faithful. A list article shows that a rival exists in a category, not that it competes for the same buyers.
+**The paid watch.** The maker set the price at 9.99 a month (**designed**); that it is in dollars is the builder's reading of the service's payment page and is still the maker's to confirm. A payment fee of 5 percent plus 50 cents takes about 1.00 (**sourced**: the payment company's public price page). If a day of the watch cost what one free look costs, a month would cost about 65 cents and leave about 8.50 per payer (**calculated**); the real daily cost is larger and **not measured**. The fixed costs are 119 dollars a month, 99 for the search plan and 20 for hosting (**sourced**: the two suppliers' price pages). On those numbers, 14 payers cover the fixed costs and 19 cover them plus a full month of free looks (**calculated**). All of this is arithmetic on a price that has not yet taken a single payment.
+
+**What caps the maker's risk.** Three limits are in the code: one free look a person a day, one hundred a day in total, and forty dollars a month (**designed**; each closes in the tests of Section 6.6, **measured**). At the measured cost, forty dollars is about 1,830 free looks (**calculated**). Four honest limits on those limits:
+
+- The forty dollars is counted with the price list that ships with the code, not with the supplier's bill. On the search supplier's cheaper 19-dollar plan, with the same list, the lock would close at about 134 real dollars (**calculated**). The host must set the real prices.
+- The counts are kept in files on the server's disk. On a host that forgets its disk between calls, the limits do not hold. This is one reason the hosted free look is not switched on.
+- "One person" means one connection address. Everyone reaching Nubble through the same AI assistant arrives from that assistant's address and shares one allowance; a person with many addresses can take more than one look. The daily total and the monthly ceiling are what stop that.
+- A fourth lock, a spending limit set in the supplier's own account, needs the maker's hands and is not in the code.
+
+**Suppliers.** The default search behind the look on the reader's own machine is a public news feed whose terms allow personal reading only (**sourced**: the feed's own copyright line, read 12 December 2026). So the hosted free look needs a search the maker has an agreement with. The code names no search or model supplier; reading, searching and thinking sit behind functions anyone can replace. This paper does name the suppliers it used (Firecrawl, z.ai), because a measurement others cannot repeat is not worth reporting.
+
+## 9. Where Nubble sits: one family, one vision
+
+*Branding 2030* is a working paper by the same author, still a draft [@konovalov2026branding2030]. Its claim: five forces (society, economy, media, rules and technology, with AI the fastest) push competing brands toward the same safe answer, so a brand's open ground is taken faster than before. It proposes a method, LiveBranding: a core that holds still, an expression that keeps adapting, and a constant check that the brand still sounds like nobody else. Nothing in this paper tests that claim.
+
+POKPOK builds a family of tools, each carrying out one part of that vision, and each also working as a step inside POKPOK's platform, Brand Superintelligence, where steps are chained into one scenario for one brand. Nubble is one member of that family, not a lone product.
+
+| Member | What it does | The part of *Branding 2030* it carries out | State |
+|---|---|---|---|
+| POKPOK brand reading | Reads a brand's page the way people read it and the way an AI engine reads it, on 17 markers | Rule 6, "one brand, two readers"; it is the instrument the vision paper names, and it measured the paper's skincare case | live, paid; not measured in this paper |
+| Nubble | Reads rivals' news for one company and flags a rival moving onto its claim | Rule 4, "watch your rivals continuously, not once a year" | this paper |
+| TASTE | Collects picture references and describes them, kept on the user's own machine | "Judgement and taste are the edge" once making is cheap | open source, private until release; not measured here |
+| Brand Superintelligence | Chains the tools above into scenarios for one brand | The living system the paper calls for: sense, adapt, keep the core | the platform; the tools are being joined to it as steps |
+
+**How close the fit is, honestly.** Rule 4 in *Branding 2030* asks for one thing done one way: once a month, save each rival's homepage headline and first claim, and mark the month one of them starts using your words. Nubble watches a neighbouring signal: what rivals announce in the news, and whether an announcement now claims your main claim (the Code red label). It does not yet save rivals' homepage claims month by month. The free look runs once when asked; only the daily watch reads every day. And *Branding 2030* does not yet mention Nubble at all; its instrument is the brand reading in the first row. So the link is real but partial: Nubble carries out half of rule 4 today.
+
+**What Nubble could give back to the vision.** *Branding 2030* proposes a measure it calls White Space Velocity: how quickly open ground is being taken. A count of Code red events per company over months would be one input to it. That count does not exist yet (**not measured**), and it would only be worth having once the label is stable (Section 6.3).
+
+## 10. Limitations, ethics and conflicts
+
+**Quality on one company, mechanics on ten.** The example run, its rivals, its hand labels and the quality measurements of Sections 6.2 to 6.4 come from PokPok.ai, a company the author leads. The labels are one person's judgment and may favor the author's view of their own market. The ten-company run of Section 6.5 shows that the free look finishes and what it costs on other companies; it does not show that its reading of them is right, and its results were not kept. Study 0 is the next step.
+
+**Measured on something close, not on the thing itself.** The label test of Section 6.3 and the rival-list error of Section 6.4 used other prompts and, in 6.4, another model. They are warnings about the free look, not measurements of it.
+
+**Small numbers.** Twelve items, five runs per model on two models, ten free looks, three on-device stories and 50 archived records cannot estimate error rates for other companies or models. Model behavior also changes between versions; results are tied to the model names and dates given.
+
+**What links, quotes and tests prove.** A link that loads shows that a page exists, not that its claims are true or that the summary of it is faithful. A quote found on the page shows that the page says those words, not that the move built on them is right. A list article shows that a rival exists in a category, not that it competes for the same buyers. Passing tests shows the floor holds on prepared inputs.
+
+**Weak points in the shipped code that this paper found.** A loose rival match, no step where the reader corrects the rival list, a label from one model run, and a rule checker that checks a result's shape but not its sources (Section 3.8).
 
 **Risks of the design.** A filter that hides items can hide the one that mattered, and readers cannot see what they were not shown. A confident So-what text may make readers trust it more than the evidence supports. A gauge that reads differently on two runs teaches readers to ignore it. A page we fetch could contain text that tries to give the system orders; the system treats it as text to read, never as an order. If a founder shares private plans, they need to control who sees them, how long they are kept, and how to delete them.
 
 **Human participants.** No human participants were involved. The only human judgments reported are the author's own labels on the example run.
 
-**Competing interests.** The sole author is CEO of PokPok.ai and is developing Nubble as a product with an open-source core and a paid hosted version. This manuscript makes no claim about commercial performance.
+**Competing interests.** The sole author is CEO of PokPok.ai and is developing Nubble as a product with a free open-source core and a paid hosted version. *Branding 2030* (Section 9) is his own working paper, and the other tools in Section 9 are his company's. This manuscript makes no claim about commercial performance.
 
-**Use of generative AI.** Generative AI tools (OpenAI Codex for version 0.3; Anthropic Claude for version 0.4) were used substantially for drafting, literature search, code, figures and running the measurements, and a model from the company z.ai is the system under test in Section 6.3. Every cited paper was opened before it was cited, in full or in the parts listed; the public reading ledgers record what was read for each. AI is not an author; the author is responsible for the contents.
+**Use of generative AI.** Generative AI tools (OpenAI Codex for version 0.3; Anthropic Claude for versions 0.4 and 0.5) were used substantially for drafting, literature search, code, figures and running the measurements, and models from the company z.ai are the system under test in Sections 6.3 and 6.5. Every cited paper was opened before it was cited, in full or in the parts listed; the public reading ledgers record what was read for each. AI is not an author; the author is responsible for the contents.
 
-**Data and code.** All data, scripts, prompts and figures are public in the repository [github.com/xclv-ai/nubble-me](https://github.com/xclv-ai/nubble-me), folder `GPT Nubble`. The commit that matches this manuscript is named in the arXiv comments field. Appendix A lists the files.
+**Data and code.** The data, scripts, prompts and figures for Sections 6.1 to 6.4 are public in the repository [github.com/xclv-ai/nubble-me](https://github.com/xclv-ai/nubble-me), folder `GPT Nubble`. The code of the free look and the cost summary for Section 6.5 are in the repository `pokpok-ai/nubble`, which is private until its release. Appendix A lists the files.
 
-## 9. Conclusion
+## 11. Conclusion
 
-Nubble turns one website address into a corrected picture of a company and its rivals, then reads the market for that company alone, at three depths, with a pressure label. Two simple facts set its limits. A summary is safe only when every story it could stand for calls for the same move. And an interpretation adds nothing for a reader who already has everything and unlimited time. So whatever value Nubble has lies in saved attention and in evidence found.
+Nubble turns one website address into this week's rival news, cut to at most three stories that may change something for that one company, each with a label, a move and its source. Two simple facts set its limits. A summary is safe only when every story it could stand for calls for the same move. And an interpretation adds nothing for a reader who already has everything and unlimited time. So whatever value Nubble has lies in saved attention and in evidence found.
 
-The pilots show what that takes in practice: a link back to every source, a rival list the reader corrects, and a label that reads the same on every run. The earlier prototype lacked the first. The on-device test showed why the second needs the reader, not only a link: the model listed the company's own partners as rivals. And the repeat test shows the third is not met by a single run: half the items changed label on the same text, so the label must come from several runs, with its spread shown. Whether founders decide better with Nubble is the next study, not a result of this one.
+The measurements show what that takes, and how far we are. A link back to every source: the example run had it, the earlier prototype did not, and the free look builds every story's address from the search. A rival list the reader corrects: the on-device test showed why, and the free look does not have it yet. A label that reads the same on every run: one run of a similar judge was not enough, and the free look still uses one. And it has to run cheaply, for anyone: on ten companies it finished, in about a minute, for about two cents.
+
+What is shown: the free look runs, on companies other than the author's, cheaply, and its tests pass. What is not shown: that it reads a stranger's market correctly, or that founders decide better with it. Study 0 tests the first for a few dollars and some founders' time. Study C tests the second.
 
 ## Appendix A. Reproducibility
 
-The public research toolkit in the repository folder `GPT Nubble` holds:
+In the public repository `xclv-ai/nubble-me`, folder `GPT Nubble`:
 
-- the manuscript, and version 0.3 unchanged in `paper/versions/v0.3`;
+- the manuscript; versions 0.3 and 0.4 unchanged in `paper/versions/`;
 - the schema, examples and checker for the rule in Section 4, and the version 0.3 analysis (`analyze_paper.py`);
 - `scripts/audit_example_links.py`: the link-and-date audit;
-- `paper/analysis/firecrawl_recheck.json`: the stored Firecrawl recheck;
+- `paper/analysis/firecrawl_recheck.json`: the stored recheck of the pages that refused a plain download;
 - `paper/analysis/example_run_links.json`: the audit results;
 - `scripts/analyze_judge_repeats.py`: the judge repeat analysis;
 - `paper/analysis/judge_runs_2026-11-30/`: the score, label and token count of every run, and `judge_repeats.json`, the results;
 - the figure scripts and the reading ledgers in `research/`.
 
-Software is AGPL-3.0-only; original text and figures are CC BY 4.0.
+In the repository `pokpok-ai/nubble` (private until release):
+
+- `src/engine.js`: the free look and its rule checker (Section 3.8);
+- `test/`: the 34 tests of Section 6.6;
+- `docs/money.md`: the cost summary of the ten looks of Section 6.5 and the price list used;
+- `paper/`: a copy of this manuscript.
+
+In the project's working files: the script that ran the ten looks (`run-hosted-test.sh`) and the one look inside an assistant of 12 December. The per-look results of the ten looks were not kept (Section 6.5).
+
+Code: AGPL-3.0-only. Original text and figures: CC BY 4.0 (anyone may reuse them with credit).
 
 ## Appendix B. The judge prompt
 
@@ -318,6 +457,37 @@ User message, with the three inserted texts shown in angle brackets:
 "ABOUT POKPOK.AI (its own homepage): <first 1,500 words of the homepage>. RIVAL MOVES: <for each item: its id, date and title, then up to 900 words of its text>. Score each move for PRESSURE on pokpok.ai, 0-100, with this rule and no other: 80-100 CODE RED: the rival now claims pokpok.ai's main claim (how people and AI read a brand / brand perception) or ships a product that does what pokpok.ai sells. 20-79 WEAKENED: one specific claim on pokpok.ai's homepage is now less true. Name the claim. 1-19 WORTH KNOWING: relevant to pokpok.ai's market, nothing to change. 0: not relevant. Answer as JSON: {"moves": [{"id": "", "score": 0, "label": "Code red|Weakened|Worth knowing|Not relevant", "reason": "one sentence, naming the pokpok.ai claim it touches"}]}"
 
 The script that sent it (`judge2.py`) and the per-run scores, labels and token counts are in the toolkit.
+
+## Appendix C. The numbers that carry the argument, with their marks
+
+| Number | Where | Mark |
+|---|---|---|
+| 50 of 50 archived prototype records with every text depth; 0 with a usable source link | 6.1 | measured |
+| 24 of 24 example-run links returned a page a month later (7 only on a recheck) | 6.2 | measured |
+| 20 of 20 readable publication dates matched the recorded date | 6.2 | measured |
+| 6 of 6 rival names found on their source pages | 6.2 | measured |
+| 5 of 12 items changed label across five identical runs, within each of two models | 6.3 | measured, one company, a different prompt from the free look |
+| Agreement beyond luck 0.59 and 0.64; one run matches the five-run majority 87 and 92 percent of the time | 6.3 | measured |
+| About 8 cents and 1.3 cents per judge run; 0.46 dollars for ten kept runs | 6.3 | measured |
+| 6.6, 6.9 and 6.7 seconds for the So-what sections on the on-device model | 6.4 | measured |
+| 2 of 5 website-reading requests failed on the on-device model until answers were capped | 6.4 | measured |
+| 10 of 10 first free looks failed (the model ran out of room thinking); 9.95 cents counted | 6.5 | measured |
+| 10 of 10 free looks finished after the fix, 34 to 79 seconds each | 6.5 | measured |
+| 2.18 cents a look, 1.70 to 2.91 | 6.5 | measured by the cost record; not checked against supplier bills |
+| 28 stories picked; 20 with a quote found on the page; 8 headline only | 6.5 | measured; per-look results not kept |
+| 9 search credits, 0.9 cent, for one look inside an assistant | 6.5 | measured credits, sourced price |
+| About 2.3 cents a look, the estimate made before the run | 6.5 | estimate on guessed token counts |
+| 34 of 34 tests pass | 6.6 | measured, 14 December 2026 |
+| 0.4 to 1.3 cents of model use for a look on the reader's own key | 8 | calculated |
+| 9.99 a month for the daily watch | 8 | designed; currency not yet confirmed |
+| 119 dollars a month fixed; about 1.00 payment fee per payer | 8 | sourced |
+| 14 payers to cover fixed costs; 19 with a month of free looks; about 1,830 free looks in forty dollars; about 134 real dollars before the lock closes on the cheaper plan | 8 | calculated |
+| One free look a person a day, one hundred a day, forty dollars a month | 8 | designed; each closes in the tests, measured |
+| The daily watch's real cost per month | 8 | not measured |
+| 43 percent higher click odds (Sun and colleagues); 52.4 percent (Harris); 83 percent (Vinogradov and colleagues); 13.6 percent and 86.6 to 95 percent (Yagubyan); 7 to 17 percent (Kumar and colleagues); 3 to 13 and 5 to 18 percent (Rao and colleagues); about 8 percent (Gerling) | 2 | sourced |
+| How often the free look picks the stories that matter, names real rivals, or keeps its label on a second run, for any company | 3.8, 6.5, 7 | not measured |
+| A count of Code red events per company over time | 9 | not measured |
+| Whether founders decide better with Nubble | 7 | not measured |
 
 <!-- GENERATED-REFERENCES -->
 
@@ -382,3 +552,5 @@ The script that sent it (`judge2.py`) and the per-run scores, labels and token c
 29. Joshua Harris. 2026. **Frontier Financial Judgement: Can agents tell what might move a stock?**. arXiv preprint arXiv:2607.20645. [Canonical record](https://arxiv.org/abs/2607.20645).
 
 30. Ming Ze Tang, David Cutting, Boyd Carson, Vasiliki Carson. 2026. **DealsFlow: An Evidence-Gated Agentic Harness for Venture Capital Deal Triage**. arXiv preprint arXiv:2610.32380. [Canonical record](https://arxiv.org/abs/2610.32380).
+
+31. Viktor Konovalov. 2026. **Branding 2030: A brand becomes a living signal**. Working paper, draft, December 2026. [Canonical record](https://hq.pokpok.ai/branding2030.html).
